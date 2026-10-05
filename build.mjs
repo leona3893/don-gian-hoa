@@ -2,6 +2,7 @@
 // Chạy lại mỗi khi sửa terms.js hoặc chi-tiet.js:   node build.mjs
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 import { TERMS, slugify } from './terms.js';
 import { TRACKS, CHI_TIET } from './chi-tiet.js';
 import { SO_SANH } from './so-sanh.js';
@@ -663,8 +664,38 @@ for (const a of anh) {
   fs.writeFileSync(path.join('og', a.file), renderOG(a));
 }
 
+// --- Trang chủ: điền sẵn lưới thuật ngữ vào HTML ---
+// Lưới do JS vẽ, nhưng crawler không chạy JS (OAI-SearchBot, nhiều bot khác)
+// sẽ chỉ thấy một khung rỗng → trang chủ không link tới thuật ngữ nào. Điền sẵn
+// đúng markup mà render() sinh ra; JS tải xong vẽ đè lên, người dùng không thấy khác.
+const luoi = TERMS.map(t => `<a class="term" href="${OUT}/${slugify(t.name)}/" data-name="${esc(t.name)}"><div class="icon">${t.icon}</div><h4>${esc(t.name)}</h4><p>${esc(t.brief)}</p></a>`).join('');
+const trangChu = fs.readFileSync('index.html', 'utf8');
+const trangChuMoi = trangChu
+  .replace(/<!--luoi-->[\s\S]*?<!--\/luoi-->/, () => `<!--luoi-->${luoi}<!--/luoi-->`)
+  .replace(/<!--so-luong-->[\s\S]*?<!--\/so-luong-->/, `<!--so-luong-->${TERMS.length} thuật ngữ<!--/so-luong-->`);
+if (!trangChuMoi.includes(`<!--luoi-->${luoi}`)) throw new Error('index.html thiếu cặp <!--luoi--><!--/luoi--> trong #grid');
+fs.writeFileSync('index.html', trangChuMoi, 'utf8');
+
 // --- Sitemap ---
+// <lastmod> là ngày trang đó đổi thật, không phải ngày build: lấy ngày commit
+// cuối của file HTML; file đang sửa dở (chưa commit) thì lấy hôm nay. Ngày tính
+// theo UTC cho cả hai trường hợp. CI checkout nông (1 commit) nên vẫn bỏ qua
+// sitemap.xml ở bước so sánh build — bản được deploy là bản đã commit từ máy.
 const today = new Date().toISOString().slice(0, 10);
+const git = cmd => { try { return execSync(`git ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
+// Dùng diff chứ không dùng status: status coi file chỉ khác CRLF/LF là "đã sửa".
+const dangSua = new Set((git('diff --name-only HEAD') + git('ls-files --others --exclude-standard'))
+  .split('\n').filter(Boolean));
+const ngayCommit = new Map();
+let ngay = null;
+for (const dong of git('log --format=@%ct --name-only -- "*.html"').split('\n')) {
+  if (dong.startsWith('@')) ngay = new Date(Number(dong.slice(1)) * 1000).toISOString().slice(0, 10);
+  else if (dong && !ngayCommit.has(dong)) ngayCommit.set(dong, ngay);
+}
+const lastmod = url => {
+  const file = url.slice(SITE.length) + 'index.html';
+  return dangSua.has(file) ? today : (ngayCommit.get(file) || today);
+};
 const urls = [
   SITE,
   `${SITE}lo-trinh/`,
@@ -680,7 +711,7 @@ const urls = [
 ];
 fs.writeFileSync('sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') +
+  urls.map(u => `  <url><loc>${u}</loc><lastmod>${lastmod(u)}</lastmod></url>`).join('\n') +
   `\n</urlset>\n`, 'utf8');
 
 fs.writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`, 'utf8');

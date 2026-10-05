@@ -12,6 +12,12 @@ test('hiện đủ toàn bộ thuật ngữ khi chưa lọc gì', async ({ page 
   await expect(page.locator('#empty')).toBeHidden();
 });
 
+// Crawler không chạy JS vẫn phải thấy link tới mọi thuật ngữ ngay trong HTML.
+test('HTML gốc (chưa chạy JS) đã có sẵn link tới mọi thuật ngữ', async ({ request }) => {
+  const html = await (await request.get('/')).text();
+  for (const t of TERMS) expect(html).toContain(`href="thuat-ngu/${slugify(t.name)}/"`);
+});
+
 test('gõ vào ô tìm kiếm thì hiện gợi ý và lọc lưới', async ({ page }) => {
   const input = page.getByRole('combobox', { name: 'Tìm thuật ngữ' });
   await input.fill('api');
