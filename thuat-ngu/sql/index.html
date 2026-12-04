@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="SQL là gì? SQL là ngôn ngữ dùng để lấy, thêm, sửa và xoá dữ liệu trong database. Một câu SQL đọc gần giống một câu tiếng Anh ngắn." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/sql/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="SQL là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="SQL là gì? SQL là ngôn ngữ dùng để lấy, thêm, sửa và xoá dữ liệu trong database. Một câu SQL đọc gần giống một câu tiếng Anh ngắn." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/sql/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/sql.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/sql.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"SQL","description":"SQL là ngôn ngữ dùng để lấy, thêm, sửa và xoá dữ liệu trong database. Một câu SQL đọc gần giống một câu tiếng Anh ngắn.","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/sql/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"SQL","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/sql/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › SQL</nav>
+    <article class="article">
+      <span class="tag">Dữ liệu</span><a class="badge-moc" href="../../lo-trinh/#nen-tang-1">Mốc 1 · Nói chuyện được</a>
+      <h1>📝 SQL là gì?</h1>
+      <p class="brief">Ngôn ngữ để hỏi và ra lệnh cho database.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">SQL là ngôn ngữ dùng để lấy, thêm, sửa và xoá dữ liệu trong database. Một câu SQL đọc gần giống một câu tiếng Anh ngắn.</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Như phiếu yêu cầu gửi thủ thư: ghi rõ cần sách loại nào, của tác giả nào, xếp theo năm. Thủ thư không hỏi lại, cứ theo phiếu mà lấy ra.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Thủ thư chỉ đưa sách cho bạn xem. <span class="punch">SQL thì sửa và xoá được, và không hỏi lại “bạn chắc chưa?”.</span></p>
+<p>Một câu <code>UPDATE</code> hay <code>DELETE</code> quên dòng <code>WHERE</code> sẽ áp dụng cho <em>cả bảng</em>. Vì vậy tester nên dùng tài khoản chỉ được đọc, và chỉ chạy <code>SELECT</code> cho tới khi có người hướng dẫn.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code"><span class="c">-- Đơn vừa tạo trên giao diện có lưu đúng không?</span>
+SELECT ma_don, tong_tien, trang_thai, ngay_tao
+FROM don_hang
+WHERE ma_don = <span class="s">'DH-1024'</span>;
+
+<span class="c">-- Nguy hiểm: thiếu WHERE là đổi trạng thái của MỌI đơn</span>
+UPDATE don_hang SET trang_thai = <span class="s">'HUY'</span>;</pre>
+    <p class="cap">Với tester, phần lớn công việc chỉ cần <code>SELECT</code>: <strong>chọn cột nào · từ bảng nào · lọc theo điều kiện gì</strong>.</p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Kiểm tra dữ liệu giao diện vừa lưu có đúng không</li><li>Tìm dữ liệu test có sẵn thay vì tự tạo tay</li><li>Đối chiếu con số trên báo cáo với dữ liệu gốc</li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Sửa dữ liệu trên môi trường thật khi chưa được phép</li><li>Thay cho test qua giao diện: người dùng không gõ SQL</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> câu truy vấn lồng nhau, index, transaction, tối ưu câu chạy chậm.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 2 — Đọc hiểu được:</span> Nhìn một sơ đồ hệ thống hoặc một log lỗi, bạn đoán được chỗ nào đang hỏng.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi câu SELECT của bạn phải lồng thêm một câu SELECT khác bên trong mới ra kết quả.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../query/">Query</a><span>Mỗi câu SQL bạn gửi đi là một query.</span></li><li><a href="../join/">JOIN</a><span>Khi thông tin cần kiểm nằm ở nhiều bảng.</span></li><li><a href="../test-data/">Test Data</a><span>SQL là cách nhanh nhất để tìm dữ liệu test có sẵn.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>Mở <strong>sqliteonline.com</strong>, gõ <code>SELECT 1 + 1, 'xin chào';</code> rồi bấm Run. Bạn vừa chạy câu SQL đầu tiên: database trả về một bảng có đúng một dòng.</div>
+    
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+  </main>
+</body>
+</html>

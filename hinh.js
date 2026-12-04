@@ -243,6 +243,24 @@ export const HINH = {
 // sân tập của đội bóng
 'Test Environment': `<rect x="-130" y="-80" width="260" height="160"/><line x1="0" y1="-80" x2="0" y2="80"/><circle cx="0" cy="0" r="30"/><rect x="-130" y="-36" width="36" height="72"/><rect x="94" y="-36" width="36" height="72"/>`,
 
+// gọi thẳng vào bếp — phong bì gửi đi
+'Postman': `<rect x="-120" y="-75" width="240" height="150" rx="10"/><path d="M-120,-75 L0,15 L120,-75"/><path d="M-120,75 L-40,-5 M120,75 L40,-5"/>`,
+
+// phiếu yêu cầu gửi thủ thư
+'SQL': `<rect x="-80" y="-115" width="160" height="230" rx="10"/><line x1="-50" y1="-70" x2="50" y2="-70"/><line x1="-50" y1="-30" x2="50" y2="-30"/><line x1="-50" y1="10" x2="20" y2="10"/><path d="M-50,60 L-28,82 L14,40"/>`,
+
+// ô tìm kiếm kèm kính lúp
+'Query': `<rect x="-130" y="-36" width="260" height="72" rx="36"/><line x1="-96" y1="0" x2="20" y2="0"/><circle cx="76" cy="-4" r="18"/><line x1="89" y1="9" x2="104" y2="24"/>`,
+
+// ghép danh sách lớp với bảng điểm
+'JOIN': `<rect x="-130" y="-90" width="100" height="180" rx="8"/><rect x="30" y="-90" width="100" height="180" rx="8"/><line x1="-130" y1="-45" x2="-30" y2="-45"/><line x1="30" y1="-45" x2="130" y2="-45"/><line x1="-30" y1="-20" x2="30" y2="-20"/><line x1="-30" y1="20" x2="30" y2="20"/><line x1="-30" y1="60" x2="30" y2="60"/>`,
+
+// ngoặc nhọn bao lấy các dòng tên–giá trị
+'JSON': `<path d="M-50,-110 Q-80,-110 -80,-80 L-80,-20 Q-80,0 -105,0 Q-80,0 -80,20 L-80,80 Q-80,110 -50,110"/><path d="M50,-110 Q80,-110 80,-80 L80,-20 Q80,0 105,0 Q80,0 80,20 L80,80 Q80,110 50,110"/><line x1="-40" y1="-50" x2="40" y2="-50"/><line x1="-40" y1="0" x2="40" y2="0"/><line x1="-40" y1="50" x2="10" y2="50"/>`,
+
+// đèn báo — nhìn là biết
+'Status Code': `<rect x="-45" y="-125" width="90" height="250" rx="24"/><circle cx="0" cy="-72" r="26" fill="${LIME}"/><circle cx="0" cy="0" r="26"/><circle cx="0" cy="72" r="26"/>`,
+
 // hỏi thẳng nhà bếp — nồi
 'API Testing': `<rect x="-80" y="-20" width="160" height="110" rx="10"/><line x1="-112" y1="0" x2="-80" y2="0"/><line x1="80" y1="0" x2="112" y2="0"/><line x1="-95" y1="-32" x2="95" y2="-32"/><line x1="0" y1="-122" x2="0" y2="-58"/><path d="M-16,-74 L0,-58 L16,-74"/>`,
 

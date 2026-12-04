@@ -701,6 +701,29 @@ expect(await res.json()).toMatchObject({ loi: <span class="s">'Sai thông tin đ
 <pre class="code">await fetch(<span class="s">'/api/khong-ton-tai'</span>).then(r =&gt; r.status)</pre>
 Bạn vừa gọi API và kiểm tra mã trạng thái — đúng việc mà API test làm.`},
 
+'Postman': { moc:2,
+  leak:`<p>Gọi thẳng vào bếp thì thử gì cũng được. <span class="punch">Nhưng request gửi từ Postman là thật: tạo đơn thật, xoá dữ liệu thật.</span></p>
+<p>Bấm Send khi đang chọn môi trường production cũng giống bấm nút trên app thật. Luôn nhìn xem đang chọn Environment nào trước khi gửi, và đừng lưu token hay mật khẩu thẳng vào collection rồi chia sẻ cho cả đội.</p>`,
+  code:`POST {{base_url}}/booking
+Content-Type: application/json
+
+{ <span class="s">"ten"</span>: <span class="s">"Na"</span>, <span class="s">"giaPhong"</span>: -500,
+  <span class="s">"checkin"</span>: <span class="s">"2026-12-10"</span>, <span class="s">"checkout"</span>: <span class="s">"2026-12-01"</span> }
+
+<span class="c">// tab Tests: tự kiểm sau mỗi lần bấm Send</span>
+pm.test(<span class="s">"Giá âm phải bị từ chối"</span>, () =&gt; {
+  pm.response.to.have.status(400)
+})`,
+  cap:'<code>{{base_url}}</code> là biến: đổi Environment là cùng một bộ request chạy được trên môi trường khác.',
+  yes:['Thử những thứ giao diện đang chặn: dữ liệu sai, thiếu, quá dài','Tái hiện bug và đính kèm request vào bug report','Kiểm tra API khi giao diện chưa làm xong'],
+  no:['Thay hoàn toàn cho test giao diện','Gửi request thử nghiệm lên môi trường thật'],
+  notYet:{gi:'Collection Runner chạy theo file dữ liệu, chạy collection trong CI, mock server', toiMoc:3,
+    dauHieu:'Khi bạn bấm Send cùng một chuỗi 15 request mỗi lần có bản build mới.'},
+  next:[{ten:'Status Code', vi:'Con số đầu tiên cần đọc sau mỗi lần Send.'},
+        {ten:'JSON', vi:'Ngôn ngữ của body bạn gửi đi và response bạn nhận về.'},
+        {ten:'API Testing', vi:'Từ bấm tay từng request tới kiểm tra có hệ thống.'}],
+  try:`Trên trang bạn đang test: F12 → Network → chuột phải một request → <strong>Copy → Copy as cURL (bash)</strong>. Mở Postman → <strong>Import</strong> → dán vào. Request đã nằm sẵn trong Postman, bấm Send là chạy lại được, không phải gõ tay dòng nào.`},
+
 'Load Test': { moc:3,
   leak:`<p>Cho đoàn xe tải chạy lên cầu — nhưng <span class="punch">1000 người dùng ảo không giống 1000 người thật.</span></p>
 <p>Người thật vào rải rác, thao tác khác nhau, có người bỏ giữa chừng, dùng mạng yếu. Công cụ load test bắn đều tăm tắp từ một chỗ, nên dễ ra kết quả đẹp hơn hoặc xấu hơn thực tế. Con số load test là để <em>so sánh giữa các lần</em>, đừng đọc nó như lời tiên tri.</p>`,
@@ -818,6 +841,56 @@ Authorization: Bearer eyJhbGc...   <span class="c"># tự khai lại mình là a
 <pre class="code">await fetch(<span class="s">'https://api.github.com/users/github'</span>).then(r =&gt; r.json())</pre>
 Bạn vừa gọi API thật và nhận về dữ liệu thật.`},
 
+'JSON': { moc:1,
+  leak:`<p>Tờ khai giấy viết hơi lệch vẫn đọc được. <span class="punch">JSON thiếu một dấu phẩy hay thừa một dấu ngoặc là cả tờ bị trả về.</span></p>
+<p>Còn một điểm tester hay bỏ sót: <code>"20"</code> có ngoặc kép là chữ, <code>20</code> là số, <code>null</code> là không có giá trị, <code>""</code> là chuỗi rỗng. Giao diện có thể hiển thị chúng giống hệt nhau, nhưng backend xử lý khác nhau, và bug hay nấp đúng ở chỗ đó.</p>`,
+  code:`{
+  <span class="s">"maDon"</span>: <span class="s">"DH-1024"</span>,
+  <span class="s">"tongTien"</span>: 250000,          <span class="c">// số</span>
+  <span class="s">"daThanhToan"</span>: true,        <span class="c">// đúng / sai</span>
+  <span class="s">"ghiChu"</span>: null,             <span class="c">// không có giá trị</span>
+  <span class="s">"khachHang"</span>: {              <span class="c">// một vật lồng bên trong</span>
+    <span class="s">"ten"</span>: <span class="s">"Na"</span>,
+    <span class="s">"email"</span>: <span class="s">"na@vd.com"</span>
+  },
+  <span class="s">"sanPham"</span>: [<span class="s">"Áo thun"</span>, <span class="s">"Mũ"</span>]   <span class="c">// danh sách</span>
+}`,
+  cap:'Phần ghi chú xám chỉ để giải thích, JSON thật không cho viết chú thích. <strong>{ }</strong> là một vật, <strong>[ ]</strong> là một danh sách.',
+  yes:['Đọc response API trong tab Network hoặc Postman','Viết body để gửi request tạo hoặc sửa dữ liệu','So dữ liệu API trả về với thứ giao diện hiển thị'],
+  no:['Lưu dữ liệu lớn dạng bảng (dùng database hoặc CSV)','Viết file cấu hình cần nhiều chú thích'],
+  notYet:{gi:'JSON Schema, kiểm tra cấu trúc response tự động, JSONPath', toiMoc:2,
+    dauHieu:'Khi backend đổi một trường từ số sang chữ và không ai phát hiện cho tới khi giao diện vỡ.'},
+  next:[{ten:'API', vi:'Nơi JSON được gửi đi gửi lại nhiều nhất.'},
+        {ten:'Status Code', vi:'Thứ đi kèm JSON trong mỗi response.'},
+        {ten:'Postman', vi:'Chỗ bạn tự viết JSON để gửi thử.'}],
+  try:`F12 → Console, dán:
+<pre class="code">JSON.parse(<span class="s">'{"ten":"Na","tuoi":20,}'</span>)</pre>
+Báo lỗi ngay, chỉ vì thừa đúng một dấu phẩy ở cuối. Xoá dấu phẩy đó rồi chạy lại.`},
+
+'Status Code': { moc:1,
+  leak:`<p>Đèn máy giặt luôn báo đúng. <span class="punch">Status code thì do dev tự chọn, và có lúc chọn sai.</span></p>
+<p>Có API báo lỗi mà vẫn trả <code>200</code> kèm chữ “error” trong body. Có API nhận thiếu dữ liệu lại trả <code>500</code> thay vì <code>400</code>. Với tester, mã sai cũng là bug: ứng dụng và hệ thống giám sát đều dựa vào con số này để biết có chuyện hay không.</p>`,
+  code:`200  OK             Thành công, có dữ liệu trả về
+201  Created        Tạo mới thành công
+204  No Content     Thành công, không trả gì (hay gặp khi xoá)
+
+400  Bad Request    Bạn gửi sai: thiếu trường, sai kiểu
+401  Unauthorized   Chưa đăng nhập, hoặc token hết hạn
+403  Forbidden      Đã đăng nhập nhưng không có quyền
+404  Not Found      Không có thứ bạn tìm
+422  Unprocessable  Đúng định dạng nhưng sai quy tắc
+
+500  Server Error   Server hỏng: gần như chắc chắn là bug`,
+  cap:'Nhớ nhanh: <strong>2 là xong · 4 là bên gửi sai · 5 là server hỏng</strong>.',
+  yes:['Xác định lỗi nằm ở frontend hay backend','Viết bug report có bằng chứng rõ ràng','Kiểm tra API có chặn đúng khi gửi dữ liệu sai'],
+  no:['Chỉ nhìn status code mà không đọc body: 200 vẫn có thể đi kèm dữ liệu sai'],
+  notYet:{gi:'3xx chuyển hướng, 429 gọi quá nhiều, 502/503/504 do hạ tầng', toiMoc:2,
+    dauHieu:'Khi gặp lỗi 502 và không biết nên báo dev backend hay người lo hạ tầng.'},
+  next:[{ten:'API', vi:'Mỗi lần gọi API đều nhận về một status code.'},
+        {ten:'API Testing', vi:'Kiểm tra status code là bước đầu tiên của mọi API test.'},
+        {ten:'Bug', vi:'Mã 5xx gần như luôn là một bug cần báo.'}],
+  try:`F12 → Network, tải lại một trang bất kỳ. Nhìn cột <strong>Status</strong>: đa số là 200. Giờ gõ thêm <code>/khong-co-trang-nay</code> vào cuối địa chỉ rồi Enter, dòng đầu tiên sẽ là 404.`},
+
 'Database': { moc:1,
   leak:`<p>Tủ hồ sơ thì lấy ra là xong. Database <span class="punch">phải trả lời hàng nghìn người cùng lúc, trong đó có người đang sửa đúng tờ hồ sơ người khác đang đọc.</span></p>
 <p>Phần khó nhất của database không phải lưu, mà là xử lý chuyện đó cho không ai đọc nhầm và không mất dữ liệu. Đó là lý do sinh ra transaction, khoá, và cả một ngành nghề riêng.</p>`,
@@ -836,6 +909,71 @@ LIMIT 5;`,
         {ten:'Backend', vi:'Nơi viết các câu truy vấn.'},
         {ten:'Test Data', vi:'Dữ liệu bạn nhét vào database khi test.'}],
   try:`Mở F12 → tab Application → Local Storage trên một trang bạn hay dùng. Đó là một database tí hon ngay trong trình duyệt bạn, đang lưu thật.`},
+
+'SQL': { moc:1,
+  leak:`<p>Thủ thư chỉ đưa sách cho bạn xem. <span class="punch">SQL thì sửa và xoá được, và không hỏi lại “bạn chắc chưa?”.</span></p>
+<p>Một câu <code>UPDATE</code> hay <code>DELETE</code> quên dòng <code>WHERE</code> sẽ áp dụng cho <em>cả bảng</em>. Vì vậy tester nên dùng tài khoản chỉ được đọc, và chỉ chạy <code>SELECT</code> cho tới khi có người hướng dẫn.</p>`,
+  code:`<span class="c">-- Đơn vừa tạo trên giao diện có lưu đúng không?</span>
+SELECT ma_don, tong_tien, trang_thai, ngay_tao
+FROM don_hang
+WHERE ma_don = <span class="s">'DH-1024'</span>;
+
+<span class="c">-- Nguy hiểm: thiếu WHERE là đổi trạng thái của MỌI đơn</span>
+UPDATE don_hang SET trang_thai = <span class="s">'HUY'</span>;`,
+  cap:'Với tester, phần lớn công việc chỉ cần <code>SELECT</code>: <strong>chọn cột nào · từ bảng nào · lọc theo điều kiện gì</strong>.',
+  yes:['Kiểm tra dữ liệu giao diện vừa lưu có đúng không','Tìm dữ liệu test có sẵn thay vì tự tạo tay','Đối chiếu con số trên báo cáo với dữ liệu gốc'],
+  no:['Sửa dữ liệu trên môi trường thật khi chưa được phép','Thay cho test qua giao diện: người dùng không gõ SQL'],
+  notYet:{gi:'câu truy vấn lồng nhau, index, transaction, tối ưu câu chạy chậm', toiMoc:2,
+    dauHieu:'Khi câu SELECT của bạn phải lồng thêm một câu SELECT khác bên trong mới ra kết quả.'},
+  next:[{ten:'Query', vi:'Mỗi câu SQL bạn gửi đi là một query.'},
+        {ten:'JOIN', vi:'Khi thông tin cần kiểm nằm ở nhiều bảng.'},
+        {ten:'Test Data', vi:'SQL là cách nhanh nhất để tìm dữ liệu test có sẵn.'}],
+  try:`Mở <strong>sqliteonline.com</strong>, gõ <code>SELECT 1 + 1, 'xin chào';</code> rồi bấm Run. Bạn vừa chạy câu SQL đầu tiên: database trả về một bảng có đúng một dòng.`},
+
+'Query': { moc:1,
+  leak:`<p>Ô tìm kiếm lúc nào cũng trả về gì đó. <span class="punch">Query chạy được không có nghĩa là query đúng.</span></p>
+<p>Lọc nhầm điều kiện, quên trường hợp dữ liệu trống (<code>NULL</code>), hay khác nhau chữ hoa chữ thường: database vẫn trả về một bảng, chỉ là bảng sai. Ra 0 dòng cũng chưa chắc là “không có”, nhiều khi là bạn hỏi sai.</p>`,
+  code:`<span class="c">-- Sai: luôn ra 0 dòng, dù có khách thiếu email</span>
+SELECT * FROM khach_hang WHERE email = NULL;
+
+<span class="c">-- Đúng</span>
+SELECT * FROM khach_hang WHERE email IS NULL;
+
+<span class="c">-- Query trên URL: phần sau dấu ?</span>
+GET /api/san-pham?tu-khoa=ao&amp;gia-toi-da=200000&amp;trang=2`,
+  cap:'Hai nơi cùng một ý: <strong>mô tả thứ cần lấy</strong>, hệ thống lọc giúp bạn.',
+  yes:['Kiểm tra một bản ghi cụ thể sau khi thao tác trên giao diện','Đếm xem có bao nhiêu dữ liệu thoả một điều kiện','Đọc URL để biết bộ lọc trên trang được gửi đi thế nào'],
+  no:['Chạy query nặng trên database thật vào giờ cao điểm','Tin kết quả 0 dòng mà chưa kiểm lại điều kiện lọc'],
+  notYet:{gi:'đọc kế hoạch chạy của query (EXPLAIN), tối ưu query chậm', toiMoc:3,
+    dauHieu:'Khi một màn hình tải chậm và dev bảo “do query”.'},
+  next:[{ten:'SQL', vi:'Ngôn ngữ để viết query cho database.'},
+        {ten:'JOIN', vi:'Query lấy dữ liệu từ nhiều bảng cùng lúc.'},
+        {ten:'API', vi:'Query trên URL là cách API nhận điều kiện lọc.'}],
+  try:`Mở một trang mua sắm, tìm kiếm rồi chọn vài bộ lọc. Nhìn thanh địa chỉ: phần sau dấu <code>?</code> chính là query bạn vừa tạo. Sửa tay một giá trị trên đó rồi Enter, xem trang lọc lại theo ý bạn.`},
+
+'JOIN': { moc:2,
+  leak:`<p>Ghép danh sách lớp với bảng điểm thì dễ. <span class="punch">Nhưng em nào chưa có điểm sẽ biến mất khỏi kết quả mà không ai báo.</span></p>
+<p>JOIN thường (INNER JOIN) chỉ giữ những dòng khớp ở cả hai bên. Muốn tìm “đơn hàng chưa có vận đơn” hay “nhân viên chưa có bảng lương”, đúng loại bug tester cần tìm, thì phải dùng <code>LEFT JOIN</code> rồi lọc phần không khớp.</p>`,
+  code:`<span class="c">-- Đơn hàng này của ai?</span>
+SELECT d.ma_don, k.ten, k.email
+FROM don_hang d
+JOIN khach_hang k ON k.id = d.khach_id
+WHERE d.ma_don = <span class="s">'DH-1024'</span>;
+
+<span class="c">-- Đơn đã thanh toán nhưng chưa có vận đơn</span>
+SELECT d.ma_don
+FROM don_hang d
+LEFT JOIN van_don v ON v.don_id = d.id
+WHERE d.trang_thai = <span class="s">'DA_THANH_TOAN'</span> AND v.id IS NULL;`,
+  cap:'<code>ON</code> là chỗ nói hai bảng khớp nhau ở cột nào. Ghép sai cột thì kết quả nhân bản lên vô lý.',
+  yes:['Thông tin cần kiểm nằm rải ở nhiều bảng','Tìm bản ghi “mồ côi”: có cha mà thiếu con, hoặc ngược lại'],
+  no:['Mọi thứ cần xem đã nằm trong một bảng','Ghép khi chưa biết cột nào nối hai bảng: hỏi dev hoặc xem sơ đồ database trước'],
+  notYet:{gi:'RIGHT JOIN, FULL JOIN, ghép một bảng với chính nó, ghép nhiều tầng', toiMoc:3,
+    dauHieu:'Khi kết quả JOIN ra nhiều dòng hơn số bản ghi thật và bạn không hiểu vì sao.'},
+  next:[{ten:'SQL', vi:'JOIN là một phần của câu SELECT.'},
+        {ten:'Query', vi:'Cẩn thận điều kiện lọc sau khi đã ghép bảng.'},
+        {ten:'Test Data', vi:'Bản ghi mồ côi thường do dữ liệu test dựng thiếu.'}],
+  try:`Mở Excel, tạo hai sheet: một sheet khách hàng (mã, tên), một sheet đơn hàng (mã đơn, mã khách). Dùng <code>XLOOKUP</code> hoặc <code>VLOOKUP</code> để kéo tên khách sang sheet đơn hàng. Bạn vừa làm một JOIN bằng tay, và ô nào báo <code>#N/A</code> chính là bản ghi mồ côi.`},
 
 'Server': { moc:1,
   leak:`<p>Quầy bếp luôn mở — nhưng <span class="punch">“server” ngày nay thường không phải một cái máy nào cả.</span></p>

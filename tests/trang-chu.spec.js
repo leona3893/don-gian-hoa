@@ -1,6 +1,6 @@
 // Trang chủ: lưới thuật ngữ, ô tìm kiếm có gợi ý, chip lọc nhóm, modal chi tiết.
 import { test, expect } from '@playwright/test';
-import { TERMS, slugify, thuatNguHomNay } from '../terms.js';
+import { TERMS, ALIASES, slugify, thuatNguHomNay } from '../terms.js';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -28,10 +28,12 @@ test('gõ vào ô tìm kiếm thì hiện gợi ý và lọc lưới', async ({ 
   await expect(suggestions.first()).toContainText('API');
   await expect(input).toHaveAttribute('aria-expanded', 'true');
 
-  // Lưới bên dưới cũng chỉ còn những thuật ngữ khớp "api".
+  // Lưới bên dưới cũng chỉ còn những thuật ngữ khớp "api" — ở tên hoặc ở từ khoá phụ
+  // (tìm "api" ra cả Postman vì từ khoá phụ của nó có "api").
   const names = await page.locator('#grid .term h4').allTextContents();
   expect(names.length).toBeGreaterThan(0);
-  for (const name of names) expect(name.toLowerCase()).toContain('api');
+  for (const name of names) expect(`${name} ${ALIASES[name] || ''}`.toLowerCase()).toContain('api');
+  expect(names).toContain('API');
 });
 
 test('tìm chuỗi vô nghĩa thì báo không có kết quả', async ({ page }) => {

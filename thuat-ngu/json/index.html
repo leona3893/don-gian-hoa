@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="JSON là gì? JSON là định dạng văn bản ghi dữ liệu theo cặp tên và giá trị, lồng được nhiều lớp. Hầu hết API gửi và nhận dữ liệu bằng JSON." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/json/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="JSON là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="JSON là gì? JSON là định dạng văn bản ghi dữ liệu theo cặp tên và giá trị, lồng được nhiều lớp. Hầu hết API gửi và nhận dữ liệu bằng JSON." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/json/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/json.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/json.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"JSON","description":"JSON là định dạng văn bản ghi dữ liệu theo cặp tên và giá trị, lồng được nhiều lớp. Hầu hết API gửi và nhận dữ liệu bằng JSON.","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/json/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"JSON","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/json/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › JSON</nav>
+    <article class="article">
+      <span class="tag">Web</span><a class="badge-moc" href="../../lo-trinh/#nen-tang-1">Mốc 1 · Nói chuyện được</a>
+      <h1>🧾 JSON là gì?</h1>
+      <p class="brief">Cách viết dữ liệu mà cả người lẫn máy đều đọc được.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">JSON là định dạng văn bản ghi dữ liệu theo cặp tên và giá trị, lồng được nhiều lớp. Hầu hết API gửi và nhận dữ liệu bằng JSON.</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Như tờ khai có sẵn ô: “Họ tên: …”, “Tuổi: …”, “Địa chỉ: …”. Ai đọc cũng biết giá trị nào thuộc ô nào, máy cũng vậy.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Tờ khai giấy viết hơi lệch vẫn đọc được. <span class="punch">JSON thiếu một dấu phẩy hay thừa một dấu ngoặc là cả tờ bị trả về.</span></p>
+<p>Còn một điểm tester hay bỏ sót: <code>"20"</code> có ngoặc kép là chữ, <code>20</code> là số, <code>null</code> là không có giá trị, <code>""</code> là chuỗi rỗng. Giao diện có thể hiển thị chúng giống hệt nhau, nhưng backend xử lý khác nhau, và bug hay nấp đúng ở chỗ đó.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code">{
+  <span class="s">"maDon"</span>: <span class="s">"DH-1024"</span>,
+  <span class="s">"tongTien"</span>: 250000,          <span class="c">// số</span>
+  <span class="s">"daThanhToan"</span>: true,        <span class="c">// đúng / sai</span>
+  <span class="s">"ghiChu"</span>: null,             <span class="c">// không có giá trị</span>
+  <span class="s">"khachHang"</span>: {              <span class="c">// một vật lồng bên trong</span>
+    <span class="s">"ten"</span>: <span class="s">"Na"</span>,
+    <span class="s">"email"</span>: <span class="s">"na@vd.com"</span>
+  },
+  <span class="s">"sanPham"</span>: [<span class="s">"Áo thun"</span>, <span class="s">"Mũ"</span>]   <span class="c">// danh sách</span>
+}</pre>
+    <p class="cap">Phần ghi chú xám chỉ để giải thích, JSON thật không cho viết chú thích. <strong>{ }</strong> là một vật, <strong>[ ]</strong> là một danh sách.</p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Đọc response API trong tab Network hoặc Postman</li><li>Viết body để gửi request tạo hoặc sửa dữ liệu</li><li>So dữ liệu API trả về với thứ giao diện hiển thị</li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Lưu dữ liệu lớn dạng bảng (dùng database hoặc CSV)</li><li>Viết file cấu hình cần nhiều chú thích</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> JSON Schema, kiểm tra cấu trúc response tự động, JSONPath.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 2 — Đọc hiểu được:</span> Nhìn một sơ đồ hệ thống hoặc một log lỗi, bạn đoán được chỗ nào đang hỏng.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi backend đổi một trường từ số sang chữ và không ai phát hiện cho tới khi giao diện vỡ.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../api/">API</a><span>Nơi JSON được gửi đi gửi lại nhiều nhất.</span></li><li><a href="../status-code/">Status Code</a><span>Thứ đi kèm JSON trong mỗi response.</span></li><li><a href="../postman/">Postman</a><span>Chỗ bạn tự viết JSON để gửi thử.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>F12 → Console, dán:
+<pre class="code">JSON.parse(<span class="s">'{"ten":"Na","tuoi":20,}'</span>)</pre>
+Báo lỗi ngay, chỉ vì thừa đúng một dấu phẩy ở cuối. Xoá dấu phẩy đó rồi chạy lại.</div>
+    
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+  </main>
+</body>
+</html>

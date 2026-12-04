@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postman là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="Postman là gì? Postman là ứng dụng để tạo, gửi và lưu request tới API, xem response trả về, rồi gom chúng thành bộ để chạy lại hoặc tự kiểm tra kết quả." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/postman/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Postman là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="Postman là gì? Postman là ứng dụng để tạo, gửi và lưu request tới API, xem response trả về, rồi gom chúng thành bộ để chạy lại hoặc tự kiểm tra kết quả." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/postman/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/postman.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/postman.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"Postman","description":"Postman là ứng dụng để tạo, gửi và lưu request tới API, xem response trả về, rồi gom chúng thành bộ để chạy lại hoặc tự kiểm tra kết quả.","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/postman/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"Postman","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/postman/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › Postman</nav>
+    <article class="article">
+      <span class="tag">Kiểm thử</span><a class="badge-moc" href="../../lo-trinh/#kiem-thu-2">Mốc 2 · Tự viết được cái đầu tiên</a>
+      <h1>📮 Postman là gì?</h1>
+      <p class="brief">Công cụ gửi request tới API mà không cần giao diện.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">Postman là ứng dụng để tạo, gửi và lưu request tới API, xem response trả về, rồi gom chúng thành bộ để chạy lại hoặc tự kiểm tra kết quả.</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Giao diện app là thực đơn in sẵn, chỉ gọi được món có trong đó. Postman là gọi thẳng vào bếp: muốn thử món lạ, thiếu nguyên liệu hay số lượng âm đều được, để xem bếp có biết từ chối không.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Gọi thẳng vào bếp thì thử gì cũng được. <span class="punch">Nhưng request gửi từ Postman là thật: tạo đơn thật, xoá dữ liệu thật.</span></p>
+<p>Bấm Send khi đang chọn môi trường production cũng giống bấm nút trên app thật. Luôn nhìn xem đang chọn Environment nào trước khi gửi, và đừng lưu token hay mật khẩu thẳng vào collection rồi chia sẻ cho cả đội.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code">POST {{base_url}}/booking
+Content-Type: application/json
+
+{ <span class="s">"ten"</span>: <span class="s">"Na"</span>, <span class="s">"giaPhong"</span>: -500,
+  <span class="s">"checkin"</span>: <span class="s">"2026-12-10"</span>, <span class="s">"checkout"</span>: <span class="s">"2026-12-01"</span> }
+
+<span class="c">// tab Tests: tự kiểm sau mỗi lần bấm Send</span>
+pm.test(<span class="s">"Giá âm phải bị từ chối"</span>, () =&gt; {
+  pm.response.to.have.status(400)
+})</pre>
+    <p class="cap"><code>{{base_url}}</code> là biến: đổi Environment là cùng một bộ request chạy được trên môi trường khác.</p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Thử những thứ giao diện đang chặn: dữ liệu sai, thiếu, quá dài</li><li>Tái hiện bug và đính kèm request vào bug report</li><li>Kiểm tra API khi giao diện chưa làm xong</li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Thay hoàn toàn cho test giao diện</li><li>Gửi request thử nghiệm lên môi trường thật</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> Collection Runner chạy theo file dữ liệu, chạy collection trong CI, mock server.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 3 — Tự sửa được khi nó hỏng:</span> Test đỏ trên CI mà xanh ở máy bạn, và bạn biết bắt đầu tìm từ đâu.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi bạn bấm Send cùng một chuỗi 15 request mỗi lần có bản build mới.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../status-code/">Status Code</a><span>Con số đầu tiên cần đọc sau mỗi lần Send.</span></li><li><a href="../json/">JSON</a><span>Ngôn ngữ của body bạn gửi đi và response bạn nhận về.</span></li><li><a href="../api-testing/">API Testing</a><span>Từ bấm tay từng request tới kiểm tra có hệ thống.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>Trên trang bạn đang test: F12 → Network → chuột phải một request → <strong>Copy → Copy as cURL (bash)</strong>. Mở Postman → <strong>Import</strong> → dán vào. Request đã nằm sẵn trong Postman, bấm Send là chạy lại được, không phải gõ tay dòng nào.</div>
+    
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+  </main>
+</body>
+</html>
