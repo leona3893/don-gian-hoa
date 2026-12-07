@@ -3,11 +3,11 @@ title: Chính sách bảo mật
 mota: Site thu thập dữ liệu gì, dùng để làm gì, và cách bạn huỷ đăng ký.
 ---
 
-Cập nhật lần cuối: 06/10/2026.
+Cập nhật lần cuối: 07/12/2026.
 
 ## Ngắn gọn
 
-Bạn đọc site mà không cần đăng ký hay đăng nhập gì cả. Thứ duy nhất site thu thập là **địa chỉ email bạn tự nhập** vào ô "Nhận bài mới" — và chỉ dùng để gửi bài mới cho bạn.
+Bạn đọc site mà không cần đăng ký hay đăng nhập gì cả.
 
 ## Đăng ký nhận bài mới
 
