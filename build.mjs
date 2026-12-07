@@ -27,6 +27,44 @@ const esc = s => String(s).replace(/[&<>"']/g, c =>
 // Menu đầu trang, dùng chung mọi trang. `up` = đường lên gốc site ('../', '../../'…).
 const menu = up => `<header><a class="brand" href="${up}"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="${up}lo-trinh/">Lộ trình</a><a href="${up}so-sanh/">So sánh</a><a href="${up}so-tay/">Sổ tay</a><a href="${up}tu-hoc/">Tự học</a></div></header>`;
 
+// ── Chân trang ──
+const EMAIL_LIEN_HE = 'letitgodue@gmail.com';
+// Kênh mạng xã hội: để trống thì không hiện icon (icon dẫn tới kênh trống còn tệ hơn không có).
+const MANG_XA_HOI = { facebook: '', youtube: '' };
+// Form đăng ký nhận bài mới, nối với Google Form. Lấy từ link "điền sẵn" của form:
+//   form  = https://docs.google.com/forms/d/e/<ID>/formResponse
+//   truong = entry.<số> của câu hỏi email
+// Để trống thì ô đăng ký hiện ở trạng thái "Sắp mở", không gửi được.
+const DANG_KY = { form: '', truong: '' };
+
+const ICON = {
+  facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>'
+};
+const TEN_MXH = { facebook: 'Facebook', youtube: 'YouTube' };
+
+const oDangKy = () => DANG_KY.form
+  // Gửi vào iframe ẩn để trang không bị chuyển sang trang cảm ơn của Google.
+  ? `<form class="foot-form" action="${DANG_KY.form}" method="POST" target="dang-ky-iframe" onsubmit="this.classList.add('da-gui')"><input type="email" name="${DANG_KY.truong}" placeholder="Email của bạn" aria-label="Email của bạn" required /><button type="submit">Đăng ký</button><p class="foot-cam-on" role="status">Cảm ơn bạn! Bài mới sẽ được gửi tới hộp thư này.</p></form><iframe name="dang-ky-iframe" title="Gửi đăng ký" hidden></iframe>`
+  : `<form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form>`;
+
+// Dùng chung mọi trang. Trên điện thoại menu đầu trang bị ẩn, nên đây là chỗ
+// duy nhất để đi tiếp sang các mục khác sau khi đọc xong.
+const footer = up => {
+  const home = up || './';
+  const mxh = Object.entries(MANG_XA_HOI).filter(([, link]) => link)
+    .map(([k, link]) => `<a href="${link}" aria-label="${TEN_MXH[k]}" target="_blank" rel="noopener">${ICON[k]}</a>`).join('');
+  return `<footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="${home}"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p>${mxh ? `<div class="foot-mxh">${mxh}</div>` : ''}</div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="${home}">Thuật ngữ</a><a href="${up}lo-trinh/">Lộ trình</a><a href="${up}so-sanh/">So sánh</a><a href="${up}so-tay/">Sổ tay</a><a href="${up}tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="${up}gioi-thieu/">Giới thiệu</a><a href="mailto:${EMAIL_LIEN_HE}">Liên hệ</a><a href="${up}bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p>${oDangKy()}</div>
+      </div>
+      <p class="foot-copy">© ${new Date().getFullYear()} IT nói tiếng người</p>
+    </footer>`;
+};
+
 // Nhóm nào dùng bộ mốc nào. Không khai báo riêng thì rơi về bộ nền tảng.
 const trackOf = cat => TRACKS[cat] || TRACKS._default;
 
@@ -162,7 +200,7 @@ const page = t => {
       ${d ? `<p class="brief">${esc(t.brief)}</p>${bonTang(t, d)}` : banGon(t)}
       <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
     </article>
-    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+    ${footer('../../')}
   </main>
 </body>
 </html>
@@ -215,7 +253,7 @@ const trangLoTrinh = () => {
       ${nhom}
       <a class="back" href="../">← Xem tất cả thuật ngữ</a>
     </article>
-    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+    ${footer('../')}
   </main>
 </body>
 </html>
@@ -302,7 +340,7 @@ const trangSoSanh = s => {
 
       <a class="back" href="../">← Xem các bảng so sánh khác</a>
     </article>
-    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+    ${footer('../../')}
   </main>
 </body>
 </html>
@@ -344,7 +382,7 @@ const trangSoSanhIndex = () => {
       ).join('')}</ul>`).join('')}
       <a class="back" href="../">← Xem tất cả thuật ngữ</a>
     </article>
-    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+    ${footer('../')}
   </main>
 </body>
 </html>
@@ -406,7 +444,7 @@ const trangSoTay = n => {
 
       <a class="back" href="../">← Xem các ghi chú khác</a>
     </article>
-    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+    ${footer('../../')}
   </main>
 </body>
 </html>
@@ -448,7 +486,7 @@ const trangSoTayIndex = () => {
       ).join('')}</ul>`).join('')}
       <a class="back" href="../">← Xem tất cả thuật ngữ</a>
     </article>
-    <footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>
+    ${footer('../')}
   </main>
 </body>
 </html>
@@ -495,8 +533,6 @@ const headTuHoc = (up, { title, desc, url, og, type = 'article' }) => `<!doctype
   <link rel="stylesheet" href="${up}styles.css" />
 </head>`;
 
-const footer = `<footer>Được làm cho những người tò mò về công nghệ · Bản MVP 01</footer>`;
-
 const trangBai = (b, i) => {
   const up = '../../../';
   const url = `${SITE}tu-hoc/automation/${b.slug}/`;
@@ -521,7 +557,7 @@ const trangBai = (b, i) => {
       </nav>
       <a class="back" href="../">← Mục lục ${esc(SERIES.ten)}</a>
     </article>
-    ${footer}
+    ${footer(up)}
   </main>
 </body>
 </html>
@@ -545,7 +581,7 @@ const trangMoRong = m => {
       <div class="md">${m.html}</div>
       ${bai ? `<a class="back" href="../../automation/${bai.slug}/">← Quay lại ${nhanBai(bai)}</a>` : `<a class="back" href="../../">← Tự học</a>`}
     </article>
-    ${footer}
+    ${footer(up)}
   </main>
 </body>
 </html>
@@ -572,7 +608,7 @@ const trangSeries = () => {
         `<li><a href="../mo-rong/${m.slug}/">${esc(m.title)}</a><span>${esc(m.mota)}</span></li>`).join('')}</ul>
       <a class="back" href="../">← Tự học</a>
     </article>
-    ${footer}
+    ${footer(up)}
   </main>
 </body>
 </html>
@@ -595,7 +631,29 @@ const trangTuHocIndex = () => {
       </ul>
       <a class="back" href="${up}">← Xem tất cả thuật ngữ</a>
     </article>
-    ${footer}
+    ${footer(up)}
+  </main>
+</body>
+</html>
+`;
+};
+
+// ---- Trang đơn (Giới thiệu, Bảo mật): nguồn là Markdown trong noi-dung/trang/ ----
+const TRANG = fs.readdirSync('noi-dung/trang').filter(f => f.endsWith('.md'))
+  .map(f => ({ ...docMd(`noi-dung/trang/${f}`), slug: f.replace(/\.md$/, '') }));
+const trangDon = p => {
+  const up = '../';
+  return `${headTuHoc(up, { title: p.title, desc: p.mota, url: `${SITE}${p.slug}/`, og: `og/${p.slug}.png`, type: 'website' })}
+<body>
+  <main class="wrap">
+    ${menu(up)}
+    <nav class="crumb"><a href="${up}">Trang chủ</a> › ${esc(p.title)}</nav>
+    <article class="article tu-hoc">
+      <h1>${esc(p.title)}</h1>
+      <p class="brief">${esc(p.mota)}</p>
+      <div class="md">${p.html}</div>
+    </article>
+    ${footer(up)}
   </main>
 </body>
 </html>
@@ -642,6 +700,11 @@ for (const n of SO_TAY) {
   fs.writeFileSync(path.join('so-tay', n.slug, 'index.html'), trangSoTay(n), 'utf8');
 }
 
+for (const p of TRANG) {
+  fs.mkdirSync(p.slug, { recursive: true });
+  fs.writeFileSync(path.join(p.slug, 'index.html'), trangDon(p), 'utf8');
+}
+
 // --- Ảnh chia sẻ ---
 const stripHtml = s => String(s).replace(/<[^>]+>/g, '');
 fs.mkdirSync('og', { recursive: true });
@@ -656,7 +719,8 @@ const anh = [
   { file: 'tu-hoc.png', title: 'Tự học', sub: 'Lộ trình từng bước, từ số 0, có việc để làm ngay.', hinhKey: '_tu-hoc' },
   { file: 'tu-hoc-automation.png', title: SERIES.ten, sub: SERIES.mota, hinhKey: '_tu-hoc' },
   ...BAI.map(b => ({ file: `tu-hoc-${b.slug}.png`, title: `${nhanBai(b)} — ${b.title}`, sub: b.mota, hinhKey: '_tu-hoc' })),
-  ...MO_RONG.map(m => ({ file: `tu-hoc-mo-rong-${m.slug}.png`, title: m.title, sub: m.mota, hinhKey: '_tu-hoc' }))
+  ...MO_RONG.map(m => ({ file: `tu-hoc-mo-rong-${m.slug}.png`, title: m.title, sub: m.mota, hinhKey: '_tu-hoc' })),
+  ...TRANG.map(p => ({ file: `${p.slug}.png`, title: p.title, sub: p.mota, hinhKey: '_home' }))
 ];
 let thieuHinh = 0;
 for (const a of anh) {
@@ -672,8 +736,10 @@ const luoi = TERMS.map(t => `<a class="term" href="${OUT}/${slugify(t.name)}/" d
 const trangChu = fs.readFileSync('index.html', 'utf8');
 const trangChuMoi = trangChu
   .replace(/<!--luoi-->[\s\S]*?<!--\/luoi-->/, () => `<!--luoi-->${luoi}<!--/luoi-->`)
+  .replace(/<!--footer-->[\s\S]*?<!--\/footer-->/, () => `<!--footer-->${footer('')}<!--/footer-->`)
   .replace(/<!--so-luong-->[\s\S]*?<!--\/so-luong-->/, `<!--so-luong-->${TERMS.length} thuật ngữ<!--/so-luong-->`);
 if (!trangChuMoi.includes(`<!--luoi-->${luoi}`)) throw new Error('index.html thiếu cặp <!--luoi--><!--/luoi--> trong #grid');
+if (!trangChuMoi.includes(`<!--footer-->${footer('')}`)) throw new Error('index.html thiếu cặp <!--footer--><!--/footer-->');
 fs.writeFileSync('index.html', trangChuMoi, 'utf8');
 
 // --- Sitemap ---
@@ -707,7 +773,8 @@ const urls = [
   ...MO_RONG.map(m => `${SITE}tu-hoc/mo-rong/${m.slug}/`),
   `${SITE}so-tay/`,
   ...SO_TAY.map(n => `${SITE}so-tay/${n.slug}/`),
-  ...TERMS.map(t => `${SITE}${OUT}/${slugify(t.name)}/`)
+  ...TERMS.map(t => `${SITE}${OUT}/${slugify(t.name)}/`),
+  ...TRANG.map(p => `${SITE}${p.slug}/`)
 ];
 fs.writeFileSync('sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
