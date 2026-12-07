@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ SQL — database của Tiệm Tập Sự</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗄️</text></svg>">
+<style>
+  :root { --nen:#1e1f22; --nen2:#2b2d31; --vien:#3a3d44; --chu:#dcdfe4; --mo:#8b919c; --xanh:#4dabf7; --la:#69db7c; --do:#ff8787; --vang:#ffd43b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--nen); color:var(--chu); height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; gap:16px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--vien); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; }
+  header a, header button.lien { color:var(--xanh); background:none; border:0; cursor:pointer; font:inherit; padding:0; text-decoration:underline; }
+  header .che-do { margin-left:auto; color:var(--mo); font-size:13px; }
+  .than { flex:1; display:grid; grid-template-columns:240px 1fr; min-height:0; }
+  aside { border-right:1px solid var(--vien); overflow:auto; padding:10px 0; }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mo); margin:6px 14px; }
+  details.bang { padding:0 6px; }
+  details.bang summary { cursor:pointer; padding:4px 8px; border-radius:6px; font-family:ui-monospace, Consolas, monospace; }
+  details.bang summary:hover { background:var(--nen2); }
+  details.bang summary .dem { color:var(--mo); font-size:12px; margin-left:4px; }
+  details.bang ul { list-style:none; margin:2px 0 8px 22px; padding:0; font-family:ui-monospace, Consolas, monospace; font-size:12.5px; }
+  details.bang li { color:var(--mo); }
+  details.bang li b { color:var(--chu); font-weight:400; }
+  .mau { margin:4px 12px; display:grid; gap:4px; }
+  .mau button { text-align:left; background:var(--nen2); color:var(--chu); border:1px solid var(--vien); border-radius:6px; padding:5px 8px; cursor:pointer; font-size:12.5px; }
+  .mau button:hover { border-color:var(--xanh); }
+  section { display:flex; flex-direction:column; min-height:0; }
+  .soan { padding:12px 16px; border-bottom:1px solid var(--vien); }
+  textarea { width:100%; min-height:130px; resize:vertical; background:var(--nen2); color:var(--chu); border:1px solid var(--vien); border-radius:8px; padding:10px 12px; font:14px/1.5 ui-monospace, Consolas, monospace; }
+  textarea:focus { outline:2px solid var(--xanh); outline-offset:-1px; }
+  .thanh { display:flex; gap:10px; align-items:center; margin-top:8px; }
+  .chay { background:#2f9e44; color:#fff; border:0; border-radius:8px; padding:7px 16px; font-weight:700; cursor:pointer; }
+  .nho { color:var(--mo); font-size:12.5px; }
+  .ket-qua { flex:1; overflow:auto; padding:12px 16px 40px; }
+  .thong-tin { color:var(--mo); margin:0 0 8px; }
+  .thong-tin.loi { color:var(--do); font-family:ui-monospace, Consolas, monospace; }
+  .thong-tin.ok { color:var(--la); }
+  table { border-collapse:collapse; font:13px ui-monospace, Consolas, monospace; margin-bottom:18px; }
+  th, td { border:1px solid var(--vien); padding:4px 10px; text-align:left; white-space:nowrap; }
+  th { background:var(--nen2); position:sticky; top:0; }
+  td.null { color:var(--mo); font-style:italic; }
+  td.so { text-align:right; color:var(--vang); }
+  @media (max-width:700px) { .than { grid-template-columns:1fr; } aside { max-height:200px; border-right:0; border-bottom:1px solid var(--vien); } }
+</style>
+<script src="../ket-noi.js"></script>
+</head>
+<body>
+<header>
+  <h1>🗄️ Công cụ SQL — database của Tiệm Tập Sự</h1>
+  <a href="../cua-hang/" target="_blank">Mở cửa hàng ↗</a>
+  <a href="../">Hướng dẫn</a>
+  <button class="lien" id="khoi-phuc" type="button">Khôi phục dữ liệu gốc</button>
+  <span class="che-do" id="che-do">Đang kết nối…</span>
+</header>
+<div class="than">
+  <aside>
+    <h2>Bảng</h2>
+    <p class="nho" style="margin:0 14px 6px">Bấm để xem cột · nháy đúp để xem dữ liệu</p>
+    <div id="ds-bang"><p class="nho" style="margin:0 14px">Đang tải…</p></div>
+    <h2 style="margin-top:16px">Câu mẫu</h2>
+    <div class="mau" id="mau"></div>
+  </aside>
+  <section>
+    <div class="soan">
+      <textarea id="sql" spellcheck="false" aria-label="Câu SQL">SELECT * FROM san_pham;</textarea>
+      <div class="thanh">
+        <button class="chay" id="chay">▶ Chạy</button>
+        <span class="nho">Ctrl + Enter để chạy · chạy được nhiều câu một lần, ngăn bằng dấu <code>;</code> · bôi đen một đoạn để chỉ chạy đoạn đó</span>
+      </div>
+    </div>
+    <div class="ket-qua" id="ket-qua"><p class="thong-tin">Kết quả hiện ở đây.</p></div>
+  </section>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MAU = [
+  ['Xem 10 đơn hàng', 'SELECT * FROM don_hang LIMIT 10;'],
+  ['Đếm sản phẩm theo danh mục', 'SELECT danh_muc, COUNT(*) AS so_sp\nFROM san_pham\nGROUP BY danh_muc;'],
+  ['Đơn hàng kèm tên khách', 'SELECT d.ma_don, k.ho_ten, d.trang_thai, d.tong_tien\nFROM don_hang d\nJOIN khach_hang k ON k.id = d.khach_id\nORDER BY d.ngay_tao DESC;'],
+  ['Phiên đăng nhập mới nhất', 'SELECT * FROM phien ORDER BY tao_luc DESC LIMIT 5;']
+];
+
+async function sql(cau) {
+  const r = await fetch(GOC_THUC_HANH + '__sql', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sql: cau }) });
+  return r.json();
+}
+
+async function veBang() {
+  const r = await sql("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
+  const ten = r.ket_qua?.[0]?.values.map(v => v[0]) || [];
+  const html = await Promise.all(ten.map(async t => {
+    const [cot, dem] = await Promise.all([sql(`PRAGMA table_info("${t}")`), sql(`SELECT COUNT(*) FROM "${t}"`)]);
+    const dsCot = cot.ket_qua?.[0]?.values || [];
+    return `<details class="bang"><summary>${esc(t)}<span class="dem">(${dem.ket_qua?.[0]?.values[0][0] ?? '?'})</span></summary>
+      <ul>${dsCot.map(c => `<li><b>${esc(c[1])}</b> ${esc(c[2] || '')}${c[5] ? ' · khoá chính' : ''}</li>`).join('')}</ul></details>`;
+  }));
+  $('#ds-bang').innerHTML = html.join('') || '<p class="nho" style="margin:0 14px">Chưa có bảng nào.</p>';
+  // Bấm vào tên bảng (khi mở ra) thì điền sẵn câu xem bảng đó.
+  document.querySelectorAll('details.bang summary').forEach(s => s.addEventListener('dblclick', () => {
+    $('#sql').value = `SELECT * FROM ${s.firstChild.textContent} LIMIT 50;`;
+    chay();
+  }));
+}
+
+function veKetQua(r, ms) {
+  const kq = $('#ket-qua');
+  if (r.loi) { kq.innerHTML = `<p class="thong-tin loi">Lỗi: ${esc(r.loi)}</p>`; return; }
+  const bang = r.ket_qua.map(b => `
+    <p class="thong-tin">${b.values.length} dòng</p>
+    <table><thead><tr>${b.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${b.values.map(dong => `<tr>${dong.map(v => v === null ? '<td class="null">NULL</td>'
+      : typeof v === 'number' ? `<td class="so">${v}</td>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
+  const thayDoi = r.so_dong_thay_doi ? `<p class="thong-tin ok">✓ ${r.so_dong_thay_doi} dòng bị thay đổi — cửa hàng sẽ thấy ngay dữ liệu mới.</p>` : '';
+  kq.innerHTML = (bang || thayDoi ? bang + thayDoi : '<p class="thong-tin">Câu lệnh chạy xong, không trả về dòng nào.</p>') +
+    `<p class="nho">${ms} ms</p>`;
+}
+
+async function chay() {
+  const o = $('#sql');
+  const cau = o.selectionStart !== o.selectionEnd ? o.value.slice(o.selectionStart, o.selectionEnd) : o.value;
+  if (!cau.trim()) return;
+  const t = performance.now();
+  const r = await sql(cau);
+  veKetQua(r, Math.round(performance.now() - t));
+  if (!r.loi && /\b(create|drop|alter|insert|delete|update)\b/i.test(cau)) veBang();
+}
+
+$('#chay').onclick = chay;
+$('#sql').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); chay(); } });
+$('#mau').innerHTML = MAU.map(([t], i) => `<button data-i="${i}">${esc(t)}</button>`).join('');
+$('#mau').onclick = e => { const b = e.target.closest('button'); if (b) { $('#sql').value = MAU[b.dataset.i][1]; chay(); } };
+$('#khoi-phuc').onclick = async () => {
+  if (!confirm('Xoá mọi thay đổi và đưa database về dữ liệu ban đầu?')) return;
+  await fetch(GOC_THUC_HANH + '__reset', { method: 'POST' });
+  await veBang();
+  $('#ket-qua').innerHTML = '<p class="thong-tin ok">✓ Đã khôi phục dữ liệu gốc. Nhớ đăng nhập lại trong cửa hàng.</p>';
+};
+
+ketNoi.then(cheDo => {
+  $('#che-do').textContent = cheDo === 'may-chu' ? '⚙️ Database trên máy chủ Node' : '⚙️ Database trong trình duyệt của bạn';
+  veBang();
+  chay();
+}).catch(e => { $('#ket-qua').innerHTML = `<p class="thong-tin loi">${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

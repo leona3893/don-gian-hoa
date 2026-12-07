@@ -1,0 +1,4 @@
+{
+  "//": "Báo cho Node biết các file .js trong thư mục này là CommonJS (repo gốc dùng ES module).",
+  "type": "commonjs"
+}

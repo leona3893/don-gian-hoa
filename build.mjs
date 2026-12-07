@@ -57,7 +57,7 @@ const footer = up => {
   return `<footer>
       <div class="foot-grid">
         <div class="foot-brand"><a class="brand" href="${home}"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p>${mxh ? `<div class="foot-mxh">${mxh}</div>` : ''}</div>
-        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="${home}">Thuật ngữ</a><a href="${up}lo-trinh/">Lộ trình</a><a href="${up}so-sanh/">So sánh</a><a href="${up}so-tay/">Sổ tay</a><a href="${up}tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="${home}">Thuật ngữ</a><a href="${up}lo-trinh/">Lộ trình</a><a href="${up}so-sanh/">So sánh</a><a href="${up}so-tay/">Sổ tay</a><a href="${up}tu-hoc/">Tự học</a><a href="${up}thuc-hanh/">Thực hành</a></nav>
         <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="${up}gioi-thieu/">Giới thiệu</a><a href="mailto:${EMAIL_LIEN_HE}">Liên hệ</a><a href="${up}bao-mat/">Bảo mật</a></nav>
         <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p>${oDangKy()}</div>
       </div>
@@ -513,7 +513,7 @@ const TU_HOC_DIR = 'noi-dung/tu-hoc';
 const SERIES_LIST = [
   { slug: 'api-sql', ten: 'API & SQL cho tester manual', phuLucTu: 9, ogTien: 'tu-hoc-api-sql-',
     mota: 'Thấy bug trên màn hình, chỉ ra được nó nằm ở giao diện, API hay database — mỗi bài một domain, có bug thật để tự tìm.',
-    huongDan: 'Đọc <strong>Bài 0</strong> trước, rồi làm theo thứ tự. Không cần biết code. Mỗi bài có ô <strong>✅ Làm ngay</strong> chạy trên site luyện tập công khai hoặc dữ liệu mẫu tải về, và đáp án giấu sẵn để tự đối chiếu.' },
+    huongDan: 'Đọc <strong>Bài 0</strong> trước, rồi làm theo thứ tự. Không cần biết code. Mỗi bài có ô <strong>✅ Làm ngay</strong> chạy trên site luyện tập công khai hoặc dữ liệu mẫu tải về, và đáp án giấu sẵn để tự đối chiếu. Học xong, thử sức trên <a href="../../thuc-hanh/">Tiệm Tập Sự</a> — cửa hàng có đủ giao diện, API và database để test cả ba lớp.' },
   { slug: 'automation', ten: 'Automation cho người không giỏi code', phuLucTu: 13, ogTien: 'tu-hoc-',
     mota: 'Từ ngày đầu vào dự án tới lúc tự viết và tự sửa được test — từng bước nhỏ nhất, ví dụ lấy từ chính mã nguồn site này.',
     huongDan: 'Đọc <strong>Bài 0</strong> trước để đổi tư duy, rồi làm theo đúng thứ tự. Mỗi bài có ô <strong>✅ Làm ngay</strong> — việc phải tự tay làm trên máy, không chỉ đọc. Vướng lỗi thì tra <a href="../../so-tay/">Sổ tay</a>.' }

@@ -91,6 +91,8 @@ Những điểm làm bug report này đáng tin:
 >
 > Phần database bỏ trống được — site công khai không cho bạn truy cập database của họ. Ở dự án thật, đây là chỗ bạn thêm câu SQL.
 
+Muốn luyện **đủ cả ba lớp, kể cả database**? Làm tiếp ở [Tiệm Tập Sự](../../../thuc-hanh/) — cửa hàng tập sự có công cụ SQL mở sẵn, 23 nhiệm vụ và đáp án.
+
 ## 8.4 Tự chấm
 
 Đọc lại 3 bug report của bạn, mỗi câu "có" được 1 điểm:

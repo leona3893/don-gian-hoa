@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiệm Tập Sự — cửa hàng để thực hành test</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+<style>
+  :root { --cam:#e8590c; --cam-nhat:#fff4e6; --chu:#212529; --mo:#868e96; --vien:#e9ecef; --nen:#f8f9fa; --xanh:#2b8a3e; --do:#c92a2a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--chu); background:var(--nen); }
+  a { color:var(--cam); }
+  button, input, select { font:inherit; }
+  .tap-su { background:#1f2a1f; color:#d3f9d8; font-size:13px; padding:7px 16px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; }
+  .tap-su b { color:#fff; }
+  .tap-su a, .tap-su button { color:#b2f2bb; background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; font-size:13px; }
+  .tap-su .che-do { margin-left:auto; opacity:.8; }
+  header { background:#fff; border-bottom:1px solid var(--vien); position:sticky; top:0; z-index:5; }
+  .hang { max-width:1080px; margin:0 auto; padding:12px 16px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .logo { font-weight:800; font-size:20px; color:var(--cam); text-decoration:none; white-space:nowrap; }
+  form.tim { flex:1; min-width:200px; display:flex; }
+  form.tim input { flex:1; padding:8px 12px; border:1px solid #ced4da; border-radius:8px 0 0 8px; }
+  form.tim button { padding:8px 14px; border:0; background:var(--cam); color:#fff; border-radius:0 8px 8px 0; cursor:pointer; }
+  nav.menu { display:flex; gap:14px; align-items:center; }
+  nav.menu a { text-decoration:none; color:var(--chu); font-weight:600; white-space:nowrap; }
+  .huy-hieu { background:var(--cam); color:#fff; border-radius:999px; font-size:12px; padding:1px 7px; margin-left:3px; }
+  main { max-width:1080px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:24px; margin:0 0 14px; }
+  .loc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; }
+  .chip { border:1px solid #ced4da; background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; text-decoration:none; color:var(--chu); font-size:14px; }
+  .chip.on { background:var(--cam); border-color:var(--cam); color:#fff; }
+  .loc select { margin-left:auto; padding:6px 10px; border-radius:8px; border:1px solid #ced4da; }
+  .luoi { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; }
+  .the { background:#fff; border:1px solid var(--vien); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+  .anh { font-size:46px; text-align:center; background:var(--cam-nhat); border-radius:10px; padding:14px 0; text-decoration:none; }
+  .the .ten { font-weight:700; color:var(--chu); text-decoration:none; }
+  .gia { color:var(--cam); font-weight:800; font-size:17px; }
+  .kho { font-size:13px; } .kho.con { color:var(--xanh); } .kho.het { color:var(--do); }
+  .nho { color:var(--mo); font-size:13px; }
+  .nut { background:var(--cam); color:#fff; border:0; border-radius:8px; padding:9px 14px; cursor:pointer; font-weight:600; }
+  .nut:disabled { opacity:.5; cursor:not-allowed; }
+  .nut.phu { background:#fff; color:var(--chu); border:1px solid #ced4da; }
+  .nut.do { background:var(--do); }
+  .phan-trang { display:flex; gap:6px; justify-content:center; margin-top:22px; }
+  .phan-trang a { min-width:36px; text-align:center; padding:6px 10px; border:1px solid #ced4da; border-radius:8px; text-decoration:none; color:var(--chu); background:#fff; }
+  .phan-trang a.on { background:var(--cam); border-color:var(--cam); color:#fff; }
+  .hop { background:#fff; border:1px solid var(--vien); border-radius:12px; padding:18px; }
+  .hop + .hop { margin-top:16px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--vien); vertical-align:middle; }
+  th { font-size:13px; color:var(--mo); font-weight:600; }
+  td.so, th.so { text-align:right; }
+  input.sl { width:64px; padding:5px 8px; border:1px solid #ced4da; border-radius:6px; }
+  .tong { display:flex; justify-content:flex-end; gap:12px; align-items:baseline; margin-top:12px; font-size:18px; }
+  .tong b { color:var(--cam); font-size:22px; }
+  .form { max-width:420px; display:grid; gap:12px; }
+  .form label { display:grid; gap:4px; font-weight:600; font-size:14px; }
+  .form input { padding:9px 12px; border:1px solid #ced4da; border-radius:8px; font-weight:400; }
+  .bao-loi { color:var(--do); font-size:14px; min-height:1em; }
+  .goi-y { background:var(--cam-nhat); border-radius:10px; padding:10px 14px; font-size:14px; }
+  .trang-thai { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; background:#e7f5ff; color:#1864ab; }
+  .trang-thai.DA_GIAO { background:#ebfbee; color:var(--xanh); }
+  .trang-thai.DA_HUY { background:#fff5f5; color:var(--do); }
+  .trang-thai.CHO_XAC_NHAN { background:#fff9db; color:#e67700; }
+  .chi-tiet-sp { display:grid; grid-template-columns:minmax(200px, 320px) 1fr; gap:24px; }
+  .chi-tiet-sp .anh { font-size:110px; padding:40px 0; }
+  @media (max-width:640px) { .chi-tiet-sp { grid-template-columns:1fr; } }
+  #thong-bao { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#212529; color:#fff; padding:10px 18px; border-radius:10px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; z-index:9; }
+  #thong-bao.hien { opacity:1; }
+  #thong-bao.loi { background:var(--do); }
+  .dang-tai { color:var(--mo); padding:30px 0; text-align:center; }
+</style>
+<script src="../ket-noi.js"></script>
+</head>
+<body>
+<div class="tap-su">
+  <span>🧪 <b>Cửa hàng tập sự</b> — dữ liệu bịa, <b>có cài bug</b> để bạn thực hành test.</span>
+  <a href="../">Hướng dẫn &amp; nhiệm vụ</a>
+  <a href="../sql/" target="_blank">Công cụ SQL ↗</a>
+  <button type="button" id="khoi-phuc">Khôi phục dữ liệu gốc</button>
+  <span class="che-do" id="che-do"></span>
+</div>
+<header>
+  <div class="hang">
+    <a class="logo" href="#/">🛒 Tiệm Tập Sự</a>
+    <form class="tim" id="form-tim"><input id="o-tim" type="search" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm"><button>Tìm</button></form>
+    <nav class="menu" id="menu"></nav>
+  </div>
+</header>
+<main id="noi-dung"><p class="dang-tai">Đang khởi động cửa hàng…</p></main>
+<div id="thong-bao" role="status"></div>
+
+<script>
+const API = GOC_THUC_HANH + 'api/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tien = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
+const ANH = { 'Đồ uống': '🥤', 'Bánh kẹo': '🍪', 'Gia vị': '🧂', 'Gia dụng': '🍳' };
+const TRANG_THAI = { CHO_XAC_NHAN: 'Chờ xác nhận', DANG_GIAO: 'Đang giao', DA_GIAO: 'Đã giao', DA_HUY: 'Đã huỷ' };
+const noiDung = $('#noi-dung');
+
+// ---------- Phiên đăng nhập (lưu trong trình duyệt) ----------
+const phien = {
+  get token() { return localStorage.getItem('tts-token'); },
+  get ten() { return localStorage.getItem('tts-ten'); },
+  luu(token, ten) { localStorage.setItem('tts-token', token); localStorage.setItem('tts-ten', ten); },
+  xoa() { localStorage.removeItem('tts-token'); localStorage.removeItem('tts-ten'); }
+};
+
+// ---------- Gọi API ----------
+async function goi(method, duong, body) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (phien.token) headers.Authorization = 'Bearer ' + phien.token;
+  const res = await fetch(API + duong, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (res.status === 401 && phien.token) { phien.xoa(); veMenu(); }
+  return { ok: res.ok, status: res.status, data };
+}
+
+// Cho người học gọi API tự do từ tab Console của F12 (thay Postman khi chạy trên web):
+//   await goiApi('POST', 'gio-hang', { san_pham_id: 2, so_luong: -2 })
+// Tự gắn token của người đang đăng nhập. Request vẫn hiện trong tab Network.
+window.goiApi = async (method, duong, body) => {
+  const r = await goi(String(method).toUpperCase(), String(duong).replace(/^\/+/, ''), body);
+  console.log(`${method.toUpperCase()} ${duong} → ${r.status}`, r.data);
+  return r.data;
+};
+
+let hen;
+function bao(chu, loi = false) {
+  const el = $('#thong-bao');
+  el.textContent = chu;
+  el.className = 'hien' + (loi ? ' loi' : '');
+  clearTimeout(hen);
+  hen = setTimeout(() => { el.className = loi ? 'loi' : ''; }, 2800);
+}
+
+const canDangNhap = () => { if (phien.token) return true; location.hash = '#/dang-nhap?tiep=' + encodeURIComponent(location.hash); return false; };
+
+// Ngày giờ hiển thị cho khách
+const ngay = s => {
+  if (!s) return '';
+  const [d, gio] = s.split(' ');
+  const [y, m, dd] = d.split('-');
+  // BUG CÀI SẴN (giao diện): hiển thị tháng/ngày kiểu Mỹ trong khi cả site dùng ngày/tháng.
+  return `${m}/${dd}/${y} ${gio ? gio.slice(0, 5) : ''}`;
+};
+
+// ---------- Menu ----------
+async function veMenu() {
+  let gio = '';
+  if (phien.token) {
+    const r = await goi('GET', 'gio-hang');
+    if (r.ok && r.data.items.length) gio = `<span class="huy-hieu">${r.data.items.length}</span>`;
+  }
+  $('#menu').innerHTML = `
+    <a href="#/">Sản phẩm</a>
+    <a href="#/gio">Giỏ hàng${gio}</a>
+    ${phien.token ? `<a href="#/don">Đơn của tôi</a><a href="#/toi">👤 ${esc(phien.ten)}</a><a href="#/dang-xuat">Đăng xuất</a>`
+                  : `<a href="#/dang-nhap">Đăng nhập</a>`}`;
+}
+
+// ---------- Trang: danh sách sản phẩm ----------
+async function trangDanhSach(q) {
+  const tuKhoa = q.get('q') || '', dm = q.get('dm') || '', sx = q.get('sx') || '', trang = Number(q.get('trang')) || 1;
+  $('#o-tim').value = tuKhoa;
+  const ts = new URLSearchParams();
+  if (tuKhoa) ts.set('q', tuKhoa);
+  if (dm) ts.set('danh_muc', dm);
+  if (sx) ts.set('sap_xep', sx);
+  ts.set('trang', trang);
+  const [ds, nhom] = await Promise.all([goi('GET', 'san-pham?' + ts), goi('GET', 'danh-muc')]);
+  if (!ds.ok) return loiTrang(ds);
+  const link = doi => { const p = new URLSearchParams({ q: tuKhoa, dm, sx, trang: 1, ...doi }); for (const [k, v] of [...p]) if (!v) p.delete(k); return '#/?' + p; };
+  // BUG CÀI SẴN (giao diện): làm tròn xuống số trang → trang cuối biến mất khi tổng không chia hết.
+  const soTrang = Math.floor(ds.data.total / ds.data.per_page);
+  noiDung.innerHTML = `
+    <h1>${tuKhoa ? `Kết quả cho “${esc(tuKhoa)}”` : 'Tất cả sản phẩm'}</h1>
+    <div class="loc">
+      <a class="chip ${dm ? '' : 'on'}" href="${link({ dm: '' })}">Tất cả</a>
+      ${(nhom.data?.items || []).map(n => `<a class="chip ${n.ten === dm ? 'on' : ''}" href="${link({ dm: n.ten })}">${ANH[n.ten] || ''} ${esc(n.ten)}</a>`).join('')}
+      <select id="sap-xep" aria-label="Sắp xếp">
+        <option value="">Mặc định</option>
+        <option value="gia_tang" ${sx === 'gia_tang' ? 'selected' : ''}>Giá thấp → cao</option>
+        <option value="gia_giam" ${sx === 'gia_giam' ? 'selected' : ''}>Giá cao → thấp</option>
+      </select>
+    </div>
+    ${ds.data.items.length ? `<div class="luoi">${ds.data.items.map(theSanPham).join('')}</div>` : '<p class="nho">Không có sản phẩm nào.</p>'}
+    ${soTrang > 1 ? `<nav class="phan-trang" aria-label="Phân trang">${Array.from({ length: soTrang }, (_, i) =>
+      `<a class="${i + 1 === trang ? 'on' : ''}" href="${link({ trang: i + 1 })}">${i + 1}</a>`).join('')}</nav>` : ''}`;
+  $('#sap-xep').onchange = e => { location.hash = link({ sx: e.target.value }); };
+}
+
+// BUG CÀI SẴN (giao diện): chỉ coi "đúng bằng 0" là hết hàng → tồn kho âm vẫn hiện "Còn hàng".
+const nhanKho = n => n !== 0 ? `<span class="kho con">Còn hàng</span>` : `<span class="kho het">Hết hàng</span>`;
+
+const theSanPham = sp => `
+  <div class="the">
+    <a class="anh" href="#/sp/${sp.id}">${ANH[sp.danh_muc] || '📦'}</a>
+    <a class="ten" href="#/sp/${sp.id}">${esc(sp.ten)}</a>
+    <span class="nho">${esc(sp.danh_muc)}</span>
+    <span class="gia">${tien(sp.gia)}</span>
+    ${nhanKho(sp.ton_kho)}
+    <button class="nut" data-them="${sp.id}" ${sp.ton_kho === 0 ? 'disabled' : ''}>Thêm vào giỏ</button>
+  </div>`;
+
+async function themVaoGio(id, soLuong = 1) {
+  if (!canDangNhap()) return;
+  const r = await goi('POST', 'gio-hang', { san_pham_id: Number(id), so_luong: soLuong });
+  if (r.ok) { bao('Đã thêm vào giỏ hàng'); veMenu(); }
+  else bao(r.data?.loi || 'Không thêm được', true);
+}
+
+// ---------- Trang: chi tiết sản phẩm ----------
+async function trangSanPham(id) {
+  const r = await goi('GET', 'san-pham/' + encodeURIComponent(id));
+  if (!r.ok) return loiTrang(r);
+  const sp = r.data;
+  noiDung.innerHTML = `
+    <p><a href="#/">← Tất cả sản phẩm</a></p>
+    <div class="chi-tiet-sp">
+      <div class="anh">${ANH[sp.danh_muc] || '📦'}</div>
+      <div>
+        <h1>${esc(sp.ten)}</h1>
+        <p class="nho">Danh mục: ${esc(sp.danh_muc)} · Mã sản phẩm: ${sp.id}</p>
+        <p class="gia" style="font-size:26px">${tien(sp.gia)}</p>
+        <p>${nhanKho(sp.ton_kho)}</p>
+        <p><label>Số lượng: <input class="sl" id="sl" type="number" min="1" value="1"></label></p>
+        <button class="nut" id="them" ${sp.ton_kho === 0 ? 'disabled' : ''}>Thêm vào giỏ</button>
+      </div>
+    </div>`;
+  $('#them').onclick = () => {
+    const n = Number($('#sl').value);
+    if (!Number.isInteger(n) || n < 1) return bao('Số lượng phải từ 1 trở lên', true);
+    themVaoGio(sp.id, n);
+  };
+}
+
+// ---------- Trang: giỏ hàng ----------
+async function trangGio() {
+  if (!canDangNhap()) return;
+  const r = await goi('GET', 'gio-hang');
+  if (!r.ok) return loiTrang(r);
+  const { items } = r.data;
+  if (!items.length) {
+    noiDung.innerHTML = `<h1>Giỏ hàng</h1><div class="hop"><p>Giỏ hàng đang trống. <a href="#/">Đi mua sắm →</a></p></div>`;
+    return;
+  }
+  // BUG CÀI SẴN (giao diện): tự cộng giá từng sản phẩm mà quên nhân số lượng,
+  // thay vì dùng "tong" API đã tính sẵn.
+  const tongHienThi = items.reduce((t, i) => t + i.gia, 0);
+  noiDung.innerHTML = `
+    <h1>Giỏ hàng</h1>
+    <div class="hop">
+      <table>
+        <thead><tr><th>Sản phẩm</th><th class="so">Đơn giá</th><th>Số lượng</th><th class="so">Thành tiền</th><th></th></tr></thead>
+        <tbody>${items.map(i => `
+          <tr>
+            <td><a href="#/sp/${i.san_pham_id}">${esc(i.ten)}</a></td>
+            <td class="so">${tien(i.gia)}</td>
+            <td><input class="sl" type="number" min="1" value="${esc(i.so_luong)}" data-sua="${i.id}" aria-label="Số lượng ${esc(i.ten)}"></td>
+            <td class="so">${tien(i.thanh_tien)}</td>
+            <td class="so"><button class="nut phu" data-xoa="${i.id}">Xoá</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="tong"><span>Tổng cộng:</span> <b id="tong-gio">${tien(tongHienThi)}</b></div>
+    </div>
+    <div class="hop">
+      <div class="form" style="max-width:none">
+        <label>Mã giảm giá (nếu có)<input id="ma" placeholder="VD: GIAM10" autocomplete="off"></label>
+        <p class="bao-loi" id="loi-dat"></p>
+        <div><button class="nut" id="dat">Đặt hàng</button></div>
+      </div>
+    </div>`;
+  noiDung.querySelectorAll('[data-sua]').forEach(o => o.onchange = async () => {
+    const s = await goi('PATCH', 'gio-hang/' + o.dataset.sua, { so_luong: Number(o.value) });
+    if (!s.ok) bao(s.data?.loi || 'Không sửa được', true);
+    trangGio(); veMenu();
+  });
+  noiDung.querySelectorAll('[data-xoa]').forEach(b => b.onclick = async () => {
+    await goi('DELETE', 'gio-hang/' + b.dataset.xoa);
+    trangGio(); veMenu();
+  });
+  $('#dat').onclick = async () => {
+    $('#dat').disabled = true;
+    const ma = $('#ma').value.trim().toUpperCase();
+    const d = await goi('POST', 'don-hang', ma ? { ma_giam_gia: ma } : {});
+    if (!d.ok) { $('#loi-dat').textContent = d.data?.loi || 'Đặt hàng không thành công'; $('#dat').disabled = false; return; }
+    bao(`Đặt hàng thành công — mã ${d.data.ma_don}`);
+    veMenu();
+    location.hash = '#/don/' + d.data.ma_don;
+  };
+}
+
+// ---------- Trang: đơn hàng ----------
+async function trangDsDon() {
+  if (!canDangNhap()) return;
+  const r = await goi('GET', 'don-hang');
+  if (!r.ok) return loiTrang(r);
+  noiDung.innerHTML = `
+    <h1>Tất cả đơn hàng của tôi</h1>
+    <div class="hop">${r.data.items.length ? `
+      <table>
+        <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Số món</th><th>Trạng thái</th><th class="so">Tổng tiền</th></tr></thead>
+        <tbody>${r.data.items.map(d => `
+          <tr>
+            <td><a href="#/don/${esc(d.ma_don)}">${esc(d.ma_don)}</a></td>
+            <td>${ngay(d.ngay_tao)}</td>
+            <td>${d.so_mon}</td>
+            <td><span class="trang-thai ${esc(d.trang_thai)}">${TRANG_THAI[d.trang_thai] || esc(d.trang_thai)}</span></td>
+            <td class="so">${tien(d.tong_tien)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>` : '<p>Bạn chưa có đơn hàng nào.</p>'}
+    </div>`;
+}
+
+async function trangDon(ma) {
+  if (!canDangNhap()) return;
+  const r = await goi('GET', 'don-hang/' + encodeURIComponent(ma));
+  if (!r.ok) return loiTrang(r);
+  const d = r.data;
+  noiDung.innerHTML = `
+    <p><a href="#/don">← Đơn của tôi</a></p>
+    <h1>Đơn hàng ${esc(d.ma_don)}</h1>
+    <div class="hop">
+      <p>Ngày đặt: <b>${ngay(d.ngay_tao)}</b> · Trạng thái: <span class="trang-thai ${esc(d.trang_thai)}">${TRANG_THAI[d.trang_thai] || esc(d.trang_thai)}</span></p>
+      <table>
+        <thead><tr><th>Sản phẩm</th><th class="so">Đơn giá</th><th class="so">Số lượng</th><th class="so">Thành tiền</th></tr></thead>
+        <tbody>${d.chi_tiet.map(c => `<tr><td>${esc(c.ten)}</td><td class="so">${tien(c.don_gia)}</td><td class="so">${esc(c.so_luong)}</td><td class="so">${tien(c.thanh_tien)}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="tong" style="font-size:15px"><span>Tạm tính:</span> ${tien(d.tam_tinh)}</p>
+      ${d.giam_gia ? `<p class="tong" style="font-size:15px;margin-top:4px"><span>Giảm giá (${esc(d.ma_giam_gia)}):</span> −${tien(d.giam_gia)}</p>` : ''}
+      <div class="tong"><span>Tổng thanh toán:</span> <b>${tien(d.tong_tien)}</b></div>
+    </div>
+    ${d.trang_thai === 'CHO_XAC_NHAN' ? `<div class="hop"><button class="nut do" id="huy">Huỷ đơn hàng</button></div>` : ''}`;
+  const huy = $('#huy');
+  if (huy) huy.onclick = async () => {
+    if (!confirm(`Huỷ đơn ${d.ma_don}?`)) return;
+    const h = await goi('POST', `don-hang/${encodeURIComponent(d.ma_don)}/huy`);
+    if (h.ok) { bao('Đã huỷ đơn'); trangDon(ma); } else bao(h.data?.loi || 'Không huỷ được', true);
+  };
+}
+
+// ---------- Trang: tài khoản ----------
+async function trangToi() {
+  if (!canDangNhap()) return;
+  const r = await goi('GET', 'toi');
+  if (!r.ok) return loiTrang(r);
+  const ve = kh => {
+    noiDung.innerHTML = `
+      <h1>Tài khoản của tôi</h1>
+      <div class="hop">
+        <form class="form" id="form-toi" novalidate>
+          <label>Email<input value="${esc(kh.email)}" disabled></label>
+          <label>Họ tên<input id="ho-ten" value="${esc(kh.ho_ten)}"></label>
+          <label>Số điện thoại<input id="sdt" value="${esc(kh.sdt || '')}" inputmode="tel"></label>
+          <p class="bao-loi" id="loi-toi"></p>
+          <div><button class="nut">Lưu thay đổi</button></div>
+        </form>
+        <p class="nho">Thành viên từ ${ngay(kh.ngay_tao)}</p>
+      </div>`;
+    $('#form-toi').onsubmit = async e => {
+      e.preventDefault();
+      const hoTen = $('#ho-ten').value.trim(), sdt = $('#sdt').value.trim();
+      if (!hoTen) return ($('#loi-toi').textContent = 'Vui lòng nhập họ tên');
+      // BUG CÀI SẴN (giao diện): quy tắc số điện thoại thiếu đầu số 03x (vẫn đang dùng)
+      // → số hợp lệ bị chặn ngay trên trình duyệt, request không bao giờ được gửi.
+      if (sdt && !/^0[5789]\d{8}$/.test(sdt)) return ($('#loi-toi').textContent = 'Số điện thoại không hợp lệ');
+      const s = await goi('PUT', 'toi', { ho_ten: hoTen, sdt });
+      if (!s.ok) return ($('#loi-toi').textContent = s.data?.loi || 'Không lưu được');
+      phien.luu(phien.token, s.data.ho_ten);
+      veMenu();
+      bao('Đã lưu thông tin');
+      ve(s.data);
+    };
+  };
+  ve(r.data);
+}
+
+// ---------- Trang: đăng nhập, đăng ký ----------
+function trangDangNhap(q) {
+  noiDung.innerHTML = `
+    <h1>Đăng nhập</h1>
+    <div class="hop">
+      <form class="form" id="form-dn">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Mật khẩu<input id="mk" type="password" autocomplete="current-password" required></label>
+        <p class="bao-loi" id="loi-dn"></p>
+        <div><button class="nut">Đăng nhập</button></div>
+        <p class="nho">Chưa có tài khoản? <a href="#/dang-ky">Đăng ký</a></p>
+      </form>
+    </div>
+    <div class="hop goi-y">Tài khoản có sẵn để thử: <b>an@vd.com</b> / <b>123456</b> — hoặc <b>chi@vd.com</b> / <b>123456</b></div>`;
+  $('#form-dn').onsubmit = async e => {
+    e.preventDefault();
+    const r = await goi('POST', 'dang-nhap', { email: $('#email').value.trim(), mat_khau: $('#mk').value });
+    if (!r.ok) return ($('#loi-dn').textContent = r.data?.loi || 'Đăng nhập không thành công');
+    phien.luu(r.data.token, r.data.khach.ho_ten);
+    veMenu();
+    location.hash = q.get('tiep') || '#/';
+  };
+}
+
+function trangDangKy() {
+  noiDung.innerHTML = `
+    <h1>Đăng ký tài khoản</h1>
+    <div class="hop">
+      <form class="form" id="form-dk" novalidate>
+        <label>Họ tên<input id="dk-ten"></label>
+        <label>Email<input id="dk-email" type="email"></label>
+        <label>Mật khẩu (ít nhất 6 ký tự)<input id="dk-mk" type="password"></label>
+        <p class="bao-loi" id="loi-dk"></p>
+        <div><button class="nut">Đăng ký</button></div>
+      </form>
+    </div>`;
+  $('#form-dk').onsubmit = async e => {
+    e.preventDefault();
+    const r = await goi('POST', 'dang-ky', { ho_ten: $('#dk-ten').value.trim(), email: $('#dk-email').value.trim(), mat_khau: $('#dk-mk').value });
+    if (!r.ok) return ($('#loi-dk').textContent = r.data?.loi || 'Đăng ký không thành công');
+    bao('Đăng ký thành công — mời bạn đăng nhập');
+    location.hash = '#/dang-nhap';
+  };
+}
+
+function loiTrang(r) {
+  noiDung.innerHTML = `<div class="hop"><h1>${r.status === 404 ? 'Không tìm thấy' : 'Có lỗi xảy ra'}</h1><p>${esc(r.data?.loi || 'Vui lòng thử lại sau.')}</p><p><a href="#/">← Về trang chủ</a></p></div>`;
+}
+
+// ---------- Điều hướng ----------
+async function dieuHuong() {
+  const [duong, chuoi] = (location.hash.slice(1) || '/').split('?');
+  const q = new URLSearchParams(chuoi || '');
+  const p = duong.split('/').filter(Boolean);
+  scrollTo(0, 0);
+  if (!p.length) return trangDanhSach(q);
+  if (p[0] === 'sp' && p[1]) return trangSanPham(decodeURIComponent(p[1]));
+  if (p[0] === 'gio') return trangGio();
+  if (p[0] === 'don' && p[1]) return trangDon(decodeURIComponent(p[1]));
+  if (p[0] === 'don') return trangDsDon();
+  if (p[0] === 'toi') return trangToi();
+  if (p[0] === 'dang-nhap') return trangDangNhap(q);
+  if (p[0] === 'dang-ky') return trangDangKy();
+  if (p[0] === 'dang-xuat') { phien.xoa(); veMenu(); location.hash = '#/'; return; }
+  loiTrang({ status: 404, data: { loi: 'Trang này không tồn tại.' } });
+}
+
+$('#form-tim').onsubmit = e => {
+  e.preventDefault();
+  const q = $('#o-tim').value.trim();
+  location.hash = q ? '#/?q=' + encodeURIComponent(q) : '#/';
+};
+noiDung.addEventListener('click', e => {
+  const b = e.target.closest('[data-them]');
+  if (b) themVaoGio(b.dataset.them);
+});
+$('#khoi-phuc').onclick = async () => {
+  if (!confirm('Xoá mọi thay đổi bạn đã làm và đưa cửa hàng về dữ liệu ban đầu?')) return;
+  await ketNoi;
+  await fetch(GOC_THUC_HANH + '__reset', { method: 'POST' });
+  phien.xoa();
+  location.hash = '#/';
+  location.reload();
+};
+
+ketNoi.then(cheDo => {
+  $('#che-do').textContent = cheDo === 'may-chu' ? '⚙️ Đang chạy trên máy chủ Node' : '⚙️ Máy chủ giả trong trình duyệt';
+  window.addEventListener('hashchange', dieuHuong);
+  veMenu();
+  dieuHuong();
+}).catch(e => {
+  noiDung.innerHTML = `<div class="hop"><h1>Không khởi động được cửa hàng</h1><p>${esc(e.message)}</p></div>`;
+});
+</script>
+</body>
+</html>
