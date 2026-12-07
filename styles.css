@@ -186,6 +186,9 @@ dl.faq dd { margin:0; color:var(--muted); line-height:1.6; }
 .md pre code { background:none; padding:0; color:inherit; font-size:inherit; }
 .md blockquote { margin:18px 0; padding:14px 18px; background:#f4f8ee; border-left:4px solid var(--lime); border-radius:0 12px 12px 0; }
 .md blockquote p { margin:6px 0; }
+.md details { margin:14px 0; border:1px solid var(--line); border-radius:12px; padding:10px 16px; background:#fbfdf9; }
+.md summary { cursor:pointer; font-weight:700; color:var(--green); }
+.md details[open] summary { margin-bottom:8px; }
 .md table { border-collapse:collapse; width:100%; margin:14px 0; font-size:14.5px; display:block; overflow-x:auto; }
 .md th, .md td { border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top; line-height:1.5; }
 .md th { background:#f1f6ee; font-weight:700; white-space:nowrap; }

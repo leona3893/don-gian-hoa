@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 5 — Đếm và đối soát — con số trên màn hình có đúng không? · IT nói tiếng người</title>
+  <meta name="description" content="Domain nhân sự – lương — COUNT, SUM, GROUP BY, HAVING để kiểm dashboard, tìm dữ liệu trùng, và lần ra vì sao tổng lương lệch 17,5 triệu." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/dem-va-doi-soat/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 5 — Đếm và đối soát — con số trên màn hình có đúng không?" />
+  <meta property="og:description" content="Domain nhân sự – lương — COUNT, SUM, GROUP BY, HAVING để kiểm dashboard, tìm dữ liệu trùng, và lần ra vì sao tổng lương lệch 17,5 triệu." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/dem-va-doi-soat/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-dem-va-doi-soat.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-dem-va-doi-soat.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 5</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 5 / 9</span>
+      <h1>Đếm và đối soát — con số trên màn hình có đúng không?</h1>
+      <p class="brief">Domain nhân sự – lương — COUNT, SUM, GROUP BY, HAVING để kiểm dashboard, tìm dữ liệu trùng, và lần ra vì sao tổng lương lệch 17,5 triệu.</p>
+      <div class="md"><p>Domain bài này: <strong>nhân sự – lương</strong>. Rất nhiều bug nằm ở <strong>con số</strong>: dashboard ghi 6 người mà thật ra 5, báo cáo tổng tiền lệch vài triệu. Mắt thường không kiểm nổi — SQL thì vài giây.</p>
+<h2>5.1 Nạp dữ liệu</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> tải <a href="../du-lieu/nhan-su.sql">nhan-su.sql</a>, dán toàn bộ vào sqliteonline.com, <strong>Run</strong>. Rồi chạy <code>SELECT * FROM nhan_vien;</code> — thấy 12 dòng là xong.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Bảng</th>
+<th>Có gì</th>
+<th>Quy tắc nghiệp vụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nhan_vien</code></td>
+<td>id, ma_nv, ho_ten, email, phong_ban, trang_thai, ngay_vao, ngay_nghi</td>
+<td>Mã nhân viên và email không trùng. <code>DA_NGHI</code> = đã nghỉ việc</td>
+</tr>
+<tr>
+<td><code>bang_luong</code></td>
+<td>id, nhan_vien_id, thang, luong_co_ban, phu_cap, khau_tru, thuc_nhan</td>
+<td><code>thuc_nhan = luong_co_ban + phu_cap − khau_tru</code>. Người đã nghỉ thì không có lương các tháng sau</td>
+</tr>
+</tbody></table>
+<h2>5.2 Năm hàm tính toán</h2>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Làm gì</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>COUNT(*)</code></td>
+<td>Đếm số dòng</td>
+<td><code>SELECT COUNT(*) FROM nhan_vien;</code></td>
+</tr>
+<tr>
+<td><code>SUM(cot)</code></td>
+<td>Cộng tổng</td>
+<td><code>SELECT SUM(thuc_nhan) FROM bang_luong;</code></td>
+</tr>
+<tr>
+<td><code>AVG(cot)</code></td>
+<td>Trung bình</td>
+<td><code>SELECT AVG(luong_co_ban) FROM bang_luong;</code></td>
+</tr>
+<tr>
+<td><code>MIN(cot)</code>, <code>MAX(cot)</code></td>
+<td>Nhỏ nhất, lớn nhất</td>
+<td><code>SELECT MAX(thuc_nhan) FROM bang_luong;</code></td>
+</tr>
+</tbody></table>
+<h2>5.3 GROUP BY — gom lại để tính</h2>
+<p><code>GROUP BY</code> chia dữ liệu thành từng nhóm rồi tính cho <strong>mỗi nhóm</strong>:</p>
+<pre><code class="language-sql">SELECT phong_ban, COUNT(*)
+FROM nhan_vien
+GROUP BY phong_ban;
+</code></pre>
+<p>Đọc là: &quot;với mỗi phòng ban, đếm số người&quot;. Ra 3 dòng, mỗi phòng một dòng.</p>
+<blockquote>
+<p>💡 Dễ nhầm: <strong>GROUP BY là GOM lại để TÍNH</strong>, <strong>ORDER BY là SẮP XẾP để XEM</strong>. Một cái làm ít dòng đi, một cái chỉ đổi thứ tự.</p>
+</blockquote>
+<h3>HAVING — lọc sau khi đã gom</h3>
+<p><code>WHERE</code> lọc <strong>từng dòng</strong> trước khi gom. <code>HAVING</code> lọc <strong>từng nhóm</strong> sau khi gom. Công dụng số một của tester: <strong>tìm dữ liệu trùng</strong>.</p>
+<pre><code class="language-sql">SELECT email, COUNT(*)
+FROM nhan_vien
+GROUP BY email
+HAVING COUNT(*) &gt; 1;      -- chỉ giữ những email xuất hiện hơn 1 lần
+</code></pre>
+<blockquote>
+<p>⚠️ <code>SELECT DISTINCT email</code> <strong>không</strong> tìm ra trùng — nó chỉ ẩn bản trùng đi. Tìm trùng thì luôn dùng <code>GROUP BY … HAVING COUNT(*) &gt; 1</code>.</p>
+</blockquote>
+<h2>5.4 Đối soát dashboard</h2>
+<p>Dashboard nhân sự đang hiển thị:</p>
+<blockquote>
+<p><strong>Nhân viên đang làm việc</strong> — Kỹ thuật: <strong>6</strong> · Kinh doanh: <strong>4</strong> · Nhân sự: <strong>2</strong></p>
+</blockquote>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Đếm số nhân viên <strong>đang làm việc</strong> theo từng phòng ban bằng SQL.</li>
+<li>So với dashboard. Phòng nào lệch?</li>
+<li>Đoán xem dashboard đang đếm sai kiểu gì. Thử viết lại câu SQL để ra <strong>đúng</strong> con số dashboard đang hiển thị.</li>
+</ol>
+</blockquote>
+<details>
+<summary>Đáp án</summary><pre><code class="language-sql">-- Đếm đúng: chỉ người đang làm
+SELECT phong_ban, COUNT(*)
+FROM nhan_vien
+WHERE trang_thai = &#39;DANG_LAM&#39;
+GROUP BY phong_ban;
+-- Kinh doanh 3 · Kỹ thuật 5 · Nhân sự 2
+
+-- Ra đúng con số dashboard: bỏ điều kiện trạng thái
+SELECT phong_ban, COUNT(*) FROM nhan_vien GROUP BY phong_ban;
+-- Kinh doanh 4 · Kỹ thuật 6 · Nhân sự 2
+</code></pre>
+<p>Dashboard đang <strong>đếm cả người đã nghỉ việc</strong>. Kỹ thuật và Kinh doanh mỗi phòng có 1 người đã nghỉ nên lệch 1; Nhân sự không ai nghỉ nên trùng khớp — đó là lý do bug kiểu này hay lọt: kiểm đúng một phòng thì thấy ổn.</p>
+<p>Bug report ghi được câu SQL thứ hai (&quot;dashboard đang ra đúng con số của câu này — tức là thiếu điều kiện trạng thái&quot;) thì dev sửa trong 5 phút.</p>
+</details><h2>5.5 Tìm trùng và bẫy NULL</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Có <strong>email</strong> nào bị trùng không? Của những ai?</li>
+<li>Có <strong>mã nhân viên</strong> nào bị trùng không?</li>
+<li>Chạy <code>SELECT COUNT(*), COUNT(phu_cap) FROM bang_luong;</code> — vì sao hai con số khác nhau?</li>
+<li>Tìm những dòng lương có <strong>thực nhận sai công thức</strong>.</li>
+</ol>
+</blockquote>
+<details>
+<summary>Đáp án</summary><pre><code class="language-sql">-- 1. Email trùng → minh.tran@cty.vn (2 người: Trần Đức Minh và Trần Nhật Minh)
+SELECT email, COUNT(*) FROM nhan_vien GROUP BY email HAVING COUNT(*) &gt; 1;
+
+-- 2. Mã trùng → NV007 (Mạc Thu Trang đã nghỉ, và Châu Bảo Ngân mới vào)
+SELECT ma_nv, COUNT(*) FROM nhan_vien GROUP BY ma_nv HAVING COUNT(*) &gt; 1;
+</code></pre>
+<p>Câu 2 là bug kinh điển: hệ thống <strong>tái dùng mã của người đã nghỉ</strong> cho người mới. Mọi lịch sử chấm công, lương của NV007 cũ giờ có thể bị gán nhầm cho người mới.</p>
+<p><strong>Câu 3:</strong> ra <code>11</code> và <code>10</code>. <code>COUNT(*)</code> đếm mọi dòng; <code>COUNT(phu_cap)</code> chỉ đếm những dòng <strong>có</strong> phụ cấp — bỏ qua <code>NULL</code>. Có 1 người chưa được nhập phụ cấp (dòng id 9).</p>
+<p><strong>Câu 4:</strong></p>
+<pre><code class="language-sql">SELECT id, nhan_vien_id, luong_co_ban, phu_cap, khau_tru, thuc_nhan
+FROM bang_luong
+WHERE thuc_nhan &lt;&gt; luong_co_ban + phu_cap - khau_tru;
+-- 1 dòng: id 6. Đúng ra 15.000.000 + 3.000.000 − 1.500.000 = 16.500.000,
+--          nhưng ghi 15.000.000
+</code></pre>
+<p>Nhưng câu này có một <strong>lỗ hổng âm thầm</strong>: dòng id 9 có <code>phu_cap = NULL</code>, nên <code>luong_co_ban + NULL - khau_tru</code> ra <code>NULL</code>, phép so sánh ra &quot;không biết&quot;, và dòng đó <strong>bị bỏ qua mà không báo gì</strong>. Câu kiểm của bạn chưa từng kiểm dòng 9. Cách kiểm đủ:</p>
+<pre><code class="language-sql">WHERE thuc_nhan &lt;&gt; luong_co_ban + COALESCE(phu_cap, 0) - khau_tru
+</code></pre>
+<p><code>COALESCE(phu_cap, 0)</code> nghĩa là &quot;nếu phụ cấp trống thì coi là 0&quot;. Lần này dòng 9 được kiểm thật — và nó đúng. Bài học: <strong>câu SQL không báo lỗi chưa chắc đã kiểm hết.</strong></p>
+</details><h2>5.6 Thử thách: tổng lương lệch 17,5 triệu</h2>
+<p>Phòng kế toán tính tay tổng thực nhận tháng 11/2026 của <strong>nhân viên đang làm việc</strong>, theo đúng công thức, ra <strong>164.400.000</strong>. Hệ thống báo cáo lại ghi một con số khác.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Tính tổng <code>thuc_nhan</code> của tháng <code>2026-11</code> trong bảng lương. Lệch với kế toán bao nhiêu?</li>
+<li>Giải thích <strong>từng đồng</strong> của khoản lệch đó. Gợi ý: có 2 nguyên nhân, bạn đã gặp cả hai trong bài này.</li>
+</ol>
+</blockquote>
+<details>
+<summary>Đáp án</summary><pre><code class="language-sql">SELECT SUM(thuc_nhan) FROM bang_luong WHERE thang = &#39;2026-11&#39;;
+-- 181.900.000 → lệch 17.500.000 so với kế toán
+</code></pre>
+<p>Tìm nguyên nhân thứ nhất — có ai đã nghỉ mà vẫn có lương tháng 11? Làm 2 bước:</p>
+<pre><code class="language-sql">SELECT id, ma_nv, ho_ten, ngay_nghi FROM nhan_vien WHERE trang_thai = &#39;DA_NGHI&#39;;
+-- id 3 (nghỉ 30/09/2026) và id 7 (nghỉ 30/06/2026)
+
+SELECT * FROM bang_luong WHERE thang = &#39;2026-11&#39; AND nhan_vien_id IN (3, 7);
+-- 1 dòng: nhân viên 3 vẫn được tính lương 19.000.000
+</code></pre>
+<p>Nguyên nhân thứ hai là dòng id 6 ở câu 5.5: ghi thiếu 1.500.000.</p>
+<p>Ghép lại: 181.900.000 − 19.000.000 (lương của người đã nghỉ) + 1.500.000 (dòng ghi thiếu) = <strong>164.400.000</strong> — khớp kế toán từng đồng.</p>
+<p>Đối soát là vậy: <strong>không dừng ở &quot;lệch&quot;</strong>, mà chỉ ra được lệch vì đâu, bao nhiêu, ở dòng nào.</p>
+</details><h2>5.7 Trò chơi: database chặn hay giao diện chặn?</h2>
+<p>Một dữ liệu sai có thể bị chặn ở 3 chỗ: giao diện, API, hoặc chính database (bằng ràng buộc như &quot;không được trùng&quot;, &quot;không được trống&quot;). Với mỗi tình huống dưới, đoán xem <strong>nên</strong> chặn ở đâu, và nếu chỉ chặn ở giao diện thì rủi ro gì:</p>
+<table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Nên chặn ở</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Email nhân viên bị trùng</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Mã nhân viên bị tái dùng</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Ngày nghỉ việc trước ngày vào làm</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Lương cơ bản âm</td>
+<td>?</td>
+</tr>
+</tbody></table>
+<details>
+<summary>Gợi ý</summary><p>Nguyên tắc: <strong>chặn ở mọi lớp có thể, và chắc chắn ở lớp sâu nhất</strong>. Giao diện chặn để người dùng thấy lỗi ngay; API chặn vì có nhiều đường gửi dữ liệu vào; database chặn (ví dụ ràng buộc <code>UNIQUE</code> cho email và mã nhân viên) là lưới cuối cùng — kể cả khi có ai chạy SQL tay vào.</p>
+<p>Một tình huống đáng thử khi test: database chặn được (báo lỗi trùng), nhưng API không bắt lỗi đó mà trả <strong>500</strong>, và giao diện hiện &quot;Đã có lỗi xảy ra&quot; chung chung. Dữ liệu an toàn, nhưng người dùng không biết mình sai ở đâu → vẫn là bug, ở lớp API và giao diện.</p>
+</details><h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Dùng được COUNT, SUM, GROUP BY để kiểm một con số trên màn hình.</li>
+<li>Tìm được dữ liệu trùng bằng <code>GROUP BY … HAVING COUNT(*) &gt; 1</code>.</li>
+<li>Biết <code>COUNT(cot)</code> và phép tính với <code>NULL</code> có thể âm thầm bỏ sót dòng.</li>
+<li>Giải thích được một khoản lệch tới từng nguyên nhân.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../sql-cau-select-dau-tien/"><small>← Bài 4</small>SQL — câu SELECT đầu tiên, và đi tìm dữ liệu sai</a>
+        <a class="sau" href="../ghep-bang/"><small>Bài 6 →</small>Ghép bảng — tìm đơn hàng &quot;mồ côi&quot; và vận đơn đi sai thứ tự</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

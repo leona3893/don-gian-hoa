@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API &amp; SQL cho tester manual · IT nói tiếng người</title>
+  <meta name="description" content="Thấy bug trên màn hình, chỉ ra được nó nằm ở giao diện, API hay database — mỗi bài một domain, có bug thật để tự tìm." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="API &amp; SQL cho tester manual" />
+  <meta property="og:description" content="Thấy bug trên màn hình, chỉ ra được nó nằm ở giao diện, API hay database — mỗi bài một domain, có bug thật để tự tìm." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › <a href="../">Tự học</a> › API &amp; SQL cho tester manual</nav>
+    <article class="article">
+      <h1>API &amp; SQL cho tester manual</h1>
+      <p class="plain">Thấy bug trên màn hình, chỉ ra được nó nằm ở giao diện, API hay database — mỗi bài một domain, có bug thật để tự tìm.</p>
+      <p class="brief">Đọc <strong>Bài 0</strong> trước, rồi làm theo thứ tự. Không cần biết code. Mỗi bài có ô <strong>✅ Làm ngay</strong> chạy trên site luyện tập công khai hoặc dữ liệu mẫu tải về, và đáp án giấu sẵn để tự đối chiếu.</p>
+      <ol class="muc-luc"><li><a href="ba-lop-cua-mot-app/"><small>Bài 0</small>Ba lớp của một app — và vì sao tester cần nhìn xuyên qua giao diện</a><span>Giao diện, API, database là gì, bug nằm ở lớp nào thì báo cho ai, và chuẩn bị đồ nghề cho cả series.</span></li><li><a href="doc-api-bang-f12/"><small>Bài 1</small>Đọc API ngay trong trình duyệt bằng F12</a><span>Domain cửa hàng — mở tab Network, đọc method, URL, status code, JSON, và so dữ liệu API với thứ màn hình hiển thị.</span></li><li><a href="postman-request-dau-tien/"><small>Bài 2</small>Postman — gửi request đầu tiên mà không cần giao diện</a><span>Domain đặt phòng khách sạn — xem danh sách, lọc, tạo booking mới, và chép một request từ trình duyệt sang Postman không cần gõ tay.</span></li><li><a href="test-am-voi-api/"><small>Bài 3</small>Test âm — gửi thứ giao diện không cho gửi</a><span>Domain khách sạn — từ quy tắc nghiệp vụ nghĩ ra case sai, gửi thẳng vào API, tìm ít nhất 7 bug thật, và viết bug report có request/response.</span></li><li><a href="sql-cau-select-dau-tien/"><small>Bài 4</small>SQL — câu SELECT đầu tiên, và đi tìm dữ liệu sai</a><span>Domain ngân hàng — tải dữ liệu mẫu, học SELECT, WHERE, LIKE, NULL, ORDER BY, rồi tự tìm 8 lỗi dữ liệu được cài sẵn.</span></li><li><a href="dem-va-doi-soat/"><small>Bài 5</small>Đếm và đối soát — con số trên màn hình có đúng không?</a><span>Domain nhân sự – lương — COUNT, SUM, GROUP BY, HAVING để kiểm dashboard, tìm dữ liệu trùng, và lần ra vì sao tổng lương lệch 17,5 triệu.</span></li><li><a href="ghep-bang/"><small>Bài 6</small>Ghép bảng — tìm đơn hàng &quot;mồ côi&quot; và vận đơn đi sai thứ tự</a><span>Domain giao vận — JOIN, LEFT JOIN, bẫy nhân dòng, và 5 loại lỗi dữ liệu chỉ thấy được khi nối nhiều bảng.</span></li><li><a href="postman-bien-va-tu-kiem/"><small>Bài 7</small>Postman nâng cao — biến, nối request, để Postman tự kiểm</a><span>Domain phòng khám thú y — Environment, biến, chuỗi tạo → xem → sửa → xoá, test tự động, và chạy một lần 7 bộ dữ liệu từ file CSV.</span></li><li><a href="bai-cuoi-khoa/"><small>Bài 8</small>Bài cuối khoá — kiểm đủ ba lớp và viết bug report có bằng chứng</a><span>Luyện đoán bug nằm ở lớp nào qua 7 tình huống, rồi tự săn bug trên một cửa hàng được cài bug sẵn và nộp 3 bug report hoàn chỉnh.</span></li><li><a href="tra-cuu-nhanh/"><small>Phụ lục</small>Tra cứu nhanh — status code, SQL mẫu, checklist ba lớp</a><span>Một trang để mở cạnh màn hình khi làm việc: mã trạng thái, các câu SQL tester hay dùng, mẹo Postman, và checklist trước khi gửi bug.</span></li></ol>
+      
+      <a class="back" href="../">← Tự học</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../">Thuật ngữ</a><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

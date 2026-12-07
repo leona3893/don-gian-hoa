@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 3 — Test âm — gửi thứ giao diện không cho gửi · IT nói tiếng người</title>
+  <meta name="description" content="Domain khách sạn — từ quy tắc nghiệp vụ nghĩ ra case sai, gửi thẳng vào API, tìm ít nhất 7 bug thật, và viết bug report có request/response." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/test-am-voi-api/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 3 — Test âm — gửi thứ giao diện không cho gửi" />
+  <meta property="og:description" content="Domain khách sạn — từ quy tắc nghiệp vụ nghĩ ra case sai, gửi thẳng vào API, tìm ít nhất 7 bug thật, và viết bug report có request/response." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/test-am-voi-api/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-test-am-voi-api.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-test-am-voi-api.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 3</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 3 / 9</span>
+      <h1>Test âm — gửi thứ giao diện không cho gửi</h1>
+      <p class="brief">Domain khách sạn — từ quy tắc nghiệp vụ nghĩ ra case sai, gửi thẳng vào API, tìm ít nhất 7 bug thật, và viết bug report có request/response.</p>
+      <div class="md"><p>Bài trước bạn gửi dữ liệu <strong>đúng</strong>. Bài này gửi dữ liệu <strong>sai</strong> — và đây mới là chỗ tester kiếm được bug.</p>
+<h2>3.1 Vì sao phải test âm qua API?</h2>
+<p>Giao diện thường chặn sẵn: ô ngày trả phòng không cho chọn trước ngày nhận phòng, ô giá chỉ cho gõ số. Nhưng đó là <strong>chặn ở giao diện</strong>. Nếu API phía sau không tự kiểm tra lại, thì:</p>
+<ul>
+<li>một app khác (app mobile, đối tác) gọi API đó vẫn lưu được dữ liệu sai;</li>
+<li>người biết dùng Postman — như bạn bây giờ — gửi thẳng vào là lọt.</li>
+</ul>
+<p><strong>Quy tắc vàng:</strong> mọi điều giao diện chặn, API cũng phải tự chặn lại. Giao diện chặn mà API không chặn → bug API.</p>
+<h2>3.2 Từ quy tắc nghiệp vụ ra test case</h2>
+<p>Đừng nghĩ case âm một cách ngẫu nhiên. Bắt đầu từ <strong>quy tắc</strong> của nghiệp vụ, rồi với mỗi quy tắc hỏi &quot;nếu vi phạm thì sao?&quot;.</p>
+<p>Quy tắc của một booking khách sạn:</p>
+<table>
+<thead>
+<tr>
+<th>Quy tắc</th>
+<th>Case vi phạm</th>
+<th>Mong đợi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ngày trả phòng sau ngày nhận phòng</td>
+<td>checkout trước checkin</td>
+<td>400 / 422, không lưu</td>
+</tr>
+<tr>
+<td>Giá phòng là số lớn hơn 0</td>
+<td>giá âm, giá bằng 0, giá là chữ <code>&quot;abc&quot;</code></td>
+<td>400 / 422</td>
+</tr>
+<tr>
+<td>Tên khách bắt buộc</td>
+<td>tên rỗng <code>&quot;&quot;</code></td>
+<td>400 / 422</td>
+</tr>
+<tr>
+<td>Tên là chữ bình thường</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, 1.000 ký tự</td>
+<td>400 / 422, hoặc lưu nhưng <strong>không chạy được</strong> khi hiển thị</td>
+</tr>
+<tr>
+<td>Thiếu trường bắt buộc</td>
+<td>body chỉ có <code>firstname</code></td>
+<td><strong>400</strong> — không phải 500</td>
+</tr>
+<tr>
+<td>Chỉ người có quyền mới sửa/xoá</td>
+<td>sửa khi không có token, token sai</td>
+<td>401 / 403</td>
+</tr>
+<tr>
+<td>Đăng nhập sai</td>
+<td>sai mật khẩu</td>
+<td><strong>401</strong></td>
+</tr>
+<tr>
+<td>Xoá rồi thì không còn</td>
+<td>GET lại sau khi xoá</td>
+<td>404</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 Mẹo tổ chức trong Postman: chia Collection thành 3 thư mục <strong>1. Happy path</strong> (dữ liệu đúng) · <strong>2. Negative</strong> (dữ liệu sai) · <strong>3. Security / Logic</strong> (quyền, thứ tự, trùng lặp). Nghĩ ra case nào thì tạo ngay một request <strong>đặt tên đúng case đó</strong>, ví dụ <code>POST booking — checkout trước checkin</code>. Collection lúc đó chính là bộ test case chạy được.</p>
+</blockquote>
+<h2>3.3 Lấy &quot;thẻ ra vào&quot; để được sửa, xoá</h2>
+<p>Sửa và xoá booking cần token. Lấy token:</p>
+<ul>
+<li><strong>POST</strong> <code>https://restful-booker.herokuapp.com/auth</code></li>
+<li>Body → raw → JSON:</li>
+</ul>
+<pre><code class="language-json">{ &quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;password123&quot; }
+</code></pre>
+<p>Response trả về <code>{&quot;token&quot;: &quot;…&quot;}</code>. Khi gửi <strong>PUT</strong>, <strong>PATCH</strong>, <strong>DELETE</strong>, thêm header:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Cookie</code></td>
+<td><code>token=&lt;chuỗi token vừa lấy&gt;</code></td>
+</tr>
+</tbody></table>
+<p>(<code>admin</code> / <code>password123</code> là tài khoản công khai của site luyện tập, không phải bí mật.)</p>
+<h2>3.4 Săn bug</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> với <strong>mỗi dòng</strong> trong bảng 3.2, tạo một request trong Postman, gửi đi, rồi ghi vào bảng của bạn 4 cột: <em>Case · Mong đợi · Thực tế (status + response) · Đạt / Bug</em>.</p>
+<p>Gợi ý cho từng case:</p>
+<ul>
+<li>Tạo booking: dùng body ở Bài 2, mỗi lần sửa đúng <strong>một</strong> chỗ để vi phạm đúng một quy tắc.</li>
+<li>Thiếu trường: body chỉ còn <code>{ &quot;firstname&quot;: &quot;A&quot; }</code>.</li>
+<li>Sửa không có token: <strong>PATCH</strong> <code>/booking/&lt;id&gt;</code> với body <code>{ &quot;totalprice&quot;: 1 }</code>, không gửi header Cookie.</li>
+<li>Đăng nhập sai: <strong>POST</strong> <code>/auth</code> với mật khẩu sai.</li>
+<li>Xoá: <strong>DELETE</strong> <code>/booking/&lt;id&gt;</code> có token. Rồi <strong>GET</strong> lại đúng id đó.</li>
+</ul>
+<p>Mục tiêu: tìm <strong>ít nhất 7 bug</strong>. Làm xong hết rồi mới mở đáp án.</p>
+</blockquote>
+<details>
+<summary>Đáp án (kiểm tra 12/2026)</summary><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Thực tế</th>
+<th>Kết luận</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Checkout trước checkin</td>
+<td><strong>200</strong>, booking được tạo</td>
+<td>🐛 Bug — API không kiểm thứ tự ngày</td>
+</tr>
+<tr>
+<td>Giá âm <code>-500</code></td>
+<td><strong>200</strong>, lưu <code>-500</code></td>
+<td>🐛 Bug</td>
+</tr>
+<tr>
+<td>Giá là chữ <code>&quot;abc&quot;</code></td>
+<td><strong>200</strong>, lưu thành <code>null</code> — không báo lỗi</td>
+<td>🐛 Bug — âm thầm làm mất dữ liệu, loại bug nguy hiểm nhất</td>
+</tr>
+<tr>
+<td>Tên rỗng <code>&quot;&quot;</code></td>
+<td><strong>200</strong></td>
+<td>🐛 Bug</td>
+</tr>
+<tr>
+<td>Tên <code>&lt;script&gt;…&lt;/script&gt;</code></td>
+<td><strong>200</strong>, lưu nguyên văn</td>
+<td>⚠️ Cần kiểm tiếp: chỗ nào hiển thị tên này có chạy script không</td>
+</tr>
+<tr>
+<td>Thiếu trường bắt buộc</td>
+<td><strong>500</strong> Internal Server Error</td>
+<td>🐛 Bug — dữ liệu sai phải trả 400, 500 nghĩa là server bị sập ở chỗ đó</td>
+</tr>
+<tr>
+<td>Sửa không có token</td>
+<td><strong>403</strong></td>
+<td>✅ Đạt (chặt chẽ thì nên là 401, nhưng quan trọng là đã chặn)</td>
+</tr>
+<tr>
+<td>Đăng nhập sai</td>
+<td><strong>200</strong> kèm <code>{&quot;reason&quot;:&quot;Bad credentials&quot;}</code></td>
+<td>🐛 Bug — sai thông tin đăng nhập phải là 401. Hệ thống giám sát nhìn 200 sẽ tưởng mọi thứ ổn</td>
+</tr>
+<tr>
+<td>Xoá thành công</td>
+<td><strong>201 Created</strong></td>
+<td>🐛 Bug — xoá thì trả 200 hoặc 204, &quot;Created&quot; là sai nghĩa</td>
+</tr>
+<tr>
+<td>GET sau khi xoá</td>
+<td><strong>404</strong></td>
+<td>✅ Đạt</td>
+</tr>
+</tbody></table>
+<p>Thêm vài chỗ lạ nếu bạn để ý:</p>
+<ul>
+<li>Tạo booking thành công trả <strong>200</strong>, đúng chuẩn nên là <strong>201 Created</strong>.</li>
+<li><code>GET /ping</code> (kiểm tra server còn sống) trả <strong>201</strong> — cũng sai nghĩa.</li>
+<li>Gửi header <code>Accept: text/html</code> thì nhận <strong>418 I&#39;m a Teapot</strong>. Mã này có thật trong chuẩn HTTP, xuất phát từ một trò đùa ngày Cá tháng Tư.</li>
+</ul>
+<p>Bạn tìm được ít hơn 7? Xem lại cột &quot;Thực tế&quot;: nhiều người bỏ qua case giá <code>&quot;abc&quot;</code> vì thấy status 200 — phải đọc <strong>cả response</strong>, thấy <code>null</code> mới ra bug.</p>
+</details><h2>3.5 Viết bug report có bằng chứng</h2>
+<p>Bug API mà chỉ ghi &quot;tạo booking bị lỗi&quot; thì dev phải tự mò lại. Ghi đủ những thứ sau là dev tái hiện được trong 1 phút:</p>
+<pre><code>Tiêu đề: [Booking API] Tạo được booking có ngày trả phòng trước ngày nhận phòng
+
+Môi trường: restful-booker.herokuapp.com — 07/12/2026
+
+Các bước:
+1. POST /booking với body:
+   { &quot;firstname&quot;: &quot;Na&quot;, &quot;lastname&quot;: &quot;Le&quot;, &quot;totalprice&quot;: 120, &quot;depositpaid&quot;: true,
+     &quot;bookingdates&quot;: { &quot;checkin&quot;: &quot;2026-12-20&quot;, &quot;checkout&quot;: &quot;2026-12-10&quot; } }
+
+Kết quả thực tế: 200, booking được tạo (bookingid 4021), lưu nguyên ngày sai.
+Kết quả mong đợi: 400/422 kèm thông báo &quot;checkout phải sau checkin&quot;, không lưu.
+
+Lớp lỗi: API (backend không kiểm tra quy tắc ngày).
+Đính kèm: request + response (Postman → Save response, hoặc chụp màn hình).
+</code></pre>
+<p>Ba điều làm bug report này tốt:</p>
+<ol>
+<li><strong>Tiêu đề nói kết quả sai</strong>, không nói &quot;mong đợi gì&quot; hay đoán nguyên nhân kỹ thuật.</li>
+<li><strong>Body request chép nguyên văn</strong> — dev dán vào là chạy.</li>
+<li><strong>Ghi rõ lớp lỗi</strong>. Bạn biết lỗi ở API vì đã gửi thẳng vào API, bỏ qua giao diện.</li>
+</ol>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> viết bug report theo mẫu trên cho 2 bug bạn thấy nghiêm trọng nhất trong bảng.</p>
+</blockquote>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Từ một quy tắc nghiệp vụ, nghĩ ra được case vi phạm và mong đợi đúng.</li>
+<li>Đọc cả status lẫn response, không dừng ở &quot;200 là đạt&quot;.</li>
+<li>Viết được bug report có request, response và lớp lỗi.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../postman-request-dau-tien/"><small>← Bài 2</small>Postman — gửi request đầu tiên mà không cần giao diện</a>
+        <a class="sau" href="../sql-cau-select-dau-tien/"><small>Bài 4 →</small>SQL — câu SELECT đầu tiên, và đi tìm dữ liệu sai</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

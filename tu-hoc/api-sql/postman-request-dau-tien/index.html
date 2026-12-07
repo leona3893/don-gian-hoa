@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 2 — Postman — gửi request đầu tiên mà không cần giao diện · IT nói tiếng người</title>
+  <meta name="description" content="Domain đặt phòng khách sạn — xem danh sách, lọc, tạo booking mới, và chép một request từ trình duyệt sang Postman không cần gõ tay." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/postman-request-dau-tien/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 2 — Postman — gửi request đầu tiên mà không cần giao diện" />
+  <meta property="og:description" content="Domain đặt phòng khách sạn — xem danh sách, lọc, tạo booking mới, và chép một request từ trình duyệt sang Postman không cần gõ tay." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/postman-request-dau-tien/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-postman-request-dau-tien.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-postman-request-dau-tien.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 2</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 2 / 9</span>
+      <h1>Postman — gửi request đầu tiên mà không cần giao diện</h1>
+      <p class="brief">Domain đặt phòng khách sạn — xem danh sách, lọc, tạo booking mới, và chép một request từ trình duyệt sang Postman không cần gõ tay.</p>
+      <div class="md"><p>Domain bài này: <strong>đặt phòng khách sạn</strong> — Restful-Booker, một API được làm ra để tester luyện (và cố tình có bug, bài sau sẽ săn).</p>
+<p>Địa chỉ gốc: <code>https://restful-booker.herokuapp.com</code></p>
+<h2>2.1 Postman là gì, nói ngắn</h2>
+<p>Giao diện app giống thực đơn in sẵn: chỉ gọi được món có trong đó, theo đúng cách người thiết kế cho phép. <strong>Postman cho bạn gọi thẳng vào bếp</strong>: muốn gửi gì, gửi thế nào cũng được — kể cả những thứ giao diện chặn không cho gõ. Đó là lý do tester cần nó.</p>
+<h2>2.2 Màn hình Postman — 5 chỗ cần biết</h2>
+<p>Mở Postman → <strong>New</strong> → <strong>HTTP</strong>. Bạn thấy:</p>
+<pre><code>[ GET ▾ ] [ https://…………………………………… ]  [ Send ]
+ Params | Authorization | Headers | Body | Scripts
+──────────────────────────────────────────────────
+ Response:  Status 200 OK · 312 ms · 1.2 KB
+ { … }
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Chỗ</th>
+<th>Dùng để</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ô method</td>
+<td>Chọn GET, POST, PUT, PATCH, DELETE</td>
+</tr>
+<tr>
+<td>Ô URL</td>
+<td>Địa chỉ gọi tới</td>
+</tr>
+<tr>
+<td><strong>Params</strong></td>
+<td>Thêm query (<code>?ten=gia_tri</code>) dạng bảng, khỏi gõ tay dấu <code>?</code> và <code>&amp;</code></td>
+</tr>
+<tr>
+<td><strong>Body</strong></td>
+<td>Dữ liệu gửi đi khi tạo/sửa — chọn <strong>raw</strong> → <strong>JSON</strong></td>
+</tr>
+<tr>
+<td>Ô Response</td>
+<td>Status, thời gian, dữ liệu trả về</td>
+</tr>
+</tbody></table>
+<h2>2.3 Xem danh sách booking</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Method <strong>GET</strong>, URL <code>https://restful-booker.herokuapp.com/booking</code> → <strong>Send</strong>.</li>
+<li>Bạn nhận về một danh sách dạng <code>[{&quot;bookingid&quot;: 1}, {&quot;bookingid&quot;: 2}, …]</code> — chỉ có mã, chưa có chi tiết.</li>
+<li>Lấy một mã bất kỳ, gọi <strong>GET</strong> <code>https://restful-booker.herokuapp.com/booking/1</code> (thay <code>1</code> bằng mã bạn chọn).</li>
+<li>Đọc response: tên khách, tổng tiền, đã đặt cọc chưa, ngày nhận phòng, ngày trả phòng.</li>
+</ol>
+</blockquote>
+<h3>Lọc bằng Params</h3>
+<p>Quay lại request danh sách. Mở tab <strong>Params</strong>, thêm một dòng: Key <code>firstname</code>, Value một tên bạn vừa thấy ở bước 4. URL tự đổi thành <code>…/booking?firstname=…</code>. <strong>Send</strong>.</p>
+<p>Danh sách ngắn lại, chỉ còn booking của khách tên đó. Màn hình &quot;tìm kiếm đặt phòng&quot; của khách sạn, khi bạn gõ tên rồi bấm Tìm, gửi đúng request như vậy.</p>
+<blockquote>
+<p>💡 Dữ liệu của site này <strong>dùng chung với mọi người trên thế giới</strong> và tự làm mới vài phút một lần. Booking bạn vừa xem có thể biến mất hoặc bị người khác sửa. Thấy 404 bất ngờ thì thử mã khác.</p>
+</blockquote>
+<h2>2.4 Tạo một booking mới</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Method <strong>POST</strong>, URL <code>https://restful-booker.herokuapp.com/booking</code>.</li>
+<li>Tab <strong>Body</strong> → chọn <strong>raw</strong> → ở danh sách bên phải chọn <strong>JSON</strong>.</li>
+<li>Dán:</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;firstname&quot;: &quot;Na&quot;,
+  &quot;lastname&quot;: &quot;Le&quot;,
+  &quot;totalprice&quot;: 120,
+  &quot;depositpaid&quot;: true,
+  &quot;bookingdates&quot;: { &quot;checkin&quot;: &quot;2026-12-20&quot;, &quot;checkout&quot;: &quot;2026-12-22&quot; },
+  &quot;additionalneeds&quot;: &quot;Breakfast&quot;
+}
+</code></pre>
+<ol start="4">
+<li><strong>Send</strong>. Ghi lại <code>bookingid</code> trong response.</li>
+<li>Gọi <strong>GET</strong> <code>/booking/&lt;bookingid vừa ghi&gt;</code> để chắc nó đã được lưu thật.</li>
+</ol>
+</blockquote>
+<p>Bước 5 là thói quen quan trọng: <strong>tạo xong thì đọc lại</strong>. Response báo &quot;thành công&quot; chưa chắc dữ liệu đã được lưu đúng.</p>
+<h2>2.5 Chép request từ trình duyệt sang Postman — không gõ tay</h2>
+<p>Ở dự án thật, request thường dài: nhiều header, token, body phức tạp. Gõ lại vừa lâu vừa dễ sai. Cách nhanh:</p>
+<ol>
+<li>Trên trình duyệt, F12 → Network, làm thao tác cần test.</li>
+<li>Chuột phải vào request → <strong>Copy</strong> → <strong>Copy as cURL (bash)</strong>.</li>
+<li>Postman → <strong>Import</strong> (góc trên trái) → dán vào ô → Postman tự tạo request giống hệt.</li>
+</ol>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> mở <a href="https://practicesoftwaretesting.com">practicesoftwaretesting.com</a>, F12 → Network → Fetch/XHR, tìm kiếm một sản phẩm. Copy as cURL request tìm kiếm, import vào Postman, bấm Send. Đổi từ khoá trong tab Params rồi Send lại.</p>
+</blockquote>
+<blockquote>
+<p>⚠️ Chọn <strong>(bash)</strong>, không chọn <strong>(cmd)</strong>. Bản cmd có ký tự <code>^</code> mà Postman không đọc được.</p>
+<p>⚠️ cURL copy từ trình duyệt mang theo cookie và token đăng nhập của bạn. Đừng dán nó vào chỗ người khác đọc được.</p>
+</blockquote>
+<h2>2.6 Lưu lại để dùng tiếp</h2>
+<p>Bấm <strong>Save</strong> (Ctrl+S), tạo một <strong>Collection</strong> tên <code>Khách sạn</code> và lưu các request vừa làm vào đó. Collection giống một thư mục chứa các request liên quan. Bài 3 và Bài 7 dùng tiếp.</p>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Gửi được GET có Params và POST có body JSON trong Postman.</li>
+<li>Có thói quen tạo xong thì GET lại để kiểm tra.</li>
+<li>Chép được một request từ F12 sang Postman bằng Copy as cURL.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../doc-api-bang-f12/"><small>← Bài 1</small>Đọc API ngay trong trình duyệt bằng F12</a>
+        <a class="sau" href="../test-am-voi-api/"><small>Bài 3 →</small>Test âm — gửi thứ giao diện không cho gửi</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

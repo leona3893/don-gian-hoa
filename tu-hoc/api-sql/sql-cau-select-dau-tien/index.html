@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 4 — SQL — câu SELECT đầu tiên, và đi tìm dữ liệu sai · IT nói tiếng người</title>
+  <meta name="description" content="Domain ngân hàng — tải dữ liệu mẫu, học SELECT, WHERE, LIKE, NULL, ORDER BY, rồi tự tìm 8 lỗi dữ liệu được cài sẵn." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/sql-cau-select-dau-tien/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 4 — SQL — câu SELECT đầu tiên, và đi tìm dữ liệu sai" />
+  <meta property="og:description" content="Domain ngân hàng — tải dữ liệu mẫu, học SELECT, WHERE, LIKE, NULL, ORDER BY, rồi tự tìm 8 lỗi dữ liệu được cài sẵn." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/sql-cau-select-dau-tien/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-sql-cau-select-dau-tien.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-sql-cau-select-dau-tien.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 4</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 4 / 9</span>
+      <h1>SQL — câu SELECT đầu tiên, và đi tìm dữ liệu sai</h1>
+      <p class="brief">Domain ngân hàng — tải dữ liệu mẫu, học SELECT, WHERE, LIKE, NULL, ORDER BY, rồi tự tìm 8 lỗi dữ liệu được cài sẵn.</p>
+      <div class="md"><p>Domain bài này: <strong>ngân hàng</strong> — khách hàng, tài khoản, giao dịch. Dữ liệu giả, <strong>được cài sẵn 8 lỗi</strong> để bạn tự tìm.</p>
+<h2>4.1 Database nhìn giống Excel</h2>
+<p>Một database gồm nhiều <strong>bảng</strong>. Mỗi bảng giống một sheet Excel:</p>
+<ul>
+<li>mỗi <strong>dòng</strong> là một bản ghi (một khách hàng, một giao dịch);</li>
+<li>mỗi <strong>cột</strong> là một thông tin (họ tên, số dư…);</li>
+<li>cột <code>id</code> là mã riêng của từng dòng, không trùng.</li>
+</ul>
+<p>Bộ dữ liệu ngân hàng có 3 bảng:</p>
+<table>
+<thead>
+<tr>
+<th>Bảng</th>
+<th>Có gì</th>
+<th>Quy tắc nghiệp vụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>khach_hang</code></td>
+<td>id, ho_ten, cccd, email, ngay_tao</td>
+<td>CCCD bắt buộc có. Email phải hợp lệ</td>
+</tr>
+<tr>
+<td><code>tai_khoan</code></td>
+<td>id, so_tk, khach_id, so_du, trang_thai, ngay_mo, ngay_dong</td>
+<td>Số dư không được âm. <code>DONG</code> = đã đóng</td>
+</tr>
+<tr>
+<td><code>giao_dich</code></td>
+<td>id, tk_id, loai, so_tien, thoi_gian, ghi_chu</td>
+<td>Số tiền luôn lớn hơn 0. Không có giao dịch ở tương lai, không có giao dịch sau khi tài khoản đóng</td>
+</tr>
+</tbody></table>
+<p><code>khach_id</code> trong bảng tài khoản trỏ tới <code>id</code> của bảng khách hàng; <code>tk_id</code> trong bảng giao dịch trỏ tới <code>id</code> của bảng tài khoản. Đó là cách các bảng &quot;nối&quot; với nhau — Bài 6 sẽ dùng.</p>
+<h2>4.2 Nạp dữ liệu</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Tải file <a href="../du-lieu/ngan-hang.sql">ngan-hang.sql</a> (chuột phải → Lưu liên kết, hoặc mở ra rồi Ctrl+A, Ctrl+C).</li>
+<li>Mở <a href="https://sqliteonline.com">sqliteonline.com</a>, chọn <strong>SQLite</strong> ở cột trái.</li>
+<li>Dán <strong>toàn bộ</strong> nội dung file vào ô soạn thảo, bấm <strong>Run</strong>.</li>
+<li>Xoá hết, gõ <code>SELECT * FROM khach_hang;</code> rồi <strong>Run</strong>. Thấy 8 khách hàng là xong.</li>
+</ol>
+<p>Tải lại trang là mất dữ liệu — chỉ cần chạy lại file. File chạy lại bao nhiêu lần cũng được.</p>
+</blockquote>
+<h2>4.3 Câu SELECT đọc như tiếng Việt</h2>
+<pre><code class="language-sql">SELECT ho_ten, email        -- lấy những cột nào  (* = lấy hết)
+FROM khach_hang             -- từ bảng nào
+WHERE id = 3                -- với điều kiện gì   (không có = lấy mọi dòng)
+ORDER BY ho_ten             -- sắp xếp theo gì    (thêm DESC = giảm dần)
+LIMIT 5;                    -- lấy tối đa mấy dòng
+</code></pre>
+<p>Chỉ <code>SELECT</code> và <code>FROM</code> là bắt buộc. Thứ tự các phần luôn như trên.</p>
+<h3>Điều kiện trong WHERE</h3>
+<table>
+<thead>
+<tr>
+<th>Viết</th>
+<th>Nghĩa</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>=</code>, <code>&lt;&gt;</code></td>
+<td>bằng, khác</td>
+<td><code>trang_thai = &#39;DONG&#39;</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td>
+<td>so sánh</td>
+<td><code>so_du &lt; 0</code></td>
+</tr>
+<tr>
+<td><code>AND</code>, <code>OR</code></td>
+<td>và, hoặc</td>
+<td><code>so_du &gt; 0 AND trang_thai = &#39;MO&#39;</code></td>
+</tr>
+<tr>
+<td><code>LIKE</code></td>
+<td>giống mẫu: <code>%</code> thay cho &quot;bất kỳ chữ nào&quot;</td>
+<td><code>ho_ten LIKE &#39;Nguyễn%&#39;</code> — bắt đầu bằng Nguyễn</td>
+</tr>
+<tr>
+<td><code>IS NULL</code></td>
+<td>ô trống, chưa có giá trị</td>
+<td><code>ngay_dong IS NULL</code></td>
+</tr>
+</tbody></table>
+<p>Chữ đặt trong <strong>nháy đơn</strong> <code>&#39;...&#39;</code>. Số thì không cần nháy.</p>
+<h3>Bẫy số một: NULL</h3>
+<p><code>NULL</code> nghĩa là <strong>&quot;không biết&quot;</strong>, không phải số 0, cũng không phải chữ rỗng. Vì &quot;không biết&quot; thì không so sánh được, nên:</p>
+<pre><code class="language-sql">-- Sai: luôn ra 0 dòng, dù có người thiếu CCCD
+SELECT * FROM khach_hang WHERE cccd = NULL;
+
+-- Đúng
+SELECT * FROM khach_hang WHERE cccd IS NULL;
+</code></pre>
+<p>Còn chuỗi rỗng <code>&#39;&#39;</code> là &quot;có, nhưng trống&quot; — một thứ khác hẳn. Giao diện có thể hiển thị hai thứ này giống hệt nhau (ô trống), nhưng database coi là khác. Muốn bắt cả hai:</p>
+<pre><code class="language-sql">WHERE cccd IS NULL OR cccd = &#39;&#39;
+</code></pre>
+<h2>4.4 Săn lỗi dữ liệu</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> viết câu SQL cho từng câu hỏi. Mỗi câu ghi lại kết quả và <strong>quy tắc nào bị vi phạm</strong>. Làm hết rồi mới mở đáp án.</p>
+<ol>
+<li>Tài khoản nào đang <strong>âm tiền</strong>?</li>
+<li>Giao dịch nào có <strong>số tiền không hợp lệ</strong>?</li>
+<li>Khách hàng nào <strong>thiếu CCCD</strong>? (Có 2 người — nếu bạn chỉ ra 1, đọc lại bẫy NULL.)</li>
+<li>Khách hàng nào có <strong>email sai định dạng</strong> (không có <code>@</code>)?</li>
+<li>Giao dịch nào có thời gian <strong>ở tương lai</strong>?</li>
+<li><strong>5 giao dịch lớn nhất</strong> là những giao dịch nào?</li>
+<li>Liệt kê khách hàng <strong>họ Nguyễn</strong>.</li>
+<li><em>Thử thách:</em> có tài khoản nào <strong>đã đóng nhưng vẫn phát sinh giao dịch sau ngày đóng</strong>? Gợi ý: làm 2 bước — tìm các tài khoản đã đóng và ngày đóng, rồi tìm giao dịch của từng tài khoản sau ngày đó.</li>
+</ol>
+</blockquote>
+<details>
+<summary>Đáp án</summary><pre><code class="language-sql">-- 1. Tài khoản âm tiền → 1000003 (-350.000)
+SELECT so_tk, so_du FROM tai_khoan WHERE so_du &lt; 0;
+
+-- 2. Số tiền không hợp lệ → giao dịch 8 (0 đồng) và 11 (-200.000)
+SELECT id, so_tien, ghi_chu FROM giao_dich WHERE so_tien &lt;= 0;
+
+-- 3. Thiếu CCCD → khách 3 (NULL) và khách 4 (chuỗi rỗng)
+SELECT id, ho_ten, cccd FROM khach_hang WHERE cccd IS NULL OR cccd = &#39;&#39;;
+
+-- 4. Email sai → khách 5: duc.hoang.vd.com
+SELECT id, email FROM khach_hang WHERE email NOT LIKE &#39;%@%&#39;;
+
+-- 5. Giao dịch ở tương lai → giao dịch 14, năm 2030
+SELECT id, thoi_gian FROM giao_dich WHERE thoi_gian &gt; date(&#39;now&#39;);
+
+-- 6. 5 giao dịch lớn nhất
+SELECT id, loai, so_tien, thoi_gian FROM giao_dich ORDER BY so_tien DESC LIMIT 5;
+
+-- 7. Họ Nguyễn → Nguyễn Văn An, Nguyễn Lan Hương
+SELECT ho_ten FROM khach_hang WHERE ho_ten LIKE &#39;Nguyễn%&#39;;
+
+-- 8. Bước 1: tài khoản đã đóng → tk 4 (đóng 31/10/2026), tk 7 (đóng 30/09/2026)
+SELECT id, so_tk, ngay_dong FROM tai_khoan WHERE trang_thai = &#39;DONG&#39;;
+--    Bước 2: giao dịch sau ngày đóng
+--    tk 4 → 1 dòng: nạp 300.000 ngày 09/11, sau khi đã đóng → lỗi
+SELECT * FROM giao_dich WHERE tk_id = 4 AND thoi_gian &gt; &#39;2026-10-31&#39;;
+--    tk 7 → 0 dòng → tài khoản 7 đúng
+SELECT * FROM giao_dich WHERE tk_id = 7 AND thoi_gian &gt; &#39;2026-09-30&#39;;
+</code></pre>
+<p>Câu 5: <code>date(&#39;now&#39;)</code> là cách SQLite lấy ngày hôm nay. Database khác viết khác (MySQL dùng <code>NOW()</code>, SQL Server dùng <code>GETDATE()</code>) — ý tưởng giống nhau.</p>
+<p>Câu 6 có một điều đáng chú ý: giao dịch năm 2030 lọt vào top 5. Báo cáo &quot;giao dịch lớn nhất tháng&quot; của ngân hàng có thể đang hiển thị một giao dịch không có thật — lỗi dữ liệu kéo theo lỗi báo cáo.</p>
+<p>Câu 8 làm 2 bước hơi thủ công. Bài 6 sẽ dạy cách làm trong một câu.</p>
+</details><h2>4.5 Mỗi lỗi dữ liệu là một câu hỏi cho giao diện và API</h2>
+<p>Tìm được lỗi trong database mới là nửa việc. Nửa còn lại: <strong>dữ liệu sai này lọt vào bằng đường nào?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Lỗi tìm được</th>
+<th>Câu hỏi tiếp theo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Số dư âm</td>
+<td>Màn hình rút tiền có chặn rút quá số dư không? Gửi thẳng API thì sao?</td>
+</tr>
+<tr>
+<td>Thiếu CCCD</td>
+<td>Form mở tài khoản có bắt buộc ô CCCD không? API có kiểm không?</td>
+</tr>
+<tr>
+<td>Email sai</td>
+<td>Form có kiểm định dạng email không? Hay chỉ kiểm ở giao diện?</td>
+</tr>
+<tr>
+<td>Giao dịch sau khi đóng tài khoản</td>
+<td>API nạp tiền có kiểm trạng thái tài khoản không?</td>
+</tr>
+</tbody></table>
+<p>Đây là cách ba lớp nối với nhau: SQL tìm ra <strong>triệu chứng</strong>, F12 và Postman tìm ra <strong>chỗ lọt</strong>.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> chọn 2 lỗi bạn thấy nghiêm trọng nhất, mỗi lỗi viết 2 test case — một cho giao diện, một cho API — để kiểm xem dữ liệu sai đó lọt vào từ đâu.</p>
+</blockquote>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Nạp được dữ liệu và viết được SELECT có WHERE, LIKE, ORDER BY, LIMIT.</li>
+<li>Phân biệt được <code>NULL</code> và chuỗi rỗng, và biết vì sao <code>= NULL</code> luôn ra 0 dòng.</li>
+<li>Từ một lỗi dữ liệu, nghĩ ra được test case cho giao diện và API.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../test-am-voi-api/"><small>← Bài 3</small>Test âm — gửi thứ giao diện không cho gửi</a>
+        <a class="sau" href="../dem-va-doi-soat/"><small>Bài 5 →</small>Đếm và đối soát — con số trên màn hình có đúng không?</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

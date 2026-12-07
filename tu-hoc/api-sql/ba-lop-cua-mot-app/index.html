@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 0 — Ba lớp của một app — và vì sao tester cần nhìn xuyên qua giao diện · IT nói tiếng người</title>
+  <meta name="description" content="Giao diện, API, database là gì, bug nằm ở lớp nào thì báo cho ai, và chuẩn bị đồ nghề cho cả series." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/ba-lop-cua-mot-app/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 0 — Ba lớp của một app — và vì sao tester cần nhìn xuyên qua giao diện" />
+  <meta property="og:description" content="Giao diện, API, database là gì, bug nằm ở lớp nào thì báo cho ai, và chuẩn bị đồ nghề cho cả series." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/ba-lop-cua-mot-app/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-ba-lop-cua-mot-app.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-ba-lop-cua-mot-app.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 0</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 0 / 9</span>
+      <h1>Ba lớp của một app — và vì sao tester cần nhìn xuyên qua giao diện</h1>
+      <p class="brief">Giao diện, API, database là gì, bug nằm ở lớp nào thì báo cho ai, và chuẩn bị đồ nghề cho cả series.</p>
+      <div class="md"><h2>0.1 Một app có ba lớp</h2>
+<p>Hãy hình dung một nhà hàng:</p>
+<table>
+<thead>
+<tr>
+<th>Lớp</th>
+<th>Trong nhà hàng</th>
+<th>Trong phần mềm</th>
+<th>Tester nhìn bằng gì</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Giao diện (UI)</strong></td>
+<td>Thực đơn, đĩa đồ ăn bưng ra bàn</td>
+<td>Màn hình, nút bấm, form</td>
+<td>Mắt — như bạn đang làm</td>
+</tr>
+<tr>
+<td><strong>API</strong></td>
+<td>Người phục vụ nhận order, mang món ra</td>
+<td>Các &quot;lời nhắn&quot; app gửi qua lại với server</td>
+<td>F12 → Network, Postman</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>Kho nguyên liệu, sổ sách</td>
+<td>Nơi lưu dữ liệu thật</td>
+<td>SQL</td>
+</tr>
+</tbody></table>
+<p>Khi bạn bấm &quot;Đặt hàng&quot;, chuyện xảy ra theo thứ tự: giao diện gửi <strong>API</strong> → server xử lý và ghi vào <strong>database</strong> → API trả kết quả → giao diện hiển thị.</p>
+<p>Test tay chỉ nhìn được đầu và cuối của chuỗi đó. Series này dạy bạn nhìn <strong>khúc giữa</strong>.</p>
+<h2>0.2 Vì sao phải nhìn khúc giữa?</h2>
+<p>Vì cùng một triệu chứng trên màn hình có thể do ba nơi khác nhau gây ra:</p>
+<blockquote>
+<p>Màn hình đơn hàng hiện <strong>5 đơn</strong>, nhưng khách nói họ đặt <strong>6 đơn</strong>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Bạn kiểm tra thấy…</th>
+<th>Bug nằm ở</th>
+<th>Báo cho</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API trả về 6 đơn, màn hình chỉ vẽ 5</td>
+<td>Giao diện (FE)</td>
+<td>Dev frontend</td>
+</tr>
+<tr>
+<td>Database có 6 đơn, API chỉ trả 5</td>
+<td>API (BE)</td>
+<td>Dev backend</td>
+</tr>
+<tr>
+<td>Database chỉ có 5 đơn — đơn thứ 6 chưa từng được lưu</td>
+<td>Lúc lưu dữ liệu (BE) hoặc dữ liệu test</td>
+<td>Dev backend</td>
+</tr>
+</tbody></table>
+<p>Bug report ghi được dòng &quot;bug nằm ở lớp nào, bằng chứng đây&quot; thì dev sửa ngay, khỏi hỏi lại. Đó là khác biệt lớn nhất giữa một bug report bình thường và một bug report tốt.</p>
+<h2>0.3 Kiểm từ trên xuống</h2>
+<p>Quy trình bạn sẽ luyện suốt series, gói trong 3 câu hỏi:</p>
+<ol>
+<li><strong>Màn hình hiện gì?</strong> — như bạn vẫn làm.</li>
+<li><strong>API trả gì?</strong> — mở F12 → Network, xem response (Bài 1–3, 7).</li>
+<li><strong>Database lưu gì?</strong> — chạy một câu SQL (Bài 4–6).</li>
+</ol>
+<p>So từng cặp: màn hình với API, API với database. Chỗ nào lệch thì bug nằm ngay ranh giới đó.</p>
+<h2>0.4 Đồ nghề — chuẩn bị một lần</h2>
+<table>
+<thead>
+<tr>
+<th>Thứ</th>
+<th>Dùng để</th>
+<th>Lấy ở đâu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chrome hoặc Edge</td>
+<td>Xem API bằng F12</td>
+<td>Có sẵn</td>
+</tr>
+<tr>
+<td>Postman</td>
+<td>Gửi API không cần giao diện</td>
+<td>Tải app ở postman.com (miễn phí), hoặc dùng bản web</td>
+</tr>
+<tr>
+<td>sqliteonline.com</td>
+<td>Chạy SQL ngay trên trình duyệt, không cài gì</td>
+<td>Mở trang, chọn <strong>SQLite</strong> ở cột trái</td>
+</tr>
+<tr>
+<td>DB Browser for SQLite <em>(không bắt buộc)</em></td>
+<td>Chạy SQL offline</td>
+<td>sqlitebrowser.org</td>
+</tr>
+</tbody></table>
+<p>Các site luyện tập dùng trong series đều công khai, miễn phí, được làm ra để tester luyện:</p>
+<table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Domain</th>
+<th>Dùng ở bài</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>practicesoftwaretesting.com</td>
+<td>Cửa hàng dụng cụ</td>
+<td>1, 8</td>
+</tr>
+<tr>
+<td>restful-booker.herokuapp.com</td>
+<td>Đặt phòng khách sạn</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>petstore.swagger.io</td>
+<td>Phòng khám thú y (thú cưng)</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Dữ liệu mẫu tải về</td>
+<td>Ngân hàng, nhân sự, giao vận</td>
+<td>4, 5, 6</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ Site luyện tập miễn phí thỉnh thoảng đổi cách chạy hoặc tạm ngừng. Các bài kiểm tra lần cuối: <strong>12/2026</strong>. Nếu một bước không ra như bài viết, đó chưa chắc là lỗi của bạn.</p>
+</blockquote>
+<h2>0.5 Ba quy tắc an toàn — nhớ trước khi đụng vào API và database</h2>
+<ol>
+<li><strong>API gửi đi là thật.</strong> Postman tạo đơn thì đơn được tạo thật, xoá là xoá thật. Chỉ luyện trên site luyện tập và môi trường test.</li>
+<li><strong>Với database, chỉ đọc.</strong> Ở dự án thật, xin tài khoản chỉ được <code>SELECT</code>. Câu <code>UPDATE</code> hay <code>DELETE</code> quên điều kiện sẽ sửa cả bảng.</li>
+<li><strong>Không dán token, mật khẩu vào chỗ người khác đọc được</strong> — bug report, chat nhóm, ảnh chụp màn hình.</li>
+</ol>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> mở một trang bạn hay dùng (báo, mua sắm…), bấm <strong>F12</strong> → tab <strong>Network</strong> → tải lại trang (F5). Đếm xem có bao nhiêu dòng. Mỗi dòng là một lần trình duyệt &quot;nói chuyện&quot; với server — bạn vừa nhìn thấy khúc giữa lần đầu tiên.</p>
+</blockquote>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Giải thích được cho đồng nghiệp: &quot;màn hình sai chưa chắc là lỗi giao diện&quot;.</li>
+<li>Kể được 3 lớp và công cụ để nhìn từng lớp.</li>
+<li>Đã cài Postman và mở được sqliteonline.com.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <span></span>
+        <a class="sau" href="../doc-api-bang-f12/"><small>Bài 1 →</small>Đọc API ngay trong trình duyệt bằng F12</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

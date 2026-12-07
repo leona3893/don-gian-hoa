@@ -1,0 +1,8 @@
+ten,trang_thai,ma_mong_doi,ghi_chu
+Mun,available,200,Hợp lệ - còn chỗ khám
+Bông,pending,200,Hợp lệ - đang chờ
+Vàng,sold,200,Hợp lệ - đã xong
+,available,400,Tên rỗng phải bị từ chối
+Mít,khongtontai,400,Trạng thái ngoài danh sách phải bị từ chối
+<script>alert(1)</script>,available,400,Tên chứa mã script phải bị từ chối
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,available,400,Tên 300 ký tự phải bị từ chối

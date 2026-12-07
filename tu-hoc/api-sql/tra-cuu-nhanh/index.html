@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phụ lục — Tra cứu nhanh — status code, SQL mẫu, checklist ba lớp · IT nói tiếng người</title>
+  <meta name="description" content="Một trang để mở cạnh màn hình khi làm việc: mã trạng thái, các câu SQL tester hay dùng, mẹo Postman, và checklist trước khi gửi bug." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/tra-cuu-nhanh/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Phụ lục — Tra cứu nhanh — status code, SQL mẫu, checklist ba lớp" />
+  <meta property="og:description" content="Một trang để mở cạnh màn hình khi làm việc: mã trạng thái, các câu SQL tester hay dùng, mẹo Postman, và checklist trước khi gửi bug." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/tra-cuu-nhanh/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-tra-cuu-nhanh.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-tra-cuu-nhanh.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Phụ lục</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Phụ lục / 9</span>
+      <h1>Tra cứu nhanh — status code, SQL mẫu, checklist ba lớp</h1>
+      <p class="brief">Một trang để mở cạnh màn hình khi làm việc: mã trạng thái, các câu SQL tester hay dùng, mẹo Postman, và checklist trước khi gửi bug.</p>
+      <div class="md"><h2>Status code</h2>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nghĩa</th>
+<th>Gợi ý cho tester</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200 OK</td>
+<td>Thành công</td>
+<td>Vẫn phải đọc response — 200 có thể đi kèm dữ liệu sai</td>
+</tr>
+<tr>
+<td>201 Created</td>
+<td>Tạo mới thành công</td>
+<td>Tạo xong thì GET lại để chắc đã lưu</td>
+</tr>
+<tr>
+<td>204 No Content</td>
+<td>Thành công, không trả gì</td>
+<td>Hay gặp khi xoá</td>
+</tr>
+<tr>
+<td>400 Bad Request</td>
+<td>Dữ liệu gửi lên sai</td>
+<td>Đúng khi bạn cố tình gửi sai</td>
+</tr>
+<tr>
+<td>401 Unauthorized</td>
+<td>Chưa đăng nhập, token hết hạn</td>
+<td>Đăng nhập sai mà trả 200 là bug</td>
+</tr>
+<tr>
+<td>403 Forbidden</td>
+<td>Đăng nhập rồi nhưng không có quyền</td>
+<td>Thử bằng tài khoản quyền thấp</td>
+</tr>
+<tr>
+<td>404 Not Found</td>
+<td>Không có thứ bạn tìm</td>
+<td>Đúng sau khi xoá; sai nếu dữ liệu vẫn còn</td>
+</tr>
+<tr>
+<td>409 Conflict</td>
+<td>Trùng, xung đột</td>
+<td>Ví dụ email đã tồn tại</td>
+</tr>
+<tr>
+<td>422 Unprocessable</td>
+<td>Đúng định dạng nhưng sai quy tắc</td>
+<td>Nhiều API dùng thay 400</td>
+</tr>
+<tr>
+<td>500 Server Error</td>
+<td>Server hỏng</td>
+<td><strong>Luôn là bug</strong> — dữ liệu sai phải trả 4xx, không được làm sập server</td>
+</tr>
+<tr>
+<td>502 / 503 / 504</td>
+<td>Server phía sau không trả lời kịp</td>
+<td>Thường do hạ tầng; báo kèm thời điểm</td>
+</tr>
+</tbody></table>
+<h2>SQL tester hay dùng</h2>
+<pre><code class="language-sql">-- Bản ghi vừa tạo trên giao diện
+SELECT * FROM don_hang WHERE ma_don = &#39;DH-1024&#39;;
+
+-- Mới nhất trước
+SELECT * FROM don_hang ORDER BY ngay_tao DESC LIMIT 5;
+
+-- Ô trống: bắt cả NULL lẫn chuỗi rỗng
+SELECT * FROM khach_hang WHERE cccd IS NULL OR cccd = &#39;&#39;;
+
+-- Tìm theo mẫu
+SELECT * FROM khach_hang WHERE email NOT LIKE &#39;%@%&#39;;
+
+-- Đếm theo nhóm để so với dashboard
+SELECT trang_thai, COUNT(*) FROM don_hang GROUP BY trang_thai;
+
+-- Dữ liệu trùng
+SELECT email, COUNT(*) FROM nhan_vien GROUP BY email HAVING COUNT(*) &gt; 1;
+
+-- Bản ghi mồ côi: có cha mà thiếu con
+SELECT d.ma_don FROM don_hang d
+LEFT JOIN van_don v ON v.don_id = d.id
+WHERE v.id IS NULL;
+
+-- Tổng cha khác tổng con
+SELECT d.ma_don, d.tong_tien, SUM(c.so_luong * c.don_gia)
+FROM don_hang d JOIN chi_tiet_don c ON c.don_id = d.id
+GROUP BY d.id
+HAVING d.tong_tien &lt;&gt; SUM(c.so_luong * c.don_gia);
+</code></pre>
+<h3>Năm bẫy SQL</h3>
+<table>
+<thead>
+<tr>
+<th>Bẫy</th>
+<th>Cách tránh</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>= NULL</code> luôn ra 0 dòng</td>
+<td>Dùng <code>IS NULL</code></td>
+</tr>
+<tr>
+<td>Phép tính có <code>NULL</code> ra <code>NULL</code>, dòng bị bỏ qua âm thầm</td>
+<td><code>COALESCE(cot, 0)</code></td>
+</tr>
+<tr>
+<td><code>COUNT(cot)</code> bỏ qua dòng <code>NULL</code></td>
+<td>Muốn đếm mọi dòng thì <code>COUNT(*)</code></td>
+</tr>
+<tr>
+<td><code>DISTINCT</code> không tìm ra trùng</td>
+<td><code>GROUP BY … HAVING COUNT(*) &gt; 1</code></td>
+</tr>
+<tr>
+<td>JOIN với bảng chi tiết làm nhân dòng, cộng trùng tiền</td>
+<td>Kiểm số dòng trước/sau JOIN; <code>COUNT(DISTINCT id)</code></td>
+</tr>
+</tbody></table>
+<h3>An toàn</h3>
+<ul>
+<li>Chỉ chạy <code>SELECT</code> trên database dùng chung. Xin tài khoản chỉ đọc.</li>
+<li>Nếu <strong>bắt buộc</strong> phải sửa dữ liệu test: chạy <code>SELECT</code> với <strong>đúng điều kiện WHERE</strong> trước, đếm số dòng, rồi mới đổi <code>SELECT *</code> thành <code>UPDATE … SET …</code>.</li>
+<li>Không bao giờ chạy <code>UPDATE</code> hoặc <code>DELETE</code> không có <code>WHERE</code>.</li>
+</ul>
+<h2>Postman</h2>
+<table>
+<thead>
+<tr>
+<th>Việc</th>
+<th>Cách làm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lấy request từ trình duyệt</td>
+<td>F12 → Network → chuột phải → Copy → <strong>Copy as cURL (bash)</strong> → Postman → Import</td>
+</tr>
+<tr>
+<td>Đổi môi trường</td>
+<td>Biến <code>{{base_url}}</code> trong Environment, chọn env ở góc trên phải</td>
+</tr>
+<tr>
+<td>Dùng lại giá trị giữa các request</td>
+<td><code>pm.collectionVariables.set(&quot;ten&quot;, giaTri)</code> / <code>{{ten}}</code></td>
+</tr>
+<tr>
+<td>Kiểm status</td>
+<td><code>pm.test(&quot;…&quot;, () =&gt; pm.response.to.have.status(200));</code></td>
+</tr>
+<tr>
+<td>Kiểm một trường</td>
+<td><code>pm.expect(pm.response.json().name).to.eql(&quot;Mun&quot;);</code></td>
+</tr>
+<tr>
+<td>Chấp nhận nhiều mã</td>
+<td><code>pm.expect(pm.response.code).to.be.oneOf([400, 422]);</code></td>
+</tr>
+<tr>
+<td>Chạy theo file dữ liệu</td>
+<td>Run collection → Data → chọn CSV; đọc cột bằng <code>{{ten_cot}}</code> hoặc <code>pm.iterationData.get(&quot;ten_cot&quot;)</code></td>
+</tr>
+<tr>
+<td>Chắc test biết đỏ</td>
+<td>Cố tình sửa giá trị mong đợi cho sai, chạy lại, thấy đỏ là được</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <code>console.log</code> trong <code>pm.test</code> <strong>không</strong> làm test đỏ. Phải có <code>pm.expect</code> hoặc <code>pm.response.to…</code>.</p>
+</blockquote>
+<h2>Checklist ba lớp — trước khi gửi bug</h2>
+<ol>
+<li><strong>Màn hình</strong> hiện gì? Chụp lại.</li>
+<li><strong>API</strong> trả gì? Mở F12 → Network, tìm request, lưu request + response.</li>
+<li><strong>Database</strong> lưu gì? Chạy SELECT, chép câu SQL + kết quả.</li>
+<li>So từng cặp: màn hình ↔ API, API ↔ database. Lệch ở đâu → bug ở đó.</li>
+<li>Bug report có đủ: tiêu đề nói kết quả sai · bước tái hiện · bằng chứng từng lớp · lớp lỗi kèm lý do · không lộ token/mật khẩu.</li>
+</ol>
+<h2>Dữ liệu mẫu của series</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Domain</th>
+<th>Dùng ở</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../du-lieu/ngan-hang.sql">ngan-hang.sql</a></td>
+<td>Ngân hàng</td>
+<td>Bài 4, 6</td>
+</tr>
+<tr>
+<td><a href="../du-lieu/nhan-su.sql">nhan-su.sql</a></td>
+<td>Nhân sự – lương</td>
+<td>Bài 5, 6</td>
+</tr>
+<tr>
+<td><a href="../du-lieu/giao-van.sql">giao-van.sql</a></td>
+<td>Giao vận</td>
+<td>Bài 6</td>
+</tr>
+<tr>
+<td><a href="../du-lieu/thu-cung.csv">thu-cung.csv</a></td>
+<td>Phòng khám thú y</td>
+<td>Bài 7</td>
+</tr>
+</tbody></table>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../bai-cuoi-khoa/"><small>← Bài 8</small>Bài cuối khoá — kiểm đủ ba lớp và viết bug report có bằng chứng</a>
+        <span></span>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

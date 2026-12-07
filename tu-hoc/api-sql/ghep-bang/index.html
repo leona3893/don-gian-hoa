@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 6 — Ghép bảng — tìm đơn hàng &quot;mồ côi&quot; và vận đơn đi sai thứ tự · IT nói tiếng người</title>
+  <meta name="description" content="Domain giao vận — JOIN, LEFT JOIN, bẫy nhân dòng, và 5 loại lỗi dữ liệu chỉ thấy được khi nối nhiều bảng." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/ghep-bang/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 6 — Ghép bảng — tìm đơn hàng &quot;mồ côi&quot; và vận đơn đi sai thứ tự" />
+  <meta property="og:description" content="Domain giao vận — JOIN, LEFT JOIN, bẫy nhân dòng, và 5 loại lỗi dữ liệu chỉ thấy được khi nối nhiều bảng." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/ghep-bang/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-ghep-bang.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-ghep-bang.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 6</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 6 / 9</span>
+      <h1>Ghép bảng — tìm đơn hàng &quot;mồ côi&quot; và vận đơn đi sai thứ tự</h1>
+      <p class="brief">Domain giao vận — JOIN, LEFT JOIN, bẫy nhân dòng, và 5 loại lỗi dữ liệu chỉ thấy được khi nối nhiều bảng.</p>
+      <div class="md"><p>Domain bài này: <strong>giao vận</strong> — đơn hàng, chi tiết đơn, vận đơn, lịch sử vận chuyển. Những lỗi khó nhất thường không nằm trong một bảng, mà nằm ở <strong>chỗ nối giữa hai bảng</strong>: đơn đã thanh toán mà không có vận đơn, vận đơn trỏ tới đơn không tồn tại.</p>
+<h2>6.1 Nạp dữ liệu</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> tải <a href="../du-lieu/giao-van.sql">giao-van.sql</a>, dán toàn bộ vào sqliteonline.com, <strong>Run</strong>. Chạy <code>SELECT * FROM don_hang;</code> — thấy 10 đơn là xong.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Bảng</th>
+<th>Có gì</th>
+<th>Nối với</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>don_hang</code></td>
+<td>id, ma_don, khach_hang, trang_thai, tong_tien, ngay_tao</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chi_tiet_don</code></td>
+<td>id, <strong>don_id</strong>, san_pham, so_luong, don_gia</td>
+<td><code>don_id</code> → <code>don_hang.id</code></td>
+</tr>
+<tr>
+<td><code>van_don</code></td>
+<td>id, ma_van_don, <strong>don_id</strong>, ngay_tao</td>
+<td><code>don_id</code> → <code>don_hang.id</code></td>
+</tr>
+<tr>
+<td><code>su_kien_van_don</code></td>
+<td>id, <strong>van_don_id</strong>, trang_thai, thoi_gian</td>
+<td><code>van_don_id</code> → <code>van_don.id</code></td>
+</tr>
+</tbody></table>
+<p>Quy tắc nghiệp vụ:</p>
+<ol>
+<li>Đơn <code>DA_THANH_TOAN</code> <strong>phải có</strong> vận đơn.</li>
+<li>Đơn <code>DA_HUY</code> <strong>không được có</strong> vận đơn.</li>
+<li>Vận đơn phải thuộc về một đơn <strong>có thật</strong>.</li>
+<li><code>tong_tien</code> của đơn = tổng <code>so_luong × don_gia</code> của các dòng chi tiết.</li>
+<li>Lịch sử vận chuyển luôn theo thứ tự: <code>DA_LAY_HANG</code> → <code>DANG_VAN_CHUYEN</code> → <code>DA_GIAO</code>.</li>
+</ol>
+<h2>6.2 JOIN — ghép theo cột chung</h2>
+<p>Bảng vận đơn chỉ có <code>don_id</code>, không có mã đơn. Muốn thấy &quot;vận đơn VD-5001 thuộc đơn DH-1001&quot; thì phải ghép hai bảng:</p>
+<pre><code class="language-sql">SELECT d.ma_don, v.ma_van_don
+FROM don_hang d
+JOIN van_don v ON v.don_id = d.id;
+</code></pre>
+<ul>
+<li><code>don_hang d</code> — đặt tên tắt <code>d</code> cho bảng, đỡ gõ dài. <code>d.ma_don</code> là &quot;cột <code>ma_don</code> của bảng <code>d</code>&quot;.</li>
+<li><code>ON v.don_id = d.id</code> — <strong>ghép dòng nào với dòng nào</strong>. Đây là phần quan trọng nhất; ghép sai cột là kết quả vô nghĩa.</li>
+</ul>
+<p>Giống Excel dùng <code>VLOOKUP</code> kéo thông tin từ sheet này sang sheet kia theo một mã chung.</p>
+<h2>6.3 JOIN thường bỏ rơi ai — và LEFT JOIN giữ lại</h2>
+<p><code>JOIN</code> (đầy đủ là <code>INNER JOIN</code>) chỉ giữ những dòng <strong>khớp ở cả hai bên</strong>. Đơn nào không có vận đơn sẽ <strong>biến mất khỏi kết quả, không ai báo</strong>.</p>
+<p><code>LEFT JOIN</code> giữ <strong>mọi dòng của bảng bên trái</strong>. Dòng nào không khớp thì các cột bên phải để trống (<code>NULL</code>):</p>
+<pre><code class="language-sql">SELECT d.ma_don, d.trang_thai, v.ma_van_don
+FROM don_hang d
+LEFT JOIN van_don v ON v.don_id = d.id;
+</code></pre>
+<p>Chạy thử: có vài đơn với <code>ma_van_don</code> trống. Thêm <code>WHERE v.id IS NULL</code> là ra <strong>chỉ những đơn không có vận đơn</strong>. Đây là công thức tìm bản ghi &quot;mồ côi&quot; — công thức bạn sẽ dùng nhiều nhất trong bài.</p>
+<pre><code>LEFT JOIN &lt;bảng cần có&gt; ON &lt;điều kiện nối&gt;
+WHERE &lt;cột id của bảng cần có&gt; IS NULL
+</code></pre>
+<h2>6.4 Săn lỗi</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> viết câu SQL cho từng câu hỏi, ghi kết quả và quy tắc bị vi phạm. Làm hết rồi mới mở đáp án.</p>
+<ol>
+<li>Liệt kê mã đơn kèm mã vận đơn (JOIN thường). Đếm: có mấy đơn? Vì sao ít hơn 10?</li>
+<li>Đơn nào <strong>đã thanh toán mà chưa có vận đơn</strong>? (quy tắc 1)</li>
+<li>Có vận đơn nào thuộc <strong>đơn đã huỷ</strong>? (quy tắc 2)</li>
+<li>Có vận đơn nào trỏ tới <strong>đơn không tồn tại</strong>? Gợi ý: lần này bảng &quot;bên trái&quot; là <code>van_don</code>. (quy tắc 3)</li>
+<li>Đơn nào có <strong>tổng tiền không khớp</strong> với chi tiết? Gợi ý: JOIN với <code>chi_tiet_don</code>, <code>GROUP BY</code> theo đơn, so bằng <code>HAVING</code>. (quy tắc 4)</li>
+<li><em>Thử thách:</em> vận đơn nào có sự kiện <code>DA_GIAO</code> xảy ra <strong>trước</strong> <code>DANG_VAN_CHUYEN</code>? Gợi ý: ghép bảng <code>su_kien_van_don</code> <strong>với chính nó</strong> — một bản lấy dòng <code>DA_GIAO</code>, một bản lấy dòng <code>DANG_VAN_CHUYEN</code>. (quy tắc 5)</li>
+</ol>
+</blockquote>
+<details>
+<summary>Đáp án</summary><pre><code class="language-sql">-- 1. JOIN thường → 7 dòng.
+--    3 đơn bị rơi: DH-1004, DH-1005, DH-1007 — vì không có vận đơn.
+SELECT d.ma_don, v.ma_van_don
+FROM don_hang d JOIN van_don v ON v.don_id = d.id;
+
+-- 2. Đã thanh toán nhưng chưa có vận đơn → DH-1004, DH-1007
+SELECT d.ma_don
+FROM don_hang d
+LEFT JOIN van_don v ON v.don_id = d.id
+WHERE d.trang_thai = &#39;DA_THANH_TOAN&#39; AND v.id IS NULL;
+
+-- 3. Vận đơn của đơn đã huỷ → VD-5009 (đơn DH-1009)
+SELECT v.ma_van_don, d.ma_don
+FROM van_don v JOIN don_hang d ON d.id = v.don_id
+WHERE d.trang_thai = &#39;DA_HUY&#39;;
+
+-- 4. Vận đơn mồ côi → VD-5099, trỏ tới đơn số 99 không tồn tại
+SELECT v.ma_van_don, v.don_id
+FROM van_don v
+LEFT JOIN don_hang d ON d.id = v.don_id
+WHERE d.id IS NULL;
+
+-- 5. Tổng tiền lệch → DH-1003: ghi 900.000, chi tiết cộng lại 870.000
+SELECT d.ma_don, d.tong_tien, SUM(c.so_luong * c.don_gia) AS tong_chi_tiet
+FROM don_hang d
+JOIN chi_tiet_don c ON c.don_id = d.id
+GROUP BY d.id
+HAVING d.tong_tien &lt;&gt; SUM(c.so_luong * c.don_gia);
+
+-- 6. Sai thứ tự → VD-5003: đã giao lúc 09:00 ngày 04/11,
+--    nhưng 18:00 cùng ngày mới &quot;đang vận chuyển&quot;
+SELECT v.ma_van_don, g.thoi_gian AS luc_giao, c.thoi_gian AS luc_van_chuyen
+FROM su_kien_van_don g
+JOIN su_kien_van_don c ON c.van_don_id = g.van_don_id
+JOIN van_don v ON v.id = g.van_don_id
+WHERE g.trang_thai = &#39;DA_GIAO&#39;
+  AND c.trang_thai = &#39;DANG_VAN_CHUYEN&#39;
+  AND g.thoi_gian &lt; c.thoi_gian;
+</code></pre>
+<p>Câu 1 là bài học quan trọng nhất: nếu màn hình &quot;Danh sách đơn kèm vận đơn&quot; được viết bằng JOIN thường, thì 3 đơn kia <strong>không bao giờ xuất hiện</strong> — không lỗi, không cảnh báo, chỉ âm thầm thiếu. Tester đếm <code>SELECT COUNT(*) FROM don_hang</code> rồi so với số dòng trên màn hình là bắt được.</p>
+</details><h2>6.5 Bẫy nhân dòng</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> chạy hai câu sau, so kết quả.</p>
+<pre><code class="language-sql">SELECT COUNT(*) FROM don_hang;
+SELECT COUNT(*) FROM don_hang d JOIN chi_tiet_don c ON c.don_id = d.id;
+</code></pre>
+</blockquote>
+<details>
+<summary>Giải thích</summary><p>Câu đầu ra <strong>10</strong>, câu sau ra <strong>12</strong>. Đơn DH-1003 và DH-1010 mỗi đơn có 2 dòng chi tiết, nên sau khi ghép, mỗi đơn đó <strong>xuất hiện 2 lần</strong>.</p>
+<p>Hệ quả: nếu ai đó viết <code>SUM(d.tong_tien)</code> sau khi JOIN với chi tiết, tổng doanh thu sẽ bị <strong>cộng trùng</strong> tiền của hai đơn đó. Đây là bug báo cáo rất hay gặp. Khi thấy con số báo cáo &quot;to hơn thực tế&quot;, nghĩ ngay tới bẫy này.</p>
+<p>Muốn đếm số đơn sau khi JOIN thì dùng <code>COUNT(DISTINCT d.id)</code>.</p>
+</details><h2>6.6 Quay lại Bài 5 — làm trong một câu</h2>
+<p>Ở Bài 5, bạn tìm &quot;người đã nghỉ mà vẫn có lương&quot; bằng 2 bước. Với JOIN, làm một câu. Nạp lại <a href="../du-lieu/nhan-su.sql">nhan-su.sql</a> rồi:</p>
+<pre><code class="language-sql">SELECT n.ma_nv, n.ho_ten, n.ngay_nghi, b.thang, b.thuc_nhan
+FROM bang_luong b
+JOIN nhan_vien n ON n.id = b.nhan_vien_id
+WHERE n.trang_thai = &#39;DA_NGHI&#39;;
+</code></pre>
+<p>Tương tự, câu thử thách số 8 của Bài 4 (giao dịch sau ngày đóng tài khoản) cũng làm được trong một câu. Tự thử với <a href="../du-lieu/ngan-hang.sql">ngan-hang.sql</a>.</p>
+<details>
+<summary>Đáp án câu Bài 4</summary><pre><code class="language-sql">SELECT t.so_tk, t.ngay_dong, g.id, g.so_tien, g.thoi_gian
+FROM giao_dich g
+JOIN tai_khoan t ON t.id = g.tk_id
+WHERE t.trang_thai = &#39;DONG&#39; AND g.thoi_gian &gt; t.ngay_dong;
+-- 1 dòng: tài khoản 1000004, nạp 300.000 ngày 09/11/2026
+</code></pre>
+</details><h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Viết được JOIN với điều kiện ON đúng.</li>
+<li>Tìm được bản ghi mồ côi bằng <code>LEFT JOIN … WHERE … IS NULL</code>.</li>
+<li>Biết JOIN thường âm thầm bỏ rơi dòng, và JOIN với bảng chi tiết làm nhân dòng.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../dem-va-doi-soat/"><small>← Bài 5</small>Đếm và đối soát — con số trên màn hình có đúng không?</a>
+        <a class="sau" href="../postman-bien-va-tu-kiem/"><small>Bài 7 →</small>Postman nâng cao — biến, nối request, để Postman tự kiểm</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

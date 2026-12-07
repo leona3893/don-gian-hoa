@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 8 — Bài cuối khoá — kiểm đủ ba lớp và viết bug report có bằng chứng · IT nói tiếng người</title>
+  <meta name="description" content="Luyện đoán bug nằm ở lớp nào qua 7 tình huống, rồi tự săn bug trên một cửa hàng được cài bug sẵn và nộp 3 bug report hoàn chỉnh." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/bai-cuoi-khoa/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 8 — Bài cuối khoá — kiểm đủ ba lớp và viết bug report có bằng chứng" />
+  <meta property="og:description" content="Luyện đoán bug nằm ở lớp nào qua 7 tình huống, rồi tự săn bug trên một cửa hàng được cài bug sẵn và nộp 3 bug report hoàn chỉnh." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/bai-cuoi-khoa/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-bai-cuoi-khoa.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-bai-cuoi-khoa.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 8</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 8 / 9</span>
+      <h1>Bài cuối khoá — kiểm đủ ba lớp và viết bug report có bằng chứng</h1>
+      <p class="brief">Luyện đoán bug nằm ở lớp nào qua 7 tình huống, rồi tự săn bug trên một cửa hàng được cài bug sẵn và nộp 3 bug report hoàn chỉnh.</p>
+      <div class="md"><p>Bài này không có kiến thức mới. Nó ghép mọi thứ lại: <strong>màn hình → API → database</strong>, và một bug report mà dev đọc xong sửa được ngay.</p>
+<h2>8.1 Phần A — Bug nằm ở lớp nào?</h2>
+<p>Mỗi tình huống dưới cho bạn đủ bằng chứng ở ba lớp. Với từng tình huống, trả lời 3 câu: <strong>bug ở lớp nào · báo cho ai · đính kèm bằng chứng gì</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Màn hình</th>
+<th>API (F12 / Postman)</th>
+<th>Database (SQL)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Danh sách sản phẩm có <strong>6 trang</strong></td>
+<td><code>total: 58</code>, <code>per_page: 9</code></td>
+<td>58 sản phẩm</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ngày sinh hiện <strong>02/01/1990</strong></td>
+<td><code>&quot;dob&quot;: &quot;1990-02-01&quot;</code></td>
+<td><code>1990-02-01</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Đơn vừa đặt <strong>không có</strong> trong &quot;Đơn của tôi&quot;</td>
+<td><code>GET /orders</code> <strong>không có</strong> đơn đó</td>
+<td>Có đơn, đúng người đặt, trạng thái <code>NEW</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Báo &quot;Đặt hàng thành công&quot;</td>
+<td><code>POST /orders</code> trả <strong>201</strong> kèm mã đơn</td>
+<td><strong>Không có</strong> đơn nào với mã đó</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Giá hiện <strong>0 đ</strong></td>
+<td><code>&quot;price&quot;: null</code></td>
+<td><code>150000</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Gõ <code>na@vd.com.vn</code> bị báo &quot;Email không hợp lệ&quot;</td>
+<td>Network <strong>không có</strong> request nào được gửi</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Đổi tên báo &quot;Đã lưu&quot;; tải lại trang thấy <strong>tên cũ</strong></td>
+<td><code>PUT</code> trả 200 kèm tên mới; <code>GET</code> lại trả <strong>tên cũ</strong></td>
+<td>Tên cũ</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> kẻ bảng 4 cột <em># · Lớp lỗi · Báo cho · Bằng chứng</em> và điền cả 7 dòng trước khi mở đáp án.</p>
+</blockquote>
+<details>
+<summary>Đáp án</summary><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Lớp lỗi</th>
+<th>Vì sao</th>
+<th>Bằng chứng nên đính kèm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Giao diện</strong></td>
+<td>API đúng: 58 ÷ 9 = 6,4 → phải là <strong>7 trang</strong>. Giao diện làm tròn xuống, trang cuối biến mất</td>
+<td>Ảnh phân trang + response có <code>total</code>, <code>per_page</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Giao diện</strong></td>
+<td>API và DB đều là ngày 1 tháng 2. Giao diện đảo ngày–tháng</td>
+<td>Ảnh màn hình + response</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>API</strong></td>
+<td>DB có đơn, API không trả → API lọc sai (ví dụ bỏ qua đơn trạng thái <code>NEW</code>)</td>
+<td>Request/response <code>GET /orders</code> + câu SQL và kết quả</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>API — nghiêm trọng</strong></td>
+<td>API báo tạo thành công nhưng không lưu. Người dùng tưởng đã đặt, kho không hề biết</td>
+<td>Request/response <code>POST</code> + câu SQL tìm mã đơn ra 0 dòng</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>API</strong>, và cả <strong>giao diện</strong></td>
+<td>DB có giá, API trả <code>null</code> → API lấy sai trường. Giao diện biến <code>null</code> thành &quot;0 đ&quot; thay vì báo thiếu dữ liệu — một khách thấy &quot;0 đ&quot; có thể bấm mua</td>
+<td>Response + SQL. Nên tách 2 bug, mỗi lớp một bug</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Giao diện</strong></td>
+<td>Không có request nào được gửi → giao diện tự chặn, quy tắc kiểm email của giao diện sai với đuôi nhiều phần như <code>.com.vn</code></td>
+<td>Ảnh màn hình + ảnh tab Network trống</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>API</strong></td>
+<td><code>PUT</code> báo thành công nhưng không lưu; <code>GET</code> và DB đều là tên cũ</td>
+<td>Cả hai request/response + câu SQL</td>
+</tr>
+</tbody></table>
+<p>Để ý cách suy luận lặp lại ở mọi dòng: <strong>so từng cặp kề nhau</strong> — màn hình với API, API với DB. Cặp nào lệch thì bug nằm ở ranh giới đó. Tình huống 6 đặc biệt: không có request nào nghĩa là bug chưa kịp ra khỏi trình duyệt.</p>
+</details><h2>8.2 Mẫu bug report đầy đủ</h2>
+<pre><code>Tiêu đề: [Đơn hàng] Đặt hàng báo thành công nhưng đơn không được lưu
+         khi thanh toán bằng ví
+
+Môi trường: staging — Chrome 131 — 07/12/2026 — tài khoản test01@vd.com
+
+Các bước:
+1. Đăng nhập, thêm 1 sản phẩm vào giỏ.
+2. Thanh toán, chọn &quot;Ví điện tử&quot;, bấm Đặt hàng.
+
+Kết quả thực tế:
+- Màn hình: &quot;Đặt hàng thành công — mã DH-88213&quot;.
+- API: POST /orders → 201, body trả &quot;order_id&quot;: &quot;DH-88213&quot; (đính kèm).
+- Database: SELECT * FROM don_hang WHERE ma_don = &#39;DH-88213&#39;; → 0 dòng.
+
+Kết quả mong đợi: đơn DH-88213 được lưu với trạng thái chờ xử lý.
+
+Lớp lỗi: API (trả thành công nhưng không ghi vào database).
+Mức độ: Nghiêm trọng — khách tưởng đã đặt hàng.
+Tần suất: 3/3 lần với ví điện tử; thanh toán thẻ thì đơn được lưu bình thường.
+</code></pre>
+<p>Những điểm làm bug report này đáng tin:</p>
+<ol>
+<li><strong>Tiêu đề nói kết quả sai + ở đâu + khi nào</strong>, không đoán nguyên nhân kỹ thuật.</li>
+<li><strong>Bằng chứng ở cả 3 lớp</strong>, mỗi lớp một dòng.</li>
+<li><strong>Câu SQL chép nguyên văn</strong> — dev chạy lại được ngay.</li>
+<li><strong>Tần suất và điều kiện</strong>: &quot;3/3 lần với ví, thẻ thì không&quot; thu hẹp chỗ dev phải tìm.</li>
+<li>Không có token, mật khẩu hay dữ liệu cá nhân thật của khách.</li>
+</ol>
+<h2>8.3 Phần B — Tự săn bug trên cửa hàng có cài bug</h2>
+<p><a href="https://with-bugs.practicesoftwaretesting.com">with-bugs.practicesoftwaretesting.com</a> là bản <strong>cố tình cài bug</strong> của cửa hàng bạn đã gặp ở Bài 1. Bài này <strong>không có đáp án</strong> — giống dự án thật.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay — 60 phút:</strong></p>
+<ol>
+<li>Giữ F12 → Network → Fetch/XHR mở suốt buổi.</li>
+<li>Đi các khu vực dưới đây. Ở mỗi khu, so <strong>màn hình với response</strong>, và thử dữ liệu sai bằng Postman (Copy as cURL như Bài 2):</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Khu vực</th>
+<th>Gợi ý chỗ nhìn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Danh sách, phân trang</td>
+<td>Số trang có khớp <code>total</code> và <code>per_page</code>? Trang cuối có đủ sản phẩm?</td>
+</tr>
+<tr>
+<td>Tìm kiếm, lọc, sắp xếp</td>
+<td>Kết quả có đúng điều kiện? Sắp xếp theo giá có đúng thứ tự trong response?</td>
+</tr>
+<tr>
+<td>Chi tiết sản phẩm</td>
+<td>Tên, giá, còn hàng — màn hình có khớp response?</td>
+</tr>
+<tr>
+<td>Giỏ hàng</td>
+<td>Số lượng 0, âm, rất lớn. Tổng tiền có bằng tổng từng dòng?</td>
+</tr>
+<tr>
+<td>Đăng ký, đăng nhập</td>
+<td>Thiếu trường, email sai định dạng, mật khẩu yếu. Thông báo lỗi có khớp response?</td>
+</tr>
+</tbody></table>
+<ol start="3">
+<li>Chọn <strong>3 bug</strong> bạn thấy rõ nhất, viết bug report theo mẫu 8.2. Mỗi bug ghi rõ lớp lỗi và <strong>vì sao bạn kết luận vậy</strong>.</li>
+</ol>
+<p>Phần database bỏ trống được — site công khai không cho bạn truy cập database của họ. Ở dự án thật, đây là chỗ bạn thêm câu SQL.</p>
+</blockquote>
+<h2>8.4 Tự chấm</h2>
+<p>Đọc lại 3 bug report của bạn, mỗi câu &quot;có&quot; được 1 điểm:</p>
+<table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Có / Không</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tiêu đề nói kết quả sai, ở đâu, khi nào?</td>
+<td></td>
+</tr>
+<tr>
+<td>Người khác làm theo các bước có tái hiện được không?</td>
+<td></td>
+</tr>
+<tr>
+<td>Có request và response (hoặc ảnh tab Network)?</td>
+<td></td>
+</tr>
+<tr>
+<td>Có ghi lớp lỗi kèm lý do?</td>
+<td></td>
+</tr>
+<tr>
+<td>Kết quả mong đợi dựa trên quy tắc rõ ràng, không phải cảm tính?</td>
+<td></td>
+</tr>
+<tr>
+<td>Không lộ token, mật khẩu?</td>
+<td></td>
+</tr>
+</tbody></table>
+<p><strong>15 điểm trở lên trên 18</strong> — bạn đã viết bug report tốt hơn phần lớn tester mới vào nghề.</p>
+<h2>8.5 Đi tiếp từ đây</h2>
+<ul>
+<li>Ôn nhanh mọi thứ: <a href="../tra-cuu-nhanh/">Phụ lục — tra cứu nhanh</a>.</li>
+<li>Muốn để máy tự chạy những gì bạn vừa làm tay: series <a href="../../automation/">Automation cho người không giỏi code</a>.</li>
+<li>Hay nhầm hai thuật ngữ? Xem mục <a href="../../../so-sanh/">So sánh</a>.</li>
+</ul>
+<h2>Bạn đã hoàn thành series nếu…</h2>
+<ul>
+<li>Nhìn một bug trên màn hình, bạn biết mở F12 và chạy SQL nào để khoanh vùng nó.</li>
+<li>Bug report của bạn có bằng chứng ở từng lớp và ghi rõ lớp lỗi.</li>
+<li>Bạn tự nghĩ được case âm từ quy tắc nghiệp vụ, không cần ai đưa danh sách.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../postman-bien-va-tu-kiem/"><small>← Bài 7</small>Postman nâng cao — biến, nối request, để Postman tự kiểm</a>
+        <a class="sau" href="../tra-cuu-nhanh/"><small>Phụ lục →</small>Tra cứu nhanh — status code, SQL mẫu, checklist ba lớp</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

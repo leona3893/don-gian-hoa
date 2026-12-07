@@ -506,13 +506,30 @@ const docMd = file => {
   return { ...meta, html: marked.parse(m[2]) };
 };
 const TU_HOC_DIR = 'noi-dung/tu-hoc';
-const SERIES = { slug: 'automation', ten: 'Automation cho người không giỏi code',
-  mota: 'Từ ngày đầu vào dự án tới lúc tự viết và tự sửa được test — từng bước nhỏ nhất, ví dụ lấy từ chính mã nguồn site này.' };
-const BAI = fs.readdirSync(`${TU_HOC_DIR}/automation`).filter(f => f.endsWith('.md')).sort()
-  .map(f => ({ ...docMd(`${TU_HOC_DIR}/automation/${f}`), slug: f.replace(/^\d+-/, '').replace(/\.md$/, '') }));
+// Mỗi series là một thư mục noi-dung/tu-hoc/<slug>/ chứa các bài 00-…md, 01-…md.
+// Bài có số từ `phuLucTu` trở đi là phụ lục. `ogTien` là tiền tố tên ảnh chia sẻ của từng bài
+// (series automation giữ tên cũ để link chia sẻ đã phát tán không bị gãy).
+// Thư mục con du-lieu/ (nếu có) được chép nguyên sang tu-hoc/<slug>/du-lieu/ để người học tải về.
+const SERIES_LIST = [
+  { slug: 'api-sql', ten: 'API & SQL cho tester manual', phuLucTu: 9, ogTien: 'tu-hoc-api-sql-',
+    mota: 'Thấy bug trên màn hình, chỉ ra được nó nằm ở giao diện, API hay database — mỗi bài một domain, có bug thật để tự tìm.',
+    huongDan: 'Đọc <strong>Bài 0</strong> trước, rồi làm theo thứ tự. Không cần biết code. Mỗi bài có ô <strong>✅ Làm ngay</strong> chạy trên site luyện tập công khai hoặc dữ liệu mẫu tải về, và đáp án giấu sẵn để tự đối chiếu.' },
+  { slug: 'automation', ten: 'Automation cho người không giỏi code', phuLucTu: 13, ogTien: 'tu-hoc-',
+    mota: 'Từ ngày đầu vào dự án tới lúc tự viết và tự sửa được test — từng bước nhỏ nhất, ví dụ lấy từ chính mã nguồn site này.',
+    huongDan: 'Đọc <strong>Bài 0</strong> trước để đổi tư duy, rồi làm theo đúng thứ tự. Mỗi bài có ô <strong>✅ Làm ngay</strong> — việc phải tự tay làm trên máy, không chỉ đọc. Vướng lỗi thì tra <a href="../../so-tay/">Sổ tay</a>.' }
+].map(s => ({ ...s, bai: fs.readdirSync(`${TU_HOC_DIR}/${s.slug}`).filter(f => f.endsWith('.md')).sort()
+  .map(f => {
+    const b = { ...docMd(`${TU_HOC_DIR}/${s.slug}/${f}`), slug: f.replace(/^\d+-/, '').replace(/\.md$/, ''), series: s.slug };
+    return { ...b, phuLuc: Number(b.so) >= s.phuLucTu };
+  }) }));
+const BAI = SERIES_LIST.flatMap(s => s.bai);
+const seriesOf = b => SERIES_LIST.find(s => s.slug === b.series);
 const MO_RONG = fs.readdirSync(`${TU_HOC_DIR}/mo-rong`).filter(f => f.endsWith('.md')).sort()
   .map(f => ({ ...docMd(`${TU_HOC_DIR}/mo-rong/${f}`), slug: f.replace(/\.md$/, '') }));
-const nhanBai = b => Number(b.so) >= 13 ? 'Phụ lục' : `Bài ${b.so}`;
+// Trang mở rộng thuộc series của bài nó gắn vào; không gắn bài nào thì thuộc automation (như trước).
+const moRongCua = s => MO_RONG.filter(m => (BAI.find(b => b.slug === m.bai)?.series || 'automation') === s.slug);
+const nhanBai = b => b.phuLuc ? 'Phụ lục' : `Bài ${b.so}`;
+const soBai = s => s.bai.filter(b => !b.phuLuc).length;
 
 const headTuHoc = (up, { title, desc, url, og, type = 'article' }) => `<!doctype html>
 <html lang="vi">
@@ -533,19 +550,19 @@ const headTuHoc = (up, { title, desc, url, og, type = 'article' }) => `<!doctype
   <link rel="stylesheet" href="${up}styles.css" />
 </head>`;
 
-const trangBai = (b, i) => {
+const trangBai = (s, b, i) => {
   const up = '../../../';
-  const url = `${SITE}tu-hoc/automation/${b.slug}/`;
-  const truoc = BAI[i - 1], sau = BAI[i + 1];
+  const url = `${SITE}tu-hoc/${s.slug}/${b.slug}/`;
+  const truoc = s.bai[i - 1], sau = s.bai[i + 1];
   const moRong = (b.moRong || '').split(',').map(x => x.trim()).filter(Boolean)
     .map(sl => MO_RONG.find(m => m.slug === sl)).filter(Boolean);
-  return `${headTuHoc(up, { title: `${nhanBai(b)} — ${b.title}`, desc: b.mota, url, og: `og/tu-hoc-${b.slug}.png` })}
+  return `${headTuHoc(up, { title: `${nhanBai(b)} — ${b.title}`, desc: b.mota, url, og: `og/${s.ogTien}${b.slug}.png` })}
 <body>
   <main class="wrap">
     ${menu(up)}
-    <nav class="crumb"><a href="${up}">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">${esc(SERIES.ten)}</a> › ${nhanBai(b)}</nav>
+    <nav class="crumb"><a href="${up}">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">${esc(s.ten)}</a> › ${nhanBai(b)}</nav>
     <article class="article tu-hoc">
-      <span class="tag">${nhanBai(b)} / ${BAI.length - 1}</span>
+      <span class="tag">${nhanBai(b)} / ${soBai(s)}</span>
       <h1>${esc(b.title)}</h1>
       <p class="brief">${esc(b.mota)}</p>
       <div class="md">${b.html}</div>
@@ -555,7 +572,7 @@ const trangBai = (b, i) => {
         ${truoc ? `<a class="truoc" href="../${truoc.slug}/"><small>← ${nhanBai(truoc)}</small>${esc(truoc.title)}</a>` : '<span></span>'}
         ${sau ? `<a class="sau" href="../${sau.slug}/"><small>${nhanBai(sau)} →</small>${esc(sau.title)}</a>` : '<span></span>'}
       </nav>
-      <a class="back" href="../">← Mục lục ${esc(SERIES.ten)}</a>
+      <a class="back" href="../">← Mục lục ${esc(s.ten)}</a>
     </article>
     ${footer(up)}
   </main>
@@ -577,9 +594,9 @@ const trangMoRong = m => {
       <span class="tag">Mở rộng${bai ? ` · ${nhanBai(bai)}` : ''}</span>
       <h1>${esc(m.title)}</h1>
       <p class="brief">${esc(m.mota)}</p>
-      ${bai ? `<p class="doc-khi">Đọc khi đã xong <a href="../../automation/${bai.slug}/">${nhanBai(bai)} — ${esc(bai.title)}</a>. Không cần đọc ở lần đầu.</p>` : ''}
+      ${bai ? `<p class="doc-khi">Đọc khi đã xong <a href="../../${bai.series}/${bai.slug}/">${nhanBai(bai)} — ${esc(bai.title)}</a>. Không cần đọc ở lần đầu.</p>` : ''}
       <div class="md">${m.html}</div>
-      ${bai ? `<a class="back" href="../../automation/${bai.slug}/">← Quay lại ${nhanBai(bai)}</a>` : `<a class="back" href="../../">← Tự học</a>`}
+      ${bai ? `<a class="back" href="../../${bai.series}/${bai.slug}/">← Quay lại ${nhanBai(bai)}</a>` : `<a class="back" href="../../">← Tự học</a>`}
     </article>
     ${footer(up)}
   </main>
@@ -588,24 +605,25 @@ const trangMoRong = m => {
 `;
 };
 
-const trangSeries = () => {
+const trangSeries = s => {
   const up = '../../';
-  const url = `${SITE}tu-hoc/automation/`;
-  return `${headTuHoc(up, { title: SERIES.ten, desc: SERIES.mota, url, og: 'og/tu-hoc-automation.png', type: 'website' })}
+  const url = `${SITE}tu-hoc/${s.slug}/`;
+  const moRong = moRongCua(s);
+  return `${headTuHoc(up, { title: s.ten, desc: s.mota, url, og: `og/tu-hoc-${s.slug}.png`, type: 'website' })}
 <body>
   <main class="wrap">
     ${menu(up)}
-    <nav class="crumb"><a href="${up}">Trang chủ</a> › <a href="../">Tự học</a> › ${esc(SERIES.ten)}</nav>
+    <nav class="crumb"><a href="${up}">Trang chủ</a> › <a href="../">Tự học</a> › ${esc(s.ten)}</nav>
     <article class="article">
-      <h1>${esc(SERIES.ten)}</h1>
-      <p class="plain">${esc(SERIES.mota)}</p>
-      <p class="brief">Đọc <strong>Bài 0</strong> trước để đổi tư duy, rồi làm theo đúng thứ tự. Mỗi bài có ô <strong>✅ Làm ngay</strong> — việc phải tự tay làm trên máy, không chỉ đọc. Vướng lỗi thì tra <a href="${up}so-tay/">Sổ tay</a>.</p>
-      <ol class="muc-luc">${BAI.map(b =>
+      <h1>${esc(s.ten)}</h1>
+      <p class="plain">${esc(s.mota)}</p>
+      <p class="brief">${s.huongDan}</p>
+      <ol class="muc-luc">${s.bai.map(b =>
         `<li><a href="${b.slug}/"><small>${nhanBai(b)}</small>${esc(b.title)}</a><span>${esc(b.mota)}</span></li>`).join('')}</ol>
-      <h2>Mở rộng</h2>
+      ${moRong.length ? `<h2>Mở rộng</h2>
       <p class="brief">Đọc sau khi đã qua bài tương ứng. Trả lời câu “khi thấy thứ này trong dự án lạ, tester cần biết gì để không hoảng?”</p>
-      <ul class="nextlist">${MO_RONG.map(m =>
-        `<li><a href="../mo-rong/${m.slug}/">${esc(m.title)}</a><span>${esc(m.mota)}</span></li>`).join('')}</ul>
+      <ul class="nextlist">${moRong.map(m =>
+        `<li><a href="../mo-rong/${m.slug}/">${esc(m.title)}</a><span>${esc(m.mota)}</span></li>`).join('')}</ul>` : ''}
       <a class="back" href="../">← Tự học</a>
     </article>
     ${footer(up)}
@@ -627,7 +645,7 @@ const trangTuHocIndex = () => {
       <h1>Tự học</h1>
       <p class="plain"><a href="${up}lo-trinh/">Lộ trình</a> trả lời <strong>“tôi đang ở đâu”</strong>. Tự học trả lời <strong>“tôi làm gì tiếp”</strong> — từng bước nhỏ nhất, mỗi bài có việc để làm ngay, ví dụ lấy từ dự án thật.</p>
       <ul class="nextlist series">
-        <li><a href="${SERIES.slug}/">${esc(SERIES.ten)}</a><span>${esc(SERIES.mota)}</span><small>${BAI.length - 1} bài + phụ lục · ${MO_RONG.length} trang mở rộng</small></li>
+        ${SERIES_LIST.map(s => { const n = moRongCua(s).length; return `<li><a href="${s.slug}/">${esc(s.ten)}</a><span>${esc(s.mota)}</span><small>${soBai(s)} bài${s.bai.some(b => b.phuLuc) ? ' + phụ lục' : ''}${n ? ` · ${n} trang mở rộng` : ''}</small></li>`; }).join('\n        ')}
       </ul>
       <a class="back" href="${up}">← Xem tất cả thuật ngữ</a>
     </article>
@@ -680,14 +698,22 @@ for (const s of SO_SANH) {
   fs.writeFileSync(path.join('so-sanh', s.slug, 'index.html'), trangSoSanh(s), 'utf8');
 }
 
-fs.mkdirSync('tu-hoc/automation', { recursive: true });
 fs.mkdirSync('tu-hoc/mo-rong', { recursive: true });
 fs.writeFileSync(path.join('tu-hoc', 'index.html'), trangTuHocIndex(), 'utf8');
-fs.writeFileSync(path.join('tu-hoc', 'automation', 'index.html'), trangSeries(), 'utf8');
-BAI.forEach((b, i) => {
-  fs.mkdirSync(path.join('tu-hoc', 'automation', b.slug), { recursive: true });
-  fs.writeFileSync(path.join('tu-hoc', 'automation', b.slug, 'index.html'), trangBai(b, i), 'utf8');
-});
+for (const s of SERIES_LIST) {
+  fs.mkdirSync(path.join('tu-hoc', s.slug), { recursive: true });
+  fs.writeFileSync(path.join('tu-hoc', s.slug, 'index.html'), trangSeries(s), 'utf8');
+  s.bai.forEach((b, i) => {
+    fs.mkdirSync(path.join('tu-hoc', s.slug, b.slug), { recursive: true });
+    fs.writeFileSync(path.join('tu-hoc', s.slug, b.slug, 'index.html'), trangBai(s, b, i), 'utf8');
+  });
+  // Dữ liệu tải về (file .sql, .csv…) chép nguyên, không qua xử lý.
+  const nguon = path.join(TU_HOC_DIR, s.slug, 'du-lieu');
+  if (fs.existsSync(nguon)) {
+    fs.mkdirSync(path.join('tu-hoc', s.slug, 'du-lieu'), { recursive: true });
+    for (const f of fs.readdirSync(nguon)) fs.copyFileSync(path.join(nguon, f), path.join('tu-hoc', s.slug, 'du-lieu', f));
+  }
+}
 for (const m of MO_RONG) {
   fs.mkdirSync(path.join('tu-hoc', 'mo-rong', m.slug), { recursive: true });
   fs.writeFileSync(path.join('tu-hoc', 'mo-rong', m.slug, 'index.html'), trangMoRong(m), 'utf8');
@@ -717,8 +743,10 @@ const anh = [
   { file: 'so-tay.png', title: 'Sổ tay', sub: 'Lỗi thật gặp khi thực hành: máy báo gì, sửa thế nào, nhớ gì.', hinhKey: '_so-tay' },
   ...SO_TAY.map(n => ({ file: `so-tay-${n.slug}.png`, title: n.h1, sub: n.baiHoc.map(b => stripHtml(b.ten)).join(' · '), hinhKey: '_so-tay' })),
   { file: 'tu-hoc.png', title: 'Tự học', sub: 'Lộ trình từng bước, từ số 0, có việc để làm ngay.', hinhKey: '_tu-hoc' },
-  { file: 'tu-hoc-automation.png', title: SERIES.ten, sub: SERIES.mota, hinhKey: '_tu-hoc' },
-  ...BAI.map(b => ({ file: `tu-hoc-${b.slug}.png`, title: `${nhanBai(b)} — ${b.title}`, sub: b.mota, hinhKey: '_tu-hoc' })),
+  ...SERIES_LIST.flatMap(s => [
+    { file: `tu-hoc-${s.slug}.png`, title: s.ten, sub: s.mota, hinhKey: '_tu-hoc' },
+    ...s.bai.map(b => ({ file: `${s.ogTien}${b.slug}.png`, title: `${nhanBai(b)} — ${b.title}`, sub: b.mota, hinhKey: '_tu-hoc' }))
+  ]),
   ...MO_RONG.map(m => ({ file: `tu-hoc-mo-rong-${m.slug}.png`, title: m.title, sub: m.mota, hinhKey: '_tu-hoc' })),
   ...TRANG.map(p => ({ file: `${p.slug}.png`, title: p.title, sub: p.mota, hinhKey: '_home' }))
 ];
@@ -768,8 +796,7 @@ const urls = [
   `${SITE}so-sanh/`,
   ...SO_SANH.map(s => `${SITE}so-sanh/${s.slug}/`),
   `${SITE}tu-hoc/`,
-  `${SITE}tu-hoc/automation/`,
-  ...BAI.map(b => `${SITE}tu-hoc/automation/${b.slug}/`),
+  ...SERIES_LIST.flatMap(s => [`${SITE}tu-hoc/${s.slug}/`, ...s.bai.map(b => `${SITE}tu-hoc/${s.slug}/${b.slug}/`)]),
   ...MO_RONG.map(m => `${SITE}tu-hoc/mo-rong/${m.slug}/`),
   `${SITE}so-tay/`,
   ...SO_TAY.map(n => `${SITE}so-tay/${n.slug}/`),

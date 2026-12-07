@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 7 — Postman nâng cao — biến, nối request, để Postman tự kiểm · IT nói tiếng người</title>
+  <meta name="description" content="Domain phòng khám thú y — Environment, biến, chuỗi tạo → xem → sửa → xoá, test tự động, và chạy một lần 7 bộ dữ liệu từ file CSV." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/postman-bien-va-tu-kiem/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 7 — Postman nâng cao — biến, nối request, để Postman tự kiểm" />
+  <meta property="og:description" content="Domain phòng khám thú y — Environment, biến, chuỗi tạo → xem → sửa → xoá, test tự động, và chạy một lần 7 bộ dữ liệu từ file CSV." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/postman-bien-va-tu-kiem/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-postman-bien-va-tu-kiem.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-postman-bien-va-tu-kiem.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 7</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 7 / 9</span>
+      <h1>Postman nâng cao — biến, nối request, để Postman tự kiểm</h1>
+      <p class="brief">Domain phòng khám thú y — Environment, biến, chuỗi tạo → xem → sửa → xoá, test tự động, và chạy một lần 7 bộ dữ liệu từ file CSV.</p>
+      <div class="md"><p>Domain bài này: <strong>phòng khám thú y</strong>. Chúng ta dùng Petstore — một API mẫu quản lý thú cưng — và coi mỗi con là <strong>một hồ sơ bệnh nhân</strong>: có tên, có trạng thái (<code>available</code> = còn chỗ khám, <code>pending</code> = đang chờ, <code>sold</code> = đã khám xong).</p>
+<p>Đến giờ bạn bấm Send rồi tự nhìn kết quả. Bài này để Postman <strong>tự nhìn hộ</strong> — bước đầu của automation, mà chưa cần biết lập trình.</p>
+<h2>7.1 Environment và biến — đổi môi trường không phải sửa từng request</h2>
+<p>Ở dự án thật, cùng một bộ request phải chạy trên môi trường test, staging, rồi production. Gõ cứng địa chỉ vào từng request thì đổi môi trường là sửa tay hàng chục chỗ.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Postman → <strong>Environments</strong> (cột trái) → <strong>+</strong> → đặt tên <code>Petstore</code>.</li>
+<li>Thêm biến <code>base_url</code>, giá trị <code>https://petstore.swagger.io/v2</code>. <strong>Save</strong>.</li>
+<li>Góc trên bên phải, chọn environment <code>Petstore</code>.</li>
+<li>Tạo Collection <code>Phòng khám</code>. Từ giờ mọi URL bắt đầu bằng <code>{{base_url}}</code>.</li>
+</ol>
+</blockquote>
+<p><code>{{ten_bien}}</code> là cách Postman chèn giá trị biến. Đổi environment là cả collection trỏ sang chỗ khác.</p>
+<h2>7.2 Chuỗi request: tạo → xem → sửa → xoá → xem lại</h2>
+<p>Một luồng nghiệp vụ là một chuỗi request, request sau dùng kết quả của request trước. Ở đây: tạo hồ sơ, rồi xem/sửa/xoá <strong>đúng hồ sơ vừa tạo</strong>.</p>
+<p>Để làm được, ta cần <strong>một mã hồ sơ dùng chung</strong> cho cả chuỗi. Ta tự đặt mã đó bằng một dòng script chạy <strong>trước</strong> khi gửi request đầu tiên.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay — tạo 5 request trong collection <code>Phòng khám</code>:</strong></p>
+<p><strong>1. Tạo hồ sơ</strong> — POST <code>{{base_url}}/pet</code></p>
+<p>Tab <strong>Scripts</strong> → <strong>Pre-request</strong> (bản cũ: tab <em>Pre-request Script</em>), dán:</p>
+<pre><code class="language-js">pm.collectionVariables.set(&quot;pet_id&quot;, Date.now());
+</code></pre>
+<p>Tab <strong>Body</strong> → raw → JSON:</p>
+<pre><code class="language-json">{ &quot;id&quot;: {{pet_id}}, &quot;name&quot;: &quot;Mun&quot;, &quot;status&quot;: &quot;available&quot; }
+</code></pre>
+<p><strong>2. Xem hồ sơ</strong> — GET <code>{{base_url}}/pet/{{pet_id}}</code></p>
+<p><strong>3. Cập nhật trạng thái</strong> — PUT <code>{{base_url}}/pet</code>, body:</p>
+<pre><code class="language-json">{ &quot;id&quot;: {{pet_id}}, &quot;name&quot;: &quot;Mun&quot;, &quot;status&quot;: &quot;sold&quot; }
+</code></pre>
+<p><strong>4. Xoá hồ sơ</strong> — DELETE <code>{{base_url}}/pet/{{pet_id}}</code></p>
+<p><strong>5. Xem lại sau khi xoá</strong> — GET <code>{{base_url}}/pet/{{pet_id}}</code></p>
+<p>Gửi lần lượt 1 → 5. Request 5 phải trả <strong>404</strong>.</p>
+</blockquote>
+<p><code>Date.now()</code> là số mili giây tính từ năm 1970 — mỗi lần chạy ra một số mới, nên mỗi lần bạn có một hồ sơ mới, không đụng hàng với người khác đang dùng chung site.</p>
+<p><code>Number(...)</code> trong test bên dưới vì biến Postman có thể được lưu dưới dạng chữ: so chữ <code>&quot;1765...&quot;</code> với số <code>1765...</code> sẽ ra &quot;không bằng&quot; dù trông giống hệt nhau.</p>
+<p>Petstore là site dùng chung, thỉnh thoảng request 2 trả 404 ngay sau khi tạo. Gửi lại sau vài giây. Nếu ở dự án thật mà &quot;tạo xong xem ngay không thấy, chờ chút mới thấy&quot; thì đó là một hành vi đáng ghi lại để hỏi dev.</p>
+<blockquote>
+<p>💡 <strong>Vì sao không để server tự cấp mã?</strong> Thử gửi request 1 mà bỏ trường <code>id</code>: Petstore tự cấp một mã dài 19 chữ số. Số đó <strong>vượt giới hạn số nguyên mà JavaScript giữ chính xác được</strong>, nên khi Postman lưu nó vào biến, mấy chữ số cuối bị làm tròn — request 2 sẽ gọi nhầm mã và nhận 404. Gặp lỗi &quot;tạo được mà xem không thấy&quot; với mã rất dài, hãy nghĩ tới chuyện này.</p>
+</blockquote>
+<h2>7.3 Để Postman tự kiểm — <code>pm.test</code></h2>
+<p>Tab <strong>Scripts</strong> → <strong>Post-response</strong> (bản cũ: tab <em>Tests</em>) chạy <strong>sau</strong> khi nhận response. Mỗi <code>pm.test</code> là một câu hỏi đúng/sai, giống giáo viên chấm từng câu.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay — thêm test cho từng request:</strong></p>
+<p><strong>Request 1 (Tạo):</strong></p>
+<pre><code class="language-js">pm.test(&quot;Tạo hồ sơ thành công&quot;, () =&gt; {
+  pm.response.to.have.status(200);
+});
+pm.test(&quot;Lưu đúng tên&quot;, () =&gt; {
+  pm.expect(pm.response.json().name).to.eql(&quot;Mun&quot;);
+});
+</code></pre>
+<p><strong>Request 2 (Xem):</strong></p>
+<pre><code class="language-js">pm.test(&quot;Xem được đúng hồ sơ vừa tạo&quot;, () =&gt; {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(&quot;pet_id&quot;)));
+});
+</code></pre>
+<p><strong>Request 3 (Sửa):</strong> tự viết — kiểm status 200 và <code>status</code> trong response là <code>&quot;sold&quot;</code>.</p>
+<p><strong>Request 5 (Xem sau khi xoá):</strong></p>
+<pre><code class="language-js">pm.test(&quot;Hồ sơ đã xoá thì không xem được nữa&quot;, () =&gt; {
+  pm.response.to.have.status(404);
+});
+</code></pre>
+<p>Gửi lại cả chuỗi. Tab <strong>Test Results</strong> ở ô response hiện xanh/đỏ cho từng test.</p>
+</blockquote>
+<h3>Lỗi hay gặp nhất: test không bao giờ đỏ</h3>
+<pre><code class="language-js">// ❌ SAI — test này luôn xanh, kể cả khi API trả lỗi
+pm.test(&quot;Phải từ chối dữ liệu sai&quot;, () =&gt; {
+  if (pm.response.code === 200) {
+    console.log(&quot;Đáng lẽ phải lỗi!&quot;);
+  }
+});
+
+// ✅ ĐÚNG — dùng pm.expect hoặc pm.response.to… thì test mới đỏ khi sai
+pm.test(&quot;Phải từ chối dữ liệu sai&quot;, () =&gt; {
+  pm.expect(pm.response.code).to.be.oneOf([400, 422]);
+});
+</code></pre>
+<p><code>console.log</code> chỉ <strong>ghi chú</strong>, không làm test thất bại. Test chỉ đỏ khi có một lệnh <strong>khẳng định</strong> (<code>pm.expect…</code>, <code>pm.response.to…</code>) bị sai. Viết xong một test, hãy cố tình làm nó sai một lần (sửa <code>&quot;Mun&quot;</code> thành <code>&quot;Mèo&quot;</code>) để chắc nó <strong>biết đỏ</strong>.</p>
+<h2>7.4 Chạy cả chuỗi bằng một nút</h2>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> chuột phải collection <code>Phòng khám</code> → <strong>Run collection</strong> → <strong>Run</strong>. Postman chạy 5 request theo thứ tự và báo bao nhiêu test xanh, bao nhiêu đỏ.</p>
+</blockquote>
+<p>Đây là <strong>regression test</strong> đầu tiên của bạn: mỗi lần dev sửa API, bấm một nút là biết luồng chính còn chạy đúng không.</p>
+<h2>7.5 Một request, nhiều bộ dữ liệu — chạy theo file CSV</h2>
+<p>Thay vì tạo 7 request cho 7 bộ dữ liệu, ta tạo <strong>một</strong> request và cho nó đọc lần lượt từng dòng của file CSV.</p>
+<p>File <a href="../du-lieu/thu-cung.csv">thu-cung.csv</a> có 7 dòng — 3 dòng hợp lệ, 4 dòng sai:</p>
+<table>
+<thead>
+<tr>
+<th>ten</th>
+<th>trang_thai</th>
+<th>ma_mong_doi</th>
+<th>ghi_chu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mun</td>
+<td>available</td>
+<td>200</td>
+<td>Hợp lệ</td>
+</tr>
+<tr>
+<td>Bông</td>
+<td>pending</td>
+<td>200</td>
+<td>Hợp lệ</td>
+</tr>
+<tr>
+<td>Vàng</td>
+<td>sold</td>
+<td>200</td>
+<td>Hợp lệ</td>
+</tr>
+<tr>
+<td><em>(rỗng)</em></td>
+<td>available</td>
+<td>400</td>
+<td>Tên rỗng phải bị từ chối</td>
+</tr>
+<tr>
+<td>Mít</td>
+<td>khongtontai</td>
+<td>400</td>
+<td>Trạng thái ngoài danh sách phải bị từ chối</td>
+</tr>
+<tr>
+<td><code>&lt;script&gt;…</code></td>
+<td>available</td>
+<td>400</td>
+<td>Tên chứa mã script phải bị từ chối</td>
+</tr>
+<tr>
+<td>AAA…(300 ký tự)</td>
+<td>available</td>
+<td>400</td>
+<td>Tên 300 ký tự phải bị từ chối</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong></p>
+<ol>
+<li>Tạo collection mới <code>Phòng khám — dữ liệu</code>, thêm một request POST <code>{{base_url}}/pet</code>.</li>
+<li>Pre-request: <code>pm.collectionVariables.set(&quot;pet_id&quot;, Date.now());</code></li>
+<li>Body — tên cột trong CSV dùng như biến:</li>
+</ol>
+<pre><code class="language-json">{ &quot;id&quot;: {{pet_id}}, &quot;name&quot;: &quot;{{ten}}&quot;, &quot;status&quot;: &quot;{{trang_thai}}&quot; }
+</code></pre>
+<ol start="4">
+<li>Post-response:</li>
+</ol>
+<pre><code class="language-js">pm.test(pm.iterationData.get(&quot;ghi_chu&quot;), () =&gt; {
+  pm.response.to.have.status(Number(pm.iterationData.get(&quot;ma_mong_doi&quot;)));
+});
+</code></pre>
+<ol start="5">
+<li><strong>Run collection</strong> → mục <strong>Data</strong> → chọn file <code>thu-cung.csv</code> → <strong>Run</strong>. Postman chạy 7 lượt, mỗi lượt một dòng.</li>
+</ol>
+</blockquote>
+<details>
+<summary>Kết quả (kiểm tra 12/2026)</summary><p>3 dòng hợp lệ <strong>xanh</strong>. 4 dòng sai <strong>đỏ</strong> — Petstore trả <strong>200</strong> cho tất cả: nhận tên rỗng, nhận trạng thái không có trong danh sách, nhận mã script, nhận tên 300 ký tự.</p>
+<p>Đó là <strong>4 bug</strong> tìm được trong một lần bấm. Thêm case mới chỉ cần thêm một dòng vào CSV, không phải tạo request mới.</p>
+<p>Một bug nữa nếu bạn thử: GET <code>{{base_url}}/pet/abc</code> (mã là chữ) trả <strong>404</strong> kèm nội dung <code>java.lang.NumberFormatException…</code>. Hai vấn đề: mã sai định dạng phải là <strong>400</strong>, và thông báo lỗi <strong>lộ chi tiết kỹ thuật bên trong</strong> (server viết bằng Java, hàm nào bị lỗi) — thông tin kẻ tấn công rất thích.</p>
+</details><blockquote>
+<p>💡 Gói Postman miễn phí giới hạn số lần chạy collection mỗi tháng. Chạy có chủ đích, đừng bấm Run liên tục để &quot;xem thử&quot;.</p>
+</blockquote>
+<h2>7.6 Một nguyên tắc khi test API công khai</h2>
+<p>Petstore, Restful-Booker là site luyện tập dùng chung. Đừng chạy collection hàng trăm lượt liên tục hay &quot;thử tải&quot; lên chúng — đó là việc của load test, chỉ làm trên hệ thống <strong>của mình</strong> và khi được phép.</p>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Dùng environment và biến thay cho địa chỉ gõ cứng.</li>
+<li>Nối được một chuỗi request dùng chung một mã.</li>
+<li>Viết được <code>pm.test</code> biết đỏ khi sai, và kiểm lại bằng cách cố tình làm sai.</li>
+<li>Chạy được một request với nhiều bộ dữ liệu từ file CSV.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../ghep-bang/"><small>← Bài 6</small>Ghép bảng — tìm đơn hàng &quot;mồ côi&quot; và vận đơn đi sai thứ tự</a>
+        <a class="sau" href="../bai-cuoi-khoa/"><small>Bài 8 →</small>Bài cuối khoá — kiểm đủ ba lớp và viết bug report có bằng chứng</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

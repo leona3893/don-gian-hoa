@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 1 — Đọc API ngay trong trình duyệt bằng F12 · IT nói tiếng người</title>
+  <meta name="description" content="Domain cửa hàng — mở tab Network, đọc method, URL, status code, JSON, và so dữ liệu API với thứ màn hình hiển thị." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/doc-api-bang-f12/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 1 — Đọc API ngay trong trình duyệt bằng F12" />
+  <meta property="og:description" content="Domain cửa hàng — mở tab Network, đọc method, URL, status code, JSON, và so dữ liệu API với thứ màn hình hiển thị." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/api-sql/doc-api-bang-f12/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-doc-api-bang-f12.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-api-sql-doc-api-bang-f12.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">API &amp; SQL cho tester manual</a> › Bài 1</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 1 / 9</span>
+      <h1>Đọc API ngay trong trình duyệt bằng F12</h1>
+      <p class="brief">Domain cửa hàng — mở tab Network, đọc method, URL, status code, JSON, và so dữ liệu API với thứ màn hình hiển thị.</p>
+      <div class="md"><p>Domain bài này: <strong>cửa hàng bán dụng cụ</strong> — <a href="https://practicesoftwaretesting.com">practicesoftwaretesting.com</a>. Đây là web được làm riêng cho tester luyện tập.</p>
+<h2>1.1 Bật kính nhìn API</h2>
+<ol>
+<li>Mở <a href="https://practicesoftwaretesting.com">practicesoftwaretesting.com</a>.</li>
+<li>Bấm <strong>F12</strong> → tab <strong>Network</strong>.</li>
+<li>Bấm nút lọc <strong>Fetch/XHR</strong> — chỉ giữ lại các lời gọi API, bỏ ảnh, CSS, font.</li>
+<li>Tải lại trang (F5).</li>
+</ol>
+<p>Bạn sẽ thấy vài dòng, trong đó có một dòng tên bắt đầu bằng <code>products?page=1</code>. Bấm vào nó.</p>
+<h2>1.2 Một lời gọi API gồm những gì</h2>
+<p>Bấm vào dòng <code>products?page=1</code>, bên phải hiện các tab. Bạn chỉ cần 3 tab:</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Đọc gì ở đó</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Headers</strong></td>
+<td><em>Request URL</em> (gọi tới đâu), <em>Request Method</em> (GET, POST…), <em>Status Code</em> (kết quả ra sao)</td>
+</tr>
+<tr>
+<td><strong>Payload</strong></td>
+<td>Dữ liệu gửi đi — chỉ có khi gửi form, đăng nhập…</td>
+</tr>
+<tr>
+<td><strong>Response</strong> (hoặc <strong>Preview</strong>)</td>
+<td>Dữ liệu server trả về, thường là JSON. <strong>Preview</strong> hiển thị dạng cây, dễ đọc hơn</td>
+</tr>
+</tbody></table>
+<h3>Đọc URL</h3>
+<pre><code>https://api.practicesoftwaretesting.com/products?page=1
+└────────── địa chỉ server ──────────┘└─ đường dẫn ─┘└ query ┘
+</code></pre>
+<ul>
+<li><strong>Đường dẫn</strong> (<code>/products</code>) — muốn lấy cái gì.</li>
+<li><strong>Query</strong> (phần sau dấu <code>?</code>) — điều kiện lọc: trang mấy, sắp xếp thế nào, tìm từ gì. Nhiều điều kiện nối nhau bằng <code>&amp;</code>.</li>
+</ul>
+<h3>Đọc method</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Ý nghĩa</th>
+<th>Ví dụ trên trang này</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>Lấy dữ liệu về xem</td>
+<td>Tải danh sách sản phẩm</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>Gửi dữ liệu để tạo mới / xử lý</td>
+<td>Đăng nhập, thêm vào giỏ</td>
+</tr>
+<tr>
+<td>PUT / PATCH</td>
+<td>Sửa dữ liệu đã có</td>
+<td>Sửa thông tin tài khoản</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>Xoá</td>
+<td>Bỏ sản phẩm khỏi giỏ</td>
+</tr>
+</tbody></table>
+<h3>Đọc status code — chỉ cần nhớ 4 nhóm</h3>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nghĩa</th>
+<th>Thường là lỗi của</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>2xx</strong> (200, 201, 204)</td>
+<td>Thành công</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>400, 422</strong></td>
+<td>Dữ liệu gửi lên sai: thiếu trường, sai định dạng</td>
+<td>Bên gửi — hoặc bug nếu dữ liệu đúng mà vẫn bị từ chối</td>
+</tr>
+<tr>
+<td><strong>401 / 403</strong></td>
+<td>Chưa đăng nhập / đăng nhập rồi nhưng không có quyền</td>
+<td>Bên gửi</td>
+</tr>
+<tr>
+<td><strong>404</strong></td>
+<td>Không tìm thấy</td>
+<td>Bên gửi, hoặc dữ liệu đã bị xoá</td>
+</tr>
+<tr>
+<td><strong>5xx</strong> (500, 502…)</td>
+<td>Server hỏng</td>
+<td><strong>Gần như chắc chắn là bug</strong></td>
+</tr>
+</tbody></table>
+<h3>Đọc JSON</h3>
+<p>Mở tab <strong>Preview</strong> của <code>products?page=1</code>. Bạn sẽ thấy đại ý:</p>
+<pre><code class="language-json">{
+  &quot;current_page&quot;: 1,
+  &quot;data&quot;: [
+    { &quot;name&quot;: &quot;Combination Pliers&quot;, &quot;price&quot;: 14.15, &quot;in_stock&quot;: true, … },
+    …
+  ],
+  &quot;per_page&quot;: 9,
+  &quot;total&quot;: 58
+}
+</code></pre>
+<ul>
+<li><code>{ }</code> là <strong>một vật</strong> có nhiều thuộc tính.</li>
+<li><code>[ ]</code> là <strong>một danh sách</strong>.</li>
+<li><code>&quot;…&quot;</code> là chữ, <code>14.15</code> là số, <code>true/false</code> là đúng/sai, <code>null</code> là không có giá trị.</li>
+</ul>
+<blockquote>
+<p>💡 Số liệu cụ thể (tên, giá, tổng số sản phẩm) có thể khác khi bạn làm — site luyện tập thỉnh thoảng làm mới dữ liệu. Hãy đọc số trên máy bạn, đừng chép số trong bài.</p>
+</blockquote>
+<h2>1.3 Kỹ năng quan trọng nhất: so màn hình với API</h2>
+<p>Đây là việc bạn sẽ làm mỗi ngày khi có bug &quot;hiển thị sai&quot;:</p>
+<ol>
+<li>Nhìn màn hình: tên, giá, trạng thái còn hàng của sản phẩm đầu tiên.</li>
+<li>Nhìn response: phần tử đầu tiên trong <code>data</code>.</li>
+<li>So từng trường. Khớp hết → giao diện đúng với API. Lệch → bug giao diện (hoặc giao diện đang đọc nhầm trường).</li>
+</ol>
+<blockquote>
+<p>✅ <strong>Làm ngay — bảng hành trình mua hàng.</strong> Kẻ một bảng 5 cột: <em>Thao tác · Method · Đường dẫn · Status · Trường quan trọng trong response</em>. Làm lần lượt và điền mỗi thao tác một dòng:</p>
+<ol>
+<li>Tải trang chủ</li>
+<li>Gõ một từ vào ô tìm kiếm (ví dụ <code>pliers</code>) rồi tìm</li>
+<li>Chọn một danh mục ở cột lọc bên trái</li>
+<li>Đổi cách sắp xếp (theo giá)</li>
+<li>Bấm vào một sản phẩm để xem chi tiết</li>
+<li>Thêm sản phẩm vào giỏ</li>
+</ol>
+<p>Với bước 2, 3, 4: nhìn <strong>query</strong> trên URL thay đổi thế nào. Bạn sẽ hiểu bộ lọc trên màn hình được gửi lên server ra sao.</p>
+</blockquote>
+<details>
+<summary>Gợi ý đối chiếu</summary><ul>
+<li>Tải trang chủ là <code>GET /products?page=1</code>, status 200.</li>
+<li>Tìm kiếm thường gọi một đường dẫn có chữ <code>search</code> kèm query chứa từ bạn gõ.</li>
+<li>Lọc và sắp xếp không đổi đường dẫn, chỉ thêm hoặc đổi <strong>query</strong>.</li>
+<li>Xem chi tiết là <code>GET /products/&lt;id&gt;</code> — <code>id</code> là chuỗi ký tự dài, đổi mỗi lần site làm mới dữ liệu.</li>
+<li>Thêm vào giỏ là một lời gọi <strong>POST</strong> (tạo giỏ hoặc thêm dòng vào giỏ), status 2xx.</li>
+</ul>
+<p>Ghi thiếu một bước cũng không sao. Mục tiêu là quen mắt: mỗi thao tác trên màn hình ứng với một hoặc vài lời gọi API.</p>
+</details><blockquote>
+<p>✅ <strong>Làm ngay — so dữ liệu.</strong> Chọn 3 sản phẩm bất kỳ trên trang chủ. Với mỗi cái, so <strong>tên, giá, còn hàng hay không</strong> trên màn hình với response. Ghi lại nếu có chỗ lệch.</p>
+</blockquote>
+<h2>1.4 Đăng nhập sai thì API trả gì?</h2>
+<ol>
+<li>Bấm <strong>Sign in</strong> ở góc trên.</li>
+<li>Giữ F12 → Network mở. Đăng nhập bằng email <code>customer@practicesoftwaretesting.com</code> và mật khẩu <strong>sai</strong> bất kỳ.</li>
+<li>Tìm lời gọi có chữ <code>login</code>. Xem method, status, response.</li>
+<li>Làm lại với mật khẩu đúng: <code>welcome01</code> (tài khoản demo công khai của site).</li>
+</ol>
+<details>
+<summary>Đáp án</summary><table>
+<thead>
+<tr>
+<th></th>
+<th>Mật khẩu sai</th>
+<th>Mật khẩu đúng</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Method</td>
+<td>POST</td>
+<td>POST</td>
+</tr>
+<tr>
+<td>Status</td>
+<td><strong>401</strong></td>
+<td><strong>200</strong></td>
+</tr>
+<tr>
+<td>Response</td>
+<td><code>{&quot;error&quot;:&quot;Unauthorized&quot;}</code></td>
+<td>có trường <code>access_token</code> — một chuỗi rất dài</td>
+</tr>
+</tbody></table>
+<p>Câu hỏi để nghĩ: thông báo lỗi trên màn hình có khớp với response không? Màn hình có nói lộ &quot;email không tồn tại&quot; hay &quot;sai mật khẩu&quot; không? Một hệ thống cẩn thận sẽ <strong>không</strong> cho biết cái nào sai, để kẻ xấu không dò được email nào đã đăng ký.</p>
+</details><blockquote>
+<p>⚠️ <code>access_token</code> là <strong>chìa khoá đăng nhập</strong>. Ai có nó là đăng nhập được thay bạn cho tới khi nó hết hạn. Đừng dán token của hệ thống thật vào bug report hay chat.</p>
+</blockquote>
+<h2>1.5 Một mẹo chuẩn bị cho bài sau</h2>
+<p>Chuột phải vào một dòng trong Network → <strong>Copy</strong> → <strong>Copy as cURL (bash)</strong>. Dán ra Notepad xem thử: đó là toàn bộ lời gọi API — địa chỉ, method, header, dữ liệu — gói trong một dòng lệnh. Bài 2 sẽ dán nó vào Postman.</p>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Mở Network, lọc Fetch/XHR, tìm được lời gọi API ứng với một thao tác trên màn hình.</li>
+<li>Đọc được method, URL, query, status code và response JSON.</li>
+<li>So được dữ liệu màn hình với response và nói được &quot;khớp&quot; hay &quot;lệch ở trường nào&quot;.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../ba-lop-cua-mot-app/"><small>← Bài 0</small>Ba lớp của một app — và vì sao tester cần nhìn xuyên qua giao diện</a>
+        <a class="sau" href="../postman-request-dau-tien/"><small>Bài 2 →</small>Postman — gửi request đầu tiên mà không cần giao diện</a>
+      </nav>
+      <a class="back" href="../">← Mục lục API &amp; SQL cho tester manual</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>
