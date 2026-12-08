@@ -7,3 +7,6 @@ test-results/
 
 # Dữ liệu của máy chủ thực hành (node thuc-hanh/may-chu.js)
 thuc-hanh/may-chu-du-lieu*.db
+
+# Dữ liệu của máy chủ ERP dùng chung (node thuc-hanh/erp/may-chu.js)
+thuc-hanh/erp/du-lieu-chay/
