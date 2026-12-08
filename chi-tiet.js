@@ -560,7 +560,7 @@ tinhTien.js |   100   |    50    |  <span class="c">← chạy hết dòng, mớ
         {ten:'Assertion', vi:'Test không có assertion vẫn tính coverage — đó là lỗ hổng lớn nhất.'}],
   try:`Nghĩ về một hàm có <code>if/else</code>. Viết một ca test đi vào nhánh <code>if</code>. Coverage dòng có thể đã 100%, nhưng nhánh <code>else</code> chưa ai bước vào bao giờ. Đó là khoảng cách giữa hai con số.`},
 
-'CI/CD': { moc:3,
+'CI/CD': { moc:3, soDo:'ci-cd',
   leak:`<p>Băng chuyền nhà máy chạy đều. <span class="punch">Pipeline thì hỏng suốt</span> — và thường hỏng vì lý do chẳng liên quan gì tới code bạn vừa sửa.</p>
 <p>Máy CI sạch hơn máy bạn (không có dữ liệu cũ), chậm hơn (nên lộ hết flaky test), và khác múi giờ. “Chạy được ở máy tôi” là câu nói kinh điển đúng vào lúc CI đỏ.</p>`,
   code:`<span class="c"># .github/workflows/test.yml</span>

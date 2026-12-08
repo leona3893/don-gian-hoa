@@ -348,5 +348,99 @@ const mergeWidget = el => trinhChieu(el, {
   ve: veGit
 });
 
-const SO_DO = { join: joinWidget, branch: branchWidget, merge: mergeWidget };
+// ── CI/CD ──
+// Cùng file workflow với phần code của trang: push → checkout → npm ci → playwright test, thêm bước deploy.
+const TRAM = [
+  { id: 'push', icon: '⬆️', ten: 'Push' },
+  { id: 'checkout', icon: '📥', ten: 'Checkout' },
+  { id: 'cai', icon: '📦', ten: 'npm ci' },
+  { id: 'test', icon: '🧪', ten: 'Test' },
+  { id: 'deploy', icon: '🚀', ten: 'Deploy' }
+];
+const CHU_TT = { cho: 'chờ', chay: 'đang chạy…', dat: 'đạt', hong: 'hỏng', 'bo-qua': 'bỏ qua' };
+
+function khungCi(loai) {
+  const ds = [];
+  let tt = Object.fromEntries(TRAM.map(t => [t.id, 'cho'])), truoc = { ...tt };
+  let web = 'v12';
+  const chup = o => {
+    const doi = TRAM.filter(t => tt[t.id] !== truoc[t.id]).map(t => t.id);
+    ds.push({ tt: { ...tt }, doi, web, webMoi: o.webMoi || false, ...o });
+    truoc = { ...tt };
+  };
+  const dat = (...ids) => ids.forEach(id => { tt[id] = 'dat'; });
+
+  if (loai === 'flaky') {
+    chup({ lenh: 'npx playwright test', log: [['ok', '56 passed (48s)']],
+      cap: 'Trên máy bạn: <b>56 test đều qua</b>. Bạn tự tin push lên.' });
+  } else {
+    chup({ log: [['c', '# chưa có lần chạy nào']],
+      cap: 'Bạn sửa code xong. Web của khách đang chạy bản <b>v12</b>. Bấm ▶ để xem điều gì xảy ra khi bạn push.' });
+  }
+
+  dat('push'); tt.checkout = 'chay';
+  chup({ lenh: 'git push', log: [['', 'on: [push] → khởi động workflow test.yml'], ['', '▶ actions/checkout@v4']],
+    cap: 'Push xong là GitHub thấy commit mới và <b>tự khởi động pipeline</b> theo file <code>.github/workflows/test.yml</code>. Không ai phải bấm nút.' });
+
+  dat('checkout'); tt.cai = 'chay';
+  chup({ log: [['', '▶ npm ci'], ['c', 'xoá node_modules, cài lại từ package-lock.json…']],
+    cap: 'Máy CI là <b>một máy mới tinh</b>: tải code về, cài lại thư viện từ đầu. Không có gì sót lại từ máy bạn, kể cả dữ liệu cũ.' });
+
+  dat('cai'); tt.test = 'chay';
+  chup({ log: [['c', 'added 312 packages in 9s'], ['', '▶ npx playwright test'], ['', 'Running 56 tests using 2 workers']],
+    cap: 'Tới trạm kiểm tra: chạy <b>toàn bộ</b> test, không chỉ mấy cái bạn nhớ ra.' });
+
+  if (loai === 'xanh') {
+    dat('test'); tt.deploy = 'chay';
+    chup({ log: [['ok', '56 passed (1.4m)'], ['', '▶ deploy']],
+      cap: 'Tất cả đạt. Đó là phần <b>CI</b>: mọi thay đổi đều được kiểm tra cùng một cách. Giờ tới phần <b>CD</b>.' });
+    dat('deploy'); web = 'v13';
+    chup({ webMoi: true, log: [['ok', '56 passed (1.4m)'], ['ok', '✓ Đã phát hành v13']],
+      cap: 'Test đạt thì <b>tự đưa lên web thật</b>. Khách thấy bản v13 mà không ai phải copy file lên server.' });
+  } else if (loai === 'do') {
+    tt.test = 'hong'; tt.deploy = 'bo-qua';
+    chup({ log: [['xd', '✘ gio-hang.spec.js › tính tổng tiền'], ['', '  Expected: 120000'], ['', '  Received: 100000'], ['xd', '1 failed, 55 passed']],
+      cap: 'Một test đỏ, <b>pipeline dừng ngay tại trạm đó</b>. Bước Deploy bị bỏ qua.' });
+    chup({ log: [['xd', '✘ Run failed: test'], ['c', '📧 đã gửi email cho người vừa push']],
+      cap: 'Web của khách <b>vẫn là v12</b>: bản lỗi không bao giờ tới tay họ. Người vừa push nhận email báo đỏ, sửa xong push lại thì pipeline chạy lại từ đầu.' });
+  } else {
+    tt.test = 'hong'; tt.deploy = 'bo-qua';
+    chup({ log: [['xd', '✘ dang-nhap.spec.js › hiện lời chào'], ['', "  Timeout 5000ms exceeded"], ['', "  waiting for getByText('Xin chào')"], ['xd', '1 failed, 55 passed']],
+      cap: 'Đỏ, mà bạn <b>không sửa dòng nào</b> liên quan tới đăng nhập. Máy CI chậm hơn máy bạn, chữ chưa kịp hiện thì test đã hết giờ chờ.' });
+    tt.test = 'chay'; tt.deploy = 'cho';
+    chup({ lenh: '# bấm "Re-run jobs" trên GitHub', log: [['', '▶ npx playwright test (lần 2)']],
+      cap: 'Bấm chạy lại, cùng đúng code đó…' });
+    dat('test', 'deploy'); web = 'v13';
+    chup({ webMoi: true, log: [['ok', '56 passed (1.5m)'], ['ok', '✓ Đã phát hành v13']],
+      cap: '…xanh. Cùng một code mà lúc đỏ lúc xanh: đó là <a href="../flaky-test/">flaky test</a>. Đừng tập thói quen bấm chạy lại cho xanh: mỗi lần như vậy, cả đội tin CI ít đi một chút.' });
+  }
+  return ds;
+}
+
+function veCi(el, k) {
+  el.querySelector('.sd-ong').innerHTML = TRAM.map(t => {
+    const cls = ['sd-tram', k.tt[t.id], k.doi.includes(t.id) && 'moi'].filter(Boolean).join(' ');
+    return `<li class="${cls}" data-tram="${t.id}"><span class="sd-tram-icon" aria-hidden="true">${t.icon}</span>
+      <b>${t.ten}</b><small>${CHU_TT[k.tt[t.id]]}</small></li>`;
+  }).join('');
+  el.querySelector('.sd-lenh').innerHTML = (k.lenh ? `<span class="sd-dau-lenh">$</span> ${esc(k.lenh)}\n` : '') +
+    k.log.map(([cls, d]) => `<span class="${cls}">${esc(d)}</span>`).join('\n');
+  el.querySelector('.sd-web').innerHTML = `<p class="sd-file-ten">🌐 Web của khách</p>
+    <p class="sd-ban${k.webMoi ? ' moi' : ''}">${k.web}</p>
+    <p class="sd-web-chu">${k.webMoi ? 'vừa lên bản mới' : k.tt.deploy === 'bo-qua' ? 'giữ nguyên bản cũ, an toàn' : 'đang chạy bình thường'}</p>`;
+}
+
+const ciWidget = el => trinhChieu(el, {
+  tieuDe: '👀 Xem pipeline chạy',
+  cheDo: {
+    xanh: { nhan: 'Test đạt', khung: () => khungCi('xanh') },
+    do: { nhan: 'Test đỏ', khung: () => khungCi('do') },
+    flaky: { nhan: 'Máy tôi chạy được mà', khung: () => khungCi('flaky') }
+  },
+  san: `<ol class="sd-ong" aria-label="Các trạm của pipeline"></ol>
+    <div class="sd-duoi"><pre class="code sd-lenh"></pre><div class="sd-file sd-web"></div></div>`,
+  ve: veCi
+});
+
+const SO_DO = { join: joinWidget, branch: branchWidget, merge: mergeWidget, 'ci-cd': ciWidget };
 for (const el of document.querySelectorAll('.so-do[data-so-do]')) SO_DO[el.dataset.soDo]?.(el);

@@ -152,3 +152,44 @@ test('sơ đồ Merge: cùng sửa một dòng thì dừng ở xung đột, comm
   await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'M');
   await expect(page.locator('.sd-file pre')).not.toContainText('<<<<<<<');
 });
+
+const tram = (page, id) => page.locator(`.sd-ong [data-tram="${id}"]`);
+
+test('sơ đồ CI/CD: test đạt thì tự deploy bản mới', async ({ page }) => {
+  await page.goto('/thuat-ngu/ci-cd/');
+  await expect(page.getByRole('button', { name: 'Test đạt' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tram(page, 'push')).toHaveClass(/cho/);
+  await expect(page.locator('.sd-ban')).toHaveText('v12');
+
+  await page.locator('.so-do .sd-buoc').click();
+  await expect(tram(page, 'push')).toHaveClass(/dat/);
+  await expect(tram(page, 'checkout')).toHaveClass(/chay/);
+
+  await denCuoi(page);
+  for (const id of ['push', 'checkout', 'cai', 'test', 'deploy']) await expect(tram(page, id)).toHaveClass(/dat/);
+  await expect(page.locator('.sd-ban')).toHaveText('v13');
+});
+
+test('sơ đồ CI/CD: test đỏ thì dừng, bỏ qua deploy, web giữ bản cũ', async ({ page }) => {
+  await page.goto('/thuat-ngu/ci-cd/');
+  await page.getByRole('button', { name: 'Test đỏ' }).click();
+  await denCuoi(page);
+  await expect(tram(page, 'test')).toHaveClass(/hong/);
+  await expect(tram(page, 'deploy')).toHaveClass(/bo-qua/);
+  await expect(tram(page, 'deploy')).toContainText('bỏ qua');
+  await expect(page.locator('.sd-ban')).toHaveText('v12');
+});
+
+test('sơ đồ CI/CD: flaky test đỏ rồi chạy lại xanh, có link sang Flaky Test', async ({ page }) => {
+  await page.goto('/thuat-ngu/ci-cd/');
+  await page.getByRole('button', { name: 'Máy tôi chạy được mà' }).click();
+  await expect(page.locator('.sd-lenh')).toContainText('56 passed');
+  const buoc = page.locator('.so-do .sd-buoc');
+  for (let i = 0; i < 4; i++) await buoc.click();
+  await expect(page.locator('.sd-lenh')).toContainText('Timeout 5000ms exceeded');
+  await expect(tram(page, 'test')).toHaveClass(/hong/);
+
+  await denCuoi(page);
+  await expect(tram(page, 'deploy')).toHaveClass(/dat/);
+  await expect(page.locator('.sd-cap a')).toHaveAttribute('href', '../flaky-test/');
+});
