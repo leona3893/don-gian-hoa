@@ -215,7 +215,8 @@ console.assert(f(100,3) === 300, <span class="s">'sai'</span>)</pre>`},
 
 'Regression Test': { moc:1,
   leak:`<p>Mở thử vài vòi nước khác thì mất một phút. <span class="punch">Bộ test hồi quy thật thì lớn tới mức không ai chạy đủ trước mỗi lần sửa.</span></p>
-<p>Nên nghề này thực chất là nghề <em>chọn</em>: chạy nhóm nào, bỏ nhóm nào, chấp nhận rủi ro tới đâu. Không phải nghề chạy hết.</p>`,
+<p>Nên làm regression thực chất là <em>chọn</em> chứ không phải chạy hết: sửa chỗ nào thì chạy kỹ chỗ đó và những phần liên quan, phần ít rủi ro thì chạy thưa hơn.</p>
+<p>Phần không chạy vẫn có thể còn lỗi. Vì vậy tester phải nói rõ cho team biết đã test gì, bỏ qua gì, để cả team cùng quyết định có phát hành hay không.</p>`,
   code:`<span class="c"># Trước khi phát hành: chạy toàn bộ</span>
 npx playwright test
 
