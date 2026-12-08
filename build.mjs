@@ -36,6 +36,21 @@ const MANG_XA_HOI = { facebook: '', youtube: '' };
 //   truong = entry.<số> của câu hỏi email
 // Để trống thì ô đăng ký hiện ở trạng thái "Sắp mở", không gửi được.
 const DANG_KY = { form: '', truong: '' };
+// Ô "Bài này có dễ hiểu không?" cuối mỗi bài. Dán URL Web App của Apps Script vào đây
+// (dạng https://script.google.com/macros/s/<ID>/exec — cách tạo: noi-dung/apps-script/phan-hoi.gs).
+// Để trống thì ô phản hồi không hiện ở trang nào.
+const PHAN_HOI_URL = '';
+
+// `up` = đường lên gốc site, để trỏ đúng tới phan-hoi.js.
+const phanHoi = up => PHAN_HOI_URL ? `
+      <section class="phan-hoi" data-url="${esc(PHAN_HOI_URL)}" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="${up}phan-hoi.js" defer></script>
+      ` : '';
 
 const ICON = {
   facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>',
@@ -90,7 +105,9 @@ const bonTang = (t, d) => {
     <p class="plain">${esc(t.plain)}</p>
     <div class="analogy"><strong>Nói theo đời thường:</strong><br>${esc(t.analogy)}</div>
     <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4>${d.leak}</div>
-
+${d.soDo ? `    <div class="so-do" data-so-do="${d.soDo}"><p class="sd-noscript">Bật JavaScript để xem sơ đồ chạy từng bước.</p></div>
+    <script type="module" src="../../so-do.js"></script>
+` : ''}
     ${layer(2, 'Code trông thế nào')}
     <pre class="code">${d.code}</pre>
     <p class="cap">${d.cap}</p>
@@ -198,7 +215,7 @@ const page = t => {
       <span class="tag">${esc(t.cat)}</span>${badge}
       <h1>${t.icon} ${esc(t.name)} là gì?</h1>
       ${d ? `<p class="brief">${esc(t.brief)}</p>${bonTang(t, d)}` : banGon(t)}
-      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+      ${phanHoi('../../')}<a class="back" href="../../">← Xem tất cả thuật ngữ</a>
     </article>
     ${footer('../../')}
   </main>
@@ -338,7 +355,7 @@ const trangSoSanh = s => {
       <h2>Đọc kỹ từng thuật ngữ</h2>
       <div class="related">${s.terms.map(linkTerm).join('')}</div>
 
-      <a class="back" href="../">← Xem các bảng so sánh khác</a>
+      ${phanHoi('../../')}<a class="back" href="../">← Xem các bảng so sánh khác</a>
     </article>
     ${footer('../../')}
   </main>
@@ -442,7 +459,7 @@ const trangSoTay = n => {
 
       <p class="lien-quan">Liên quan: ${n.terms.map(linkTerm).join(' · ')}</p>
 
-      <a class="back" href="../">← Xem các ghi chú khác</a>
+      ${phanHoi('../../')}<a class="back" href="../">← Xem các ghi chú khác</a>
     </article>
     ${footer('../../')}
   </main>
@@ -572,7 +589,7 @@ const trangBai = (s, b, i) => {
         ${truoc ? `<a class="truoc" href="../${truoc.slug}/"><small>← ${nhanBai(truoc)}</small>${esc(truoc.title)}</a>` : '<span></span>'}
         ${sau ? `<a class="sau" href="../${sau.slug}/"><small>${nhanBai(sau)} →</small>${esc(sau.title)}</a>` : '<span></span>'}
       </nav>
-      <a class="back" href="../">← Mục lục ${esc(s.ten)}</a>
+      ${phanHoi(up)}<a class="back" href="../">← Mục lục ${esc(s.ten)}</a>
     </article>
     ${footer(up)}
   </main>
@@ -596,7 +613,7 @@ const trangMoRong = m => {
       <p class="brief">${esc(m.mota)}</p>
       ${bai ? `<p class="doc-khi">Đọc khi đã xong <a href="../../${bai.series}/${bai.slug}/">${nhanBai(bai)} — ${esc(bai.title)}</a>. Không cần đọc ở lần đầu.</p>` : ''}
       <div class="md">${m.html}</div>
-      ${bai ? `<a class="back" href="../../${bai.series}/${bai.slug}/">← Quay lại ${nhanBai(bai)}</a>` : `<a class="back" href="../../">← Tự học</a>`}
+      ${phanHoi(up)}${bai ? `<a class="back" href="../../${bai.series}/${bai.slug}/">← Quay lại ${nhanBai(bai)}</a>` : `<a class="back" href="../../">← Tự học</a>`}
     </article>
     ${footer(up)}
   </main>

@@ -30,6 +30,21 @@ Nếu bạn đã là lập trình viên lâu năm, site này có lẽ hơi chậ
 2. **Đo bằng việc làm được.** Lộ trình không chia theo "người mới / có kinh nghiệm", mà theo câu hỏi: bạn đã tự làm được việc này chưa?
 3. **Ví dụ thật.** Bài tự học lấy ví dụ từ chính mã nguồn của site này — bạn mở ra đối chiếu được.
 
+## Ai viết?
+
+Mình là **Leona**, một tester. Site này là nơi mình viết lại các thuật ngữ mà người làm phần mềm gặp hằng ngày, theo cách mình muốn được nghe giải thích khi mới bắt đầu: ví dụ đời thường trước, chi tiết kỹ thuật sau.
+
+[Xem LinkedIn của mình →](https://www.linkedin.com/in/leona-nguyennhu-41152a68/)
+
+## Viết cùng AI
+
+Nói thẳng: nội dung ở đây được **soạn cùng AI** (Claude). Chia việc thế này:
+
+- **AI giúp:** dựng khung bài, gợi ý ví dụ đời thường, viết code mẫu, soát lỗi chính tả và chỗ giải thích chưa chặt.
+- **Mình làm:** chọn thuật ngữ nào đáng viết, chọn ví dụ nào thật sự giống công việc hằng ngày, **chạy thử mọi lệnh và đoạn code** trước khi đăng, sửa lại những chỗ AI nói nghe hay nhưng sai.
+
+AI viết rất trôi chảy, kể cả khi sai. Vì vậy mỗi bài có mục "⚠ Chỗ ẩn dụ này hỏng" và phần "Thử 2 phút" để bạn tự kiểm lại, không cần tin lời ai. Mọi chỗ sai vẫn là trách nhiệm của mình.
+
 ## Liên hệ
 
 Thấy chỗ nào giải thích sai, khó hiểu, hay muốn đề xuất thuật ngữ mới? Gửi email tới [letitgodue@gmail.com](mailto:letitgodue@gmail.com) — mọi góp ý đều được đọc.

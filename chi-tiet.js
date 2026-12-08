@@ -951,7 +951,7 @@ GET /api/san-pham?tu-khoa=ao&amp;gia-toi-da=200000&amp;trang=2`,
         {ten:'API', vi:'Query trên URL là cách API nhận điều kiện lọc.'}],
   try:`Mở một trang mua sắm, tìm kiếm rồi chọn vài bộ lọc. Nhìn thanh địa chỉ: phần sau dấu <code>?</code> chính là query bạn vừa tạo. Sửa tay một giá trị trên đó rồi Enter, xem trang lọc lại theo ý bạn.`},
 
-'JOIN': { moc:2,
+'JOIN': { moc:2, soDo:'join',
   leak:`<p>Ghép danh sách lớp với bảng điểm thì dễ. <span class="punch">Nhưng em nào chưa có điểm sẽ biến mất khỏi kết quả mà không ai báo.</span></p>
 <p>JOIN thường (INNER JOIN) chỉ giữ những dòng khớp ở cả hai bên. Muốn tìm “đơn hàng chưa có vận đơn” hay “nhân viên chưa có bảng lương”, đúng loại bug tester cần tìm, thì phải dùng <code>LEFT JOIN</code> rồi lọc phần không khớp.</p>`,
   code:`<span class="c">-- Đơn hàng này của ai?</span>

@@ -3,7 +3,7 @@ title: Chính sách bảo mật
 mota: Site thu thập dữ liệu gì, dùng để làm gì, và cách bạn huỷ đăng ký.
 ---
 
-Cập nhật lần cuối: 07/12/2026.
+Cập nhật lần cuối: 08/12/2026.
 
 ## Ngắn gọn
 
@@ -15,6 +15,15 @@ Bạn đọc site mà không cần đăng ký hay đăng nhập gì cả.
 - **Lưu ở đâu:** trong Google Form / Google Sheets của người quản lý site. Việc gửi form tuân theo [chính sách quyền riêng tư của Google](https://policies.google.com/privacy).
 - **Dùng để làm gì:** gửi email thông báo khi có bài mới. Không dùng cho việc gì khác.
 - **Không bán, không chia sẻ** email của bạn cho bất kỳ ai.
+
+## Ô "Bài này có dễ hiểu không?"
+
+Cuối mỗi bài có hai nút 👍 / 👎 và một ô để gõ thêm góp ý.
+
+- **Thu thập gì:** địa chỉ trang bạn đang đọc, nút bạn bấm, và chữ bạn gõ vào ô góp ý (nếu có). **Không** thu tên, email hay địa chỉ IP.
+- **Lưu ở đâu:** trong một Google Sheet của người quản lý site, gửi qua Google Apps Script. Việc lưu trữ tuân theo [chính sách quyền riêng tư của Google](https://policies.google.com/privacy).
+- **Dùng để làm gì:** biết bài nào còn khó hiểu để viết lại. Không dùng cho việc gì khác.
+- Ô góp ý là chữ tự do, nên **đừng gõ thông tin cá nhân** vào đó. Lỡ gõ rồi thì email cho mình để xoá.
 
 ## Huỷ đăng ký
 
