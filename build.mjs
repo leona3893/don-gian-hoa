@@ -39,7 +39,7 @@ const DANG_KY = { form: '', truong: '' };
 // Ô "Bài này có dễ hiểu không?" cuối mỗi bài. Dán URL Web App của Apps Script vào đây
 // (dạng https://script.google.com/macros/s/<ID>/exec — cách tạo: noi-dung/apps-script/phan-hoi.gs).
 // Để trống thì ô phản hồi không hiện ở trang nào.
-const PHAN_HOI_URL = '';
+const PHAN_HOI_URL = 'https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec';
 
 // `up` = đường lên gốc site, để trỏ đúng tới phan-hoi.js.
 const phanHoi = up => PHAN_HOI_URL ? `

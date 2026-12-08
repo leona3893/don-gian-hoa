@@ -58,10 +58,11 @@ test.describe('sơ đồ JOIN', () => {
 });
 
 test('ô phản hồi gửi lượt bấm và góp ý về đúng URL đã cấu hình', async ({ page }) => {
-  // Trong repo PHAN_HOI_URL có thể đang trống, nên tự gắn ô phản hồi vào trang để test phan-hoi.js.
+  // Chặn mọi request tới Apps Script: test không bao giờ được ghi vào Sheet thật.
+  // PHAN_HOI_URL trong build.mjs có thể đang trống, khi đó tự gắn ô phản hồi vào trang.
   const URL = 'https://script.google.com/macros/s/test/exec';
   const daGui = [];
-  await page.route(URL, async route => {
+  await page.route('https://script.google.com/**', async route => {
     daGui.push(JSON.parse(route.request().postData()));
     await route.fulfill({ body: 'ok' });
   });
