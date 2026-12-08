@@ -2,12 +2,16 @@
 import { test, expect } from '@playwright/test';
 import { TERMS, ALIASES, slugify, thuatNguHomNay } from '../terms.js';
 
+const MOI_TRANG = 10; // khớp MOI_TRANG trong index.html
+const trangSo = (page, n) => page.locator('#phanTrang').getByRole('button', { name: String(n), exact: true });
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('hiện đủ toàn bộ thuật ngữ khi chưa lọc gì', async ({ page }) => {
-  await expect(page.locator('#grid .term')).toHaveCount(TERMS.length);
+test('chưa lọc gì thì đếm đủ thuật ngữ, lưới chỉ hiện trang đầu', async ({ page }) => {
+  await expect(page.locator('#grid .term')).toHaveCount(MOI_TRANG);
+  await expect(page.locator('#grid .term h4').first()).toHaveText(TERMS[0].name);
   await expect(page.locator('#count')).toHaveText(`${TERMS.length} thuật ngữ`);
   await expect(page.locator('#empty')).toBeHidden();
 });
@@ -63,12 +67,45 @@ test('chip lọc nhóm chỉ hiện thuật ngữ thuộc nhóm đó', async ({ 
 
   await page.locator('#chips .chip', { hasText: cat }).click();
   await expect(page.locator('#chips .chip.active')).toHaveText(cat);
-  await expect(page.locator('#grid .term')).toHaveCount(expected);
   await expect(page.locator('#count')).toHaveText(`${expected} thuật ngữ`);
+  await expect(page.locator('#grid .term')).toHaveCount(Math.min(expected, MOI_TRANG));
+  for (const cat of await page.locator('#grid .term').evaluateAll(els => els.map(a => a.dataset.name)))
+    expect(TERMS.find(t => t.name === cat).cat).toBe('Kiểm thử');
 
   // Bấm "Tất cả" thì trả về đủ.
   await page.locator('#chips .chip', { hasText: 'Tất cả' }).click();
-  await expect(page.locator('#grid .term')).toHaveCount(TERMS.length);
+  await expect(page.locator('#count')).toHaveText(`${TERMS.length} thuật ngữ`);
+});
+
+test('phân trang: đi hết các trang thì gặp mỗi thuật ngữ đúng một lần', async ({ page }) => {
+  const soTrang = Math.ceil(TERMS.length / MOI_TRANG);
+  const sau = page.getByRole('button', { name: 'Trang sau' });
+  await expect(page.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
+  await expect(trangSo(page, 1)).toHaveAttribute('aria-current', 'page');
+  await expect(trangSo(page, soTrang)).toBeVisible();
+
+  const thay = [];
+  for (let n = 1; n <= soTrang; n++) {
+    if (n > 1) await sau.click();
+    await expect(trangSo(page, n)).toHaveAttribute('aria-current', 'page');
+    thay.push(...await page.locator('#grid .term h4').allTextContents());
+  }
+  await expect(sau).toBeDisabled();
+  expect(thay).toEqual(TERMS.map(t => t.name));
+});
+
+test('phân trang: bấm số trang nhảy đúng trang, đổi bộ lọc thì về trang 1', async ({ page }) => {
+  await trangSo(page, 2).click();
+  await expect(page.locator('#grid .term h4').first()).toHaveText(TERMS[MOI_TRANG].name);
+  await expect(trangSo(page, 2)).toBeFocused();
+
+  await page.getByRole('combobox', { name: 'Tìm thuật ngữ' }).fill('test');
+  await expect(page.locator('#grid .term h4').first()).toHaveText(
+    TERMS.find(t => `${t.name} ${ALIASES[t.name] || ''}`.toLowerCase().includes('test')).name);
+
+  // Kết quả vừa một trang thì không hiện thanh phân trang.
+  await page.getByRole('combobox', { name: 'Tìm thuật ngữ' }).fill('cache');
+  await expect(page.locator('#phanTrang button')).toHaveCount(0);
 });
 
 test('bấm thẻ thuật ngữ mở modal, đổi URL, Escape đóng lại', async ({ page }) => {
