@@ -90,3 +90,65 @@ test('ô phản hồi gửi lượt bấm và góp ý về đúng URL đã cấu
   expect(daGui[0]).toEqual({ trang: '/thuat-ngu/api/', loai: 'khong', noiDung: '' });
   expect(daGui[1]).toEqual({ trang: '/thuat-ngu/api/', loai: 'gop-y', noiDung: '[👎] Chưa hiểu token là gì' });
 });
+
+// Bấm "Từng bước" tới khung hình cuối.
+const denCuoi = async page => {
+  const buoc = page.locator('.so-do .sd-buoc');
+  while (await buoc.isEnabled()) await buoc.click();
+};
+const nhan = (page, ten) => page.locator(`.sd-do-thi [data-ref="${ten}"]`);
+
+test('sơ đồ Branch: nhánh chỉ là nhãn, về main thì folder không còn phần của nhánh', async ({ page }) => {
+  await page.goto('/thuat-ngu/branch/');
+  const buoc = page.locator('.so-do .sd-buoc');
+
+  await buoc.click(); // git switch -c
+  await expect(nhan(page, 'them-nut-danh-gia')).toHaveAttribute('data-tro', 'C2');
+  await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'C2');
+  await expect(page.locator('.sd-file pre')).toHaveText(/\* them-nut-danh-gia/);
+
+  await buoc.click(); await buoc.click(); // hai commit trên nhánh
+  await expect(nhan(page, 'them-nut-danh-gia')).toHaveAttribute('data-tro', 'A2');
+  await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'C2');
+  await expect(page.locator('.sd-file')).toContainText('Nút đánh giá');
+
+  await buoc.click(); // git switch main
+  await expect(page.locator('.sd-lenh')).toContainText('git switch main');
+  await expect(page.locator('.sd-file')).not.toContainText('Nút đánh giá');
+
+  await denCuoi(page);
+  await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'C3');
+  await expect(page.locator('.sd-cap a')).toHaveAttribute('href', '../merge/');
+});
+
+test('sơ đồ Merge: sửa hai chỗ khác nhau thì Git tự gộp thành commit có hai cha', async ({ page }) => {
+  await page.goto('/thuat-ngu/merge/');
+  await expect(page.getByRole('button', { name: 'Sửa hai chỗ khác nhau' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('.so-do .sd-buoc').click();
+  await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'M');
+  await expect(page.locator('.sd-do-thi path')).toHaveCount(6); // 4 đường thường + 2 đường vào commit gộp
+  await expect(page.locator('.sd-file')).toContainText('Nút đánh giá');
+  await expect(page.locator('.sd-file')).toContainText('Sửa chân trang');
+
+  await denCuoi(page);
+  await expect(nhan(page, 'them-nut-danh-gia')).toHaveCount(0);
+  await expect(page.locator('.sd-do-thi [data-commit="A2"]')).toBeVisible();
+});
+
+test('sơ đồ Merge: cùng sửa một dòng thì dừng ở xung đột, commit xong mới gộp', async ({ page }) => {
+  await page.goto('/thuat-ngu/merge/');
+  await page.getByRole('button', { name: 'Cùng sửa một dòng' }).click();
+  const buoc = page.locator('.so-do .sd-buoc');
+
+  await buoc.click();
+  await expect(page.locator('.sd-lenh')).toContainText('CONFLICT');
+  await expect(page.locator('.sd-file pre')).toContainText('<<<<<<< HEAD');
+  await expect(page.locator('.sd-cm.cho')).toBeVisible();
+  await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'C3');
+
+  await denCuoi(page);
+  await expect(page.locator('.sd-cm.cho')).toHaveCount(0);
+  await expect(nhan(page, 'main')).toHaveAttribute('data-tro', 'M');
+  await expect(page.locator('.sd-file pre')).not.toContainText('<<<<<<<');
+});

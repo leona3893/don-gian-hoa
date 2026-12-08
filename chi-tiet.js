@@ -1155,7 +1155,7 @@ Fast-forward                    ← gộp êm, không ai sửa trùng chỗ</spa
         {ten:'Branch', vi:'Pull lấy về nhánh nào?'}],
   try:`Trên GitHub, sửa một file ngay trên web (bút chì → Commit changes). Về máy gõ <code>git pull</code>: bạn vừa lấy về một thay đổi được tạo ở “nơi khác” — giống hệt khi đồng đội làm.`},
 
-'Branch': { moc:2,
+'Branch': { moc:2, soDo:'branch',
   leak:`<p>Photocopy bản thảo ra để viết nháp — nhưng <span class="punch">tạo nhánh trong Git không tốn một giây và không copy file nào cả.</span></p>
 <p>Một nhánh chỉ là cái nhãn trỏ vào một commit. Nên đừng tiếc nhánh: tạo mỗi việc một nhánh, làm xong gộp, xoá. Người mới hay làm tất cả trên main vì “tạo nhánh phiền” — thật ra nó là một lệnh, và nó cứu bạn khỏi việc phá bản đang chạy.</p>`,
   code:`git switch -c them-nut-danh-gia   <span class="c"># tạo nhánh mới và nhảy sang</span>
@@ -1199,7 +1199,7 @@ git checkout -- tests/a.spec.js  <span class="c"># nghĩa KHÁC: huỷ sửa đ�
         {ten:'Pull Request', vi:'Nhánh vừa checkout -b rồi làm gì tiếp.'}],
   try:`Trong một repo bất kỳ: <code>git branch</code> xem mình đang ở đâu, <code>git checkout -b thu</code>, <code>git branch</code> lại — dấu <code>*</code> đã nhảy. Rồi <code>git checkout main</code> và <code>git branch -d thu</code> để dọn. Mất 1 phút, và từ giờ bạn không còn sợ lệnh này.`},
 
-'Merge': { moc:2,
+'Merge': { moc:2, soDo:'merge',
   leak:`<p>Gộp hai tờ kế hoạch — nhưng <span class="punch">Git gộp rất giỏi khi hai người sửa hai chỗ khác nhau, và hoàn toàn bó tay khi cùng sửa một dòng.</span></p>
 <p>Khi đó nó không đoán, mà dừng lại và ghi cả hai phiên bản vào file, đánh dấu bằng <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> và <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Việc của bạn: mở file, giữ lại phần đúng, xoá mấy dòng đánh dấu, commit. Xung đột không phải tai nạn — nó là hệ quả tự nhiên của việc hai người cùng sửa một thứ.</p>`,
   code:`git switch main

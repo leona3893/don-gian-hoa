@@ -109,19 +109,17 @@ function veJoin(el, cheDo, k) {
   }).join('') || '<tr class="sd-trong"><td colspan="2">chưa có dòng nào</td></tr>';
   const soDong = k.ketQua.filter(r => !daLoc(r)).length;
   el.querySelector('.sd-kq').innerHTML = bang(`Kết quả <small>${soDong} dòng</small>`, ['ma_don', 'v.id'], dong);
-  el.querySelector('.sd-cap').innerHTML = k.cap;
 }
 
-function joinWidget(el) {
+// ── Khung trình chiếu dùng chung: tab chế độ, ▶ Chạy, Từng bước, chú thích ──
+// cheDo: { key: { nhan, khung: () => [khung hình…] } }. ve(el, khung, key) vẽ phần riêng của sơ đồ.
+function trinhChieu(el, { tieuDe, cheDo, san, ve }) {
+  const keys = Object.keys(cheDo);
   el.innerHTML = `
-    <div class="sd-dau"><h4>👀 Xem database ghép bảng</h4>
-      <div class="sd-tab" role="group" aria-label="Loại JOIN">${Object.entries(CHE_DO).map(([key, c]) =>
-        `<button type="button" data-che-do="${key}">${esc(c.nhan)}</button>`).join('')}</div></div>
-    <pre class="code sd-sql"></pre>
-    <div class="sd-san">
-      <div class="sd-don"></div><div class="sd-noi" aria-hidden="true">⟷</div><div class="sd-vd"></div>
-      <div class="sd-mui" aria-hidden="true">→</div><div class="sd-kq"></div>
-    </div>
+    <div class="sd-dau"><h4>${tieuDe}</h4>${keys.length > 1 ? `
+      <div class="sd-tab" role="group" aria-label="Chọn tình huống">${keys.map(key =>
+        `<button type="button" data-che-do="${key}">${esc(cheDo[key].nhan)}</button>`).join('')}</div>` : ''}</div>
+    ${san}
     <p class="sd-cap" aria-live="polite"></p>
     <div class="sd-nut">
       <button type="button" class="sd-chay">▶ Chạy</button>
@@ -129,44 +127,226 @@ function joinWidget(el) {
       <span class="sd-dem"></span>
     </div>`;
 
-  let cheDo = 'inner', ds, i = 0, hen = null;
-  const dung = () => { clearTimeout(hen); hen = null; el.querySelector('.sd-chay').textContent = '▶ Chạy'; };
-  const ve = () => {
-    veJoin(el, cheDo, ds[i]);
+  const nutChay = el.querySelector('.sd-chay'), nutBuoc = el.querySelector('.sd-buoc');
+  let key, ds, i = 0, hen = null;
+  const dung = () => { clearTimeout(hen); hen = null; nutChay.textContent = '▶ Chạy'; };
+  const hien = () => {
+    ve(el, ds[i], key);
+    el.querySelector('.sd-cap').innerHTML = ds[i].cap;
     el.querySelector('.sd-dem').textContent = `Bước ${i + 1}/${ds.length}`;
-    el.querySelector('.sd-buoc').disabled = i === ds.length - 1;
+    nutBuoc.disabled = i === ds.length - 1;
   };
-  const chon = key => {
+  const chon = k => {
     dung();
-    cheDo = key; ds = khungJoin(key); i = 0;
-    el.querySelector('.sd-sql').innerHTML = CHE_DO[key].sql;
-    el.querySelectorAll('.sd-tab button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cheDo === key)));
-    ve();
+    key = k; ds = cheDo[k].khung(); i = 0;
+    el.querySelectorAll('.sd-tab button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cheDo === k)));
+    hien();
   };
   const tuChay = () => {
     if (i >= ds.length - 1) return dung();
-    i++; ve();
+    i++; hien();
     hen = setTimeout(tuChay, NHIP);
   };
 
-  el.querySelector('.sd-tab').addEventListener('click', e => {
+  el.querySelector('.sd-tab')?.addEventListener('click', e => {
     const b = e.target.closest('button'); if (b) chon(b.dataset.cheDo);
   });
-  el.querySelector('.sd-chay').addEventListener('click', () => {
+  nutChay.addEventListener('click', () => {
     if (hen) return dung();
     // Người đã tắt hiệu ứng chuyển động: nhảy thẳng tới kết quả, muốn xem kỹ thì bấm "Từng bước".
-    if (giamChuyenDong.matches) { i = ds.length - 1; return ve(); }
-    i = 0; ve();
-    el.querySelector('.sd-chay').textContent = '⏸ Dừng';
+    if (giamChuyenDong.matches) { i = ds.length - 1; return hien(); }
+    i = 0; hien();
+    nutChay.textContent = '⏸ Dừng';
     hen = setTimeout(tuChay, NHIP);
   });
-  el.querySelector('.sd-buoc').addEventListener('click', () => {
+  nutBuoc.addEventListener('click', () => {
     dung();
-    if (i < ds.length - 1) { i++; ve(); }
+    if (i < ds.length - 1) { i++; hien(); }
   });
 
-  chon('inner');
+  chon(keys[0]);
 }
 
-const SO_DO = { join: joinWidget };
+const joinWidget = el => trinhChieu(el, {
+  tieuDe: '👀 Xem database ghép bảng',
+  cheDo: Object.fromEntries(Object.entries(CHE_DO).map(([key, c]) => [key, { nhan: c.nhan, khung: () => khungJoin(key) }])),
+  san: `<pre class="code sd-sql"></pre>
+    <div class="sd-san">
+      <div class="sd-don"></div><div class="sd-noi" aria-hidden="true">⟷</div><div class="sd-vd"></div>
+      <div class="sd-mui" aria-hidden="true">→</div><div class="sd-kq"></div>
+    </div>`,
+  ve: (el, k, key) => { el.querySelector('.sd-sql').innerHTML = CHE_DO[key].sql; veJoin(el, key, k); }
+});
+
+// ── Git: Branch và Merge ──
+// Đồ thị commit vẽ bằng SVG. Cột = thứ tự thời gian, làn 0 = main, làn 1 = nhánh.
+// Cùng ví dụ với trang Branch/Merge: nhánh them-nut-danh-gia.
+const NHANH = 'them-nut-danh-gia';
+
+// Mô hình repo tối giản. anh() chụp một khung hình và đánh dấu thứ gì mới so với khung trước,
+// để chỉ thứ đó có hiệu ứng.
+function taoRepo() {
+  const r = { commits: [], refs: {}, head: 'main', cho: null };
+  let truoc = null;
+  r.commit = (id, msg, col, lan, cha, them) => { r.commits.push({ id, msg, col, lan, cha, them }); };
+  r.anh = o => {
+    const k = structuredClone({ commits: r.commits, refs: r.refs, head: r.head, cho: r.cho });
+    k.cmMoi = k.commits.filter(c => truoc && !truoc.commits.some(t => t.id === c.id)).map(c => c.id);
+    k.refMoi = Object.keys(k.refs).filter(n => truoc && truoc.refs[n] !== k.refs[n]);
+    truoc = k;
+    return Object.assign(k, o);
+  };
+  return r;
+}
+
+const COT = 70, X0 = 30, Y_LAN = [78, 142];
+
+function veDoThi(k) {
+  const tim = id => k.commits.find(c => c.id === id) || (k.cho?.id === id ? k.cho : null);
+  const xy = c => [X0 + c.col * COT, Y_LAN[c.lan]];
+  const tatCa = [...k.commits, ...(k.cho ? [{ ...k.cho, cho: true }] : [])];
+
+  const canh = tatCa.flatMap(c => c.cha.map(id => {
+    const [x1, y1] = xy(tim(id)), [x2, y2] = xy(c);
+    const d = y1 === y2 ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}C${x1 + COT * .6} ${y1} ${x2 - COT * .6} ${y2} ${x2} ${y2}`;
+    const cls = ['sd-canh', `lan${Math.max(tim(id).lan, c.lan)}`, c.cho && 'cho', k.cmMoi.includes(c.id) && 'moi'].filter(Boolean).join(' ');
+    return `<path class="${cls}" d="${d}" pathLength="1"/>`;
+  })).join('');
+
+  const nut = tatCa.map(c => {
+    const [x, y] = xy(c);
+    const cls = ['sd-cm', `lan${c.lan}`, c.cho && 'cho', k.cmMoi.includes(c.id) && 'moi'].filter(Boolean).join(' ');
+    const yMsg = c.lan === 0 ? y - 22 : y + 28;
+    return `<g class="${cls}" data-commit="${c.id}"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y}">${c.cho ? '?' : c.id}</text>
+      <text class="sd-msg" x="${x}" y="${yMsg}">${esc(c.msg)}</text></g>`;
+  }).join('');
+
+  // Nhãn main nằm trên cùng; nhãn nhánh nằm dưới commit nó trỏ tới.
+  const nhan = Object.entries(k.refs).map(([ten, id]) => {
+    const c = tim(id), [x, y] = xy(c);
+    const chu = (k.head === ten ? '* ' : '') + ten;
+    const w = chu.length * 7.2 + 14;
+    const yNhan = ten === 'main' ? 14 : c.lan === 0 ? y + 22 : y + 40;
+    const cls = ['sd-ref', ten === 'main' ? 'main' : 'nhanh', k.head === ten && 'head', k.refMoi.includes(ten) && 'moi'].filter(Boolean).join(' ');
+    return `<g class="${cls}" data-ref="${ten}" data-tro="${id}"><rect x="${x - w / 2}" y="${yNhan}" width="${w}" height="20" rx="10"/><text x="${x}" y="${yNhan + 10}">${esc(chu)}</text></g>`;
+  }).join('');
+
+  const moTa = Object.entries(k.refs).map(([ten, id]) => `${ten} ở ${id}`).join(', ') + `, đang đứng ở ${k.head}`;
+  return `<svg viewBox="0 0 420 206" role="img" aria-label="Đồ thị commit: ${esc(moTa)}">${canh}${nut}${nhan}</svg>`;
+}
+
+// Các commit mà HEAD "nhìn thấy": tổ tiên của commit HEAD đang trỏ tới, theo thứ tự thời gian.
+function tinhNang(k) {
+  const thay = new Set(), hang = [k.refs[k.head]];
+  while (hang.length) {
+    const id = hang.pop(); if (thay.has(id)) continue;
+    thay.add(id); hang.push(...k.commits.find(c => c.id === id).cha);
+  }
+  return k.commits.filter(c => thay.has(c.id) && c.them).sort((a, b) => a.col - b.col);
+}
+
+function veGit(el, k) {
+  el.querySelector('.sd-do-thi').innerHTML = veDoThi(k);
+  el.querySelector('.sd-lenh').innerHTML = k.lenh
+    ? `<span class="sd-dau-lenh">$</span> ${esc(k.lenh)}${k.ra ? `\n<span class="c">${esc(k.ra)}</span>` : ''}`
+    : '<span class="c"># chưa gõ lệnh nào</span>';
+
+  const nhanh = Object.keys(k.refs).sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : 0))
+    .map(n => (n === k.head ? '* ' : '  ') + n).join('\n');
+  el.querySelector('.sd-file').innerHTML = k.file
+    ? `<p class="sd-file-ten">${k.file.ten}</p><pre>${k.file.dong.map(([cls, d]) => `<span class="${cls}">${esc(d)}</span>`).join('')}</pre>`
+    : `<p class="sd-file-ten">Folder đang thấy <small>(đứng ở ${esc(k.head)})</small></p>
+       <ul>${tinhNang(k).map(c => `<li class="${k.cmMoi.includes(c.id) || k.moiFolder ? 'moi' : ''}">✓ ${esc(c.them)} <small>${c.id}</small></li>`).join('')}</ul>
+       <p class="sd-file-ten">git branch</p><pre>${esc(nhanh)}</pre>`;
+}
+
+const SAN_GIT = `<div class="sd-do-thi"></div>
+    <div class="sd-duoi"><pre class="code sd-lenh"></pre><div class="sd-file"></div></div>`;
+
+function khungBranch() {
+  const r = taoRepo(), ds = [], chup = o => ds.push(r.anh(o));
+  r.commit('C1', 'Tạo trang', 0, 0, [], 'Trang chủ');
+  r.commit('C2', 'Tìm kiếm', 1, 0, ['C1'], 'Ô tìm kiếm');
+  r.refs.main = 'C2';
+  chup({ cap: 'Dự án có 2 commit trên <code>main</code>. <b>main</b> không phải cái thùng chứa code, nó chỉ là <b>một cái nhãn</b> dán vào commit mới nhất.' });
+
+  r.refs[NHANH] = 'C2'; r.head = NHANH;
+  chup({ lenh: `git switch -c ${NHANH}`, ra: `Switched to a new branch '${NHANH}'`,
+    cap: 'Tạo nhánh = <b>dán thêm một nhãn</b> vào đúng commit đang đứng. Không copy file nào, chưa tới một giây. Dấu <code>*</code> chuyển sang nhánh mới.' });
+
+  r.commit('A1', 'Vẽ nút', 2, 1, ['C2'], 'Nút đánh giá'); r.refs[NHANH] = 'A1';
+  chup({ lenh: 'git commit -m "Vẽ nút đánh giá"',
+    cap: `Commit trên nhánh: nhãn <b>${NHANH}</b> nhích lên theo commit mới. Nhãn <b>main</b> đứng yên.` });
+
+  r.commit('A2', 'Lưu số sao', 3, 1, ['A1'], 'Lưu số sao'); r.refs[NHANH] = 'A2';
+  chup({ lenh: 'git commit -m "Lưu số sao"', cap: 'Thêm một commit nữa. main vẫn chưa biết gì về nút đánh giá.' });
+
+  r.head = 'main';
+  chup({ lenh: 'git switch main', ra: "Switched to branch 'main'", moiFolder: true,
+    cap: 'Quay về main: folder trở lại đúng như C2, <b>không còn nút đánh giá</b>. Hai commit trên nhánh vẫn nằm đó, không mất gì.' });
+
+  r.commit('C3', 'Sửa chân trang', 4, 0, ['C2'], 'Sửa chân trang'); r.refs.main = 'C3';
+  chup({ lenh: 'git commit -m "Sửa chân trang"',
+    cap: 'Trong lúc đó main cũng đi tiếp. Hai nhánh giờ tách ra hai hướng. Muốn gộp lại thì cần <a href="../merge/">Merge</a>.' });
+  return ds;
+}
+
+const DONG_MAIN = "brief: 'Gộp thay đổi từ nhánh này vào nhánh kia.'";
+const DONG_NHANH = "brief: 'Trộn hai nhánh làm một.'";
+
+function khungMerge(loai) {
+  const r = taoRepo(), ds = [], chup = o => ds.push(r.anh(o));
+  const xd = loai === 'xung-dot';
+  r.commit('C1', 'Tạo trang', 0, 0, [], 'Trang chủ');
+  r.commit('C2', 'Tìm kiếm', 1, 0, ['C1'], 'Ô tìm kiếm');
+  r.commit('A1', 'Vẽ nút', 2, 1, ['C2'], 'Nút đánh giá');
+  r.commit('A2', xd ? 'Sửa brief' : 'Lưu số sao', 3, 1, ['A1'], xd ? null : 'Lưu số sao');
+  r.commit('C3', xd ? 'Sửa brief' : 'Sửa chân trang', 4, 0, ['C2'], xd ? null : 'Sửa chân trang');
+  r.refs = { main: 'C3', [NHANH]: 'A2' };
+  const haiBan = { ten: 'terms.js, cùng một dòng ở hai nơi', dong: [['c', '# trên main (C3)'], ['a', DONG_MAIN], ['c', `# trên ${NHANH} (A2)`], ['b', DONG_NHANH]] };
+
+  if (!xd) {
+    chup({ cap: `Đang đứng ở main. main có C3 (sửa chân trang), ${NHANH} có A1, A2 (nút đánh giá). <b>Hai bên sửa hai chỗ khác nhau.</b>` });
+    r.commit('M', 'Merge', 5, 0, ['C3', 'A2'], null); r.refs.main = 'M';
+    chup({ lenh: `git merge ${NHANH}`, ra: "Merge made by the 'ort' strategy.", moiFolder: true,
+      cap: 'Không đụng nhau nên Git <b>tự gộp được</b>. Nó tạo một <b>commit gộp</b> (M) có hai cha là C3 và A2. Folder trên main giờ có đủ cả hai phần.' });
+    delete r.refs[NHANH];
+    chup({ lenh: `git branch -d ${NHANH}`, ra: `Deleted branch ${NHANH} (was A2).`,
+      cap: 'Nhánh xong việc thì xoá. Xoá nhánh chỉ là <b>gỡ nhãn</b>: A1, A2 vẫn nằm nguyên trong lịch sử của main.' });
+  } else {
+    chup({ file: haiBan, cap: `Lần này cả main (C3) lẫn ${NHANH} (A2) <b>cùng sửa một dòng</b> trong <code>terms.js</code>, mỗi bên một câu khác nhau.` });
+    r.cho = { id: 'M', msg: 'đang chờ…', col: 5, lan: 0, cha: ['C3', 'A2'] };
+    chup({ lenh: `git merge ${NHANH}`, ra: 'CONFLICT (content): Merge conflict in terms.js\nAutomatic merge failed; fix conflicts and then commit the result.',
+      file: { ten: 'terms.js, Git ghi cả hai bản vào file', dong: [['xd', '<<<<<<< HEAD'], ['a', DONG_MAIN], ['xd', '======='], ['b', DONG_NHANH], ['xd', `>>>>>>> ${NHANH}`]] },
+      cap: 'Git <b>không đoán</b> câu nào đúng. Nó dừng lại giữa chừng, ghi cả hai bản vào file, đánh dấu bằng <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> và <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, rồi chờ bạn.' });
+    chup({ lenh: '# mở terms.js, sửa bằng tay',
+      file: { ten: 'terms.js, sau khi bạn sửa', dong: [['ok', DONG_MAIN]] },
+      cap: 'Bạn đọc cả hai, <b>giữ lại câu đúng, xoá ba dòng đánh dấu</b>. Git vẫn đang chờ: lần gộp chưa xong cho tới khi bạn commit.' });
+    r.cho = null;
+    r.commit('M', 'Merge', 5, 0, ['C3', 'A2'], null); r.refs.main = 'M';
+    chup({ lenh: 'git add -A && git commit', ra: `[main M] Merge branch '${NHANH}'`,
+      file: { ten: 'terms.js trên main', dong: [['ok', DONG_MAIN]] },
+      cap: 'Commit là xong. Commit gộp M ghi lại cả hai nhánh <b>và</b> cách bạn chọn khi hai bên xung đột.' });
+  }
+  return ds;
+}
+
+const branchWidget = el => trinhChieu(el, {
+  tieuDe: '👀 Xem nhánh hoạt động thế nào',
+  cheDo: { branch: { nhan: 'Branch', khung: khungBranch } },
+  san: SAN_GIT,
+  ve: veGit
+});
+
+const mergeWidget = el => trinhChieu(el, {
+  tieuDe: '👀 Xem Git gộp nhánh',
+  cheDo: {
+    'khac-cho': { nhan: 'Sửa hai chỗ khác nhau', khung: () => khungMerge('khac-cho') },
+    'xung-dot': { nhan: 'Cùng sửa một dòng', khung: () => khungMerge('xung-dot') }
+  },
+  san: SAN_GIT,
+  ve: veGit
+});
+
+const SO_DO = { join: joinWidget, branch: branchWidget, merge: mergeWidget };
 for (const el of document.querySelectorAll('.so-do[data-so-do]')) SO_DO[el.dataset.soDo]?.(el);
