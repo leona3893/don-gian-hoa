@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://leona3893.github.io/don-gian-hoa/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://leona3893.github.io/don-gian-hoa/lo-trinh/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/lo-trinh/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/so-sanh/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/so-sanh/mock-va-stub/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/so-sanh/smoke-test-va-sanity-test/</loc><lastmod>2026-12-08</lastmod></url>
@@ -139,6 +139,13 @@
   <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/qa/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/async/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/await/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/variable/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/function/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/parameter/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/return/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/object/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/array/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://leona3893.github.io/don-gian-hoa/thuat-ngu/module/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/bao-mat/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/gioi-thieu/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://leona3893.github.io/don-gian-hoa/thuc-hanh/</loc><lastmod>2026-12-07</lastmod></url>

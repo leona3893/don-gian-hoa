@@ -281,6 +281,27 @@ export const HINH = {
 // đồng hồ cát
 'await': `<line x1="-80" y1="-120" x2="80" y2="-120"/><line x1="-80" y1="120" x2="80" y2="120"/><path d="M-66,-120 Q-66,-30 0,0 Q66,-30 66,-120"/><path d="M-66,120 Q-66,30 0,0 Q66,30 66,120"/><path d="M-40,110 Q0,70 40,110 Z" fill="${LIME}" stroke="none"/>`,
 
+// hũ có nắp và nhãn dán
+'Variable': `<rect x="-92" y="-118" width="184" height="34" rx="8"/><rect x="-80" y="-84" width="160" height="200" rx="22"/><rect x="-54" y="-14" width="108" height="60" rx="6"/>`,
+
+// nguyên liệu vào, công thức, món ra
+'Function': `<line x1="-128" y1="0" x2="-72" y2="0"/><path d="M-88,-16 L-72,0 L-88,16"/><rect x="-62" y="-74" width="124" height="148" rx="14"/><line x1="-34" y1="-34" x2="34" y2="-34"/><line x1="-34" y1="0" x2="34" y2="0"/><line x1="-34" y1="34" x2="12" y2="34"/><line x1="62" y1="0" x2="126" y2="0"/><path d="M110,-16 L126,0 L110,16"/>`,
+
+// mẫu đơn có chỗ trống
+'Parameter': `<rect x="-100" y="-122" width="200" height="244" rx="12"/><line x1="-70" y1="-66" x2="-26" y2="-66"/><line x1="-6" y1="-66" x2="70" y2="-66" stroke-dasharray="10 9"/><line x1="-70" y1="-6" x2="-26" y2="-6"/><line x1="-6" y1="-6" x2="70" y2="-6" stroke-dasharray="10 9"/><line x1="-70" y1="54" x2="-26" y2="54"/><line x1="-6" y1="54" x2="70" y2="54" stroke-dasharray="10 9"/>`,
+
+// mũi tên quay đầu trả về
+'Return': `<path d="M-110,-60 L50,-60 Q112,-60 112,0 Q112,60 50,60 L-90,60"/><path d="M-62,32 L-92,60 L-62,88"/>`,
+
+// danh thiếp
+'Object': `<rect x="-126" y="-82" width="252" height="164" rx="14"/><circle cx="-70" cy="-20" r="28"/><line x1="-20" y1="-40" x2="94" y2="-40"/><line x1="-20" y1="-4" x2="60" y2="-4"/><line x1="-96" y1="46" x2="96" y2="46"/>`,
+
+// dãy tủ gửi đồ, tủ đầu được tô
+'Array': `<rect x="-126" y="-70" width="56" height="140" rx="6" fill="${LIME}" fill-opacity=".25"/><rect x="-62" y="-70" width="56" height="140" rx="6"/><rect x="2" y="-70" width="56" height="140" rx="6"/><rect x="66" y="-70" width="56" height="140" rx="6"/><circle cx="-84" cy="0" r="5"/><circle cx="-20" cy="0" r="5"/><circle cx="44" cy="0" r="5"/><circle cx="108" cy="0" r="5"/>`,
+
+// các khối ghép
+'Module': `<rect x="-112" y="14" width="104" height="72" rx="8"/><rect x="8" y="14" width="104" height="72" rx="8"/><rect x="-52" y="-74" width="104" height="72" rx="8"/><circle cx="-26" cy="-90" r="10"/><circle cx="26" cy="-90" r="10"/><circle cx="-86" cy="-2" r="10"/><circle cx="86" cy="-2" r="10"/>`,
+
 // ═══════════ TRANG CHUNG ═══════════
 
 '_home': `<path d="M-112,-78 h224 a22,22 0 0 1 22,22 v96 a22,22 0 0 1 -22,22 h-138 l-46,46 v-46 h-40 a22,22 0 0 1 -22,-22 v-96 a22,22 0 0 1 22,-22 z"/><circle cx="-54" cy="-8" r="9" fill="${LIME}" stroke="none"/><circle cx="0" cy="-8" r="9" fill="${LIME}" stroke="none"/><circle cx="54" cy="-8" r="9" fill="${LIME}" stroke="none"/>`,

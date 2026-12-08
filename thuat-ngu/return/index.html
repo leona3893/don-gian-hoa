@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Return là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="Return là gì? return kết thúc hàm và đưa một giá trị về chỗ gọi. Chỗ gọi có thể cất giá trị đó vào biến để dùng tiếp. Hàm không có return thì trả về…" />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/return/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Return là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="Return là gì? return kết thúc hàm và đưa một giá trị về chỗ gọi. Chỗ gọi có thể cất giá trị đó vào biến để dùng tiếp. Hàm không có return thì trả về…" />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/return/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/return.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/return.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"Return","description":"return kết thúc hàm và đưa một giá trị về chỗ gọi. Chỗ gọi có thể cất giá trị đó vào biến để dùng tiếp. Hàm không có return thì trả về undefined — nghĩa là “không có gì”.","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/return/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"Return","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/return/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › Return</nav>
+    <article class="article">
+      <span class="tag">Code</span><a class="badge-moc" href="../../lo-trinh/#nen-tang-2">Mốc 2 · Đọc hiểu được</a>
+      <h1>↩️ Return là gì?</h1>
+      <p class="brief">Thứ hàm gửi trả lại cho chỗ đã gọi nó.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">return kết thúc hàm và đưa một giá trị về chỗ gọi. Chỗ gọi có thể cất giá trị đó vào biến để dùng tiếp. Hàm không có return thì trả về undefined — nghĩa là “không có gì”.</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Như gửi đồ ở tiệm giặt: bạn đưa đồ bẩn vào (tham số), tiệm làm việc của họ, rồi trả lại túi đồ sạch (return). Tiệm giặt xong mà không trả thì bạn chẳng có gì để mặc.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Tiệm giặt trả đồ xong vẫn mở cửa làm tiếp. <span class="punch">Hàm gặp <code>return</code> là dừng ngay, những dòng phía dưới không bao giờ chạy.</span></p>
+<p>Lỗi hay gặp hơn thì ngược lại: <strong>quên return</strong>. Hàm tính đúng hết nhưng không gửi kết quả về, chỗ gọi nhận <code>undefined</code>. Trong test nó hiện ra thế này: <code>expect(tinhTong(2, 3)).toBe(5)</code> báo <code>Received: undefined</code>. Phép tính không sai — hàm chỉ quên trả.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code">function tinhTong(gia, soLuong) {
+  const tong = gia * soLuong;
+  return tong;                         <span class="c">// gửi kết quả về, hàm dừng tại đây</span>
+}
+const thanhTien = tinhTong(50000, 2);  <span class="c">// 100000</span>
+
+<span class="c">// Hàm đọc dữ liệu từ trang để so</span>
+async function layTongTien(page) {
+  const chu = await page.getByTestId(<span class="s">'tong-tien'</span>).textContent();  <span class="c">// "250.000 đ"</span>
+  return parseInt(chu.replaceAll(<span class="s">'.'</span>, <span class="s">''</span>));                         <span class="c">// 250000</span>
+}
+expect(await layTongTien(page)).toBe(250000);</pre>
+    <p class="cap">Hàm thao tác (bấm, điền) thường không cần return. Hàm <strong>đọc</strong> hoặc <strong>tính</strong> thì gần như luôn cần.</p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Hàm tính toán: tính tổng tiền mong đợi để đem so</li><li>Hàm đọc dữ liệu từ trang hoặc API về để kiểm tra</li><li>Thoát sớm khi không cần làm tiếp: <code>if (!don) return;</code></li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Lúc trả số, lúc trả chữ, lúc trả null tuỳ trường hợp — chỗ gọi phải đoán</li><li>Hàm vừa sửa dữ liệu vừa trả kết quả — tách thành hai hàm cho rõ</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> trả nhiều giá trị bằng object, hàm async trả về Promise.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 3 — Tự dựng được:</span> Bạn tự đưa được một trang lên mạng, và biết phải sờ vào đâu khi nó không lên.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi một hàm cần trả về cả số dòng lẫn danh sách tên, và bạn không biết gói thế nào.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../function/">Function</a><span>Nơi return đứng ở cuối.</span></li><li><a href="../assertion/">Assertion</a><span>Nơi kết quả trả về được đem ra so.</span></li><li><a href="../await/">await</a><span>Hàm async trả về thì phải await mới lấy được giá trị.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>F12 → Console:
+<pre class="code">function nhanDoi(x) { x * 2 }
+nhanDoi(5)</pre>
+Ra <code>undefined</code>. Thêm <code>return</code> trước <code>x * 2</code> rồi gọi lại. Một chữ, khác hẳn kết quả.</div>
+    
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../phan-hoi.js" defer></script>
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../">Thuật ngữ</a><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a><a href="../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

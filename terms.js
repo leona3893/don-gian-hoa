@@ -95,6 +95,13 @@ export const TERMS = [
   {name:'QA', icon:'🛡️', cat:'Kiểm thử', brief:'Lo chất lượng cả quy trình, không chỉ đi bắt lỗi.', plain:'QA hướng tới ngăn lỗi từ sớm bằng quy trình, tiêu chuẩn và review, khác với việc chỉ kiểm tra sản phẩm sau khi đã làm xong.', analogy:'Như bên an toàn thực phẩm: không chỉ nếm món cuối cùng, mà kiểm cả nguồn nguyên liệu lẫn cách bếp vận hành.', related:['Test Case','Bug','Test Automation']},
   {name:'async', icon:'🏷️', cat:'Code', brief:'Tấm biển treo đầu hàm: “trong này có việc phải chờ”.', plain:'async đặt trước một hàm để báo rằng bên trong có những việc tốn thời gian (mở trang, bấm nút, gọi API). Chỉ hàm có async mới được dùng await bên trong.', analogy:'Như tấm biển trước cửa quán: “Món ở đây nấu tại chỗ, khách vui lòng chờ”. Biển không tự nấu món nào — nó chỉ báo trước rằng trong quán sẽ có chuyện phải chờ.', related:['await','Test Script','Playwright']},
   {name:'await', icon:'⏳', cat:'Code', brief:'“Chờ việc này xong rồi mới xuống dòng.”', plain:'await đặt trước một lệnh tốn thời gian để bắt code đứng chờ lệnh đó xong rồi mới chạy dòng tiếp theo. Thiếu nó, code chạy vượt lên trước khi trình duyệt kịp làm xong.', analogy:'Như ngồi chờ từng món ra rồi mới ăn món tiếp. Không chờ mà gắp luôn thì đĩa còn trống.', related:['async','Assertion','Flaky Test']},
+  {name:'Variable', icon:'🫙', cat:'Code', brief:'Cái tên bạn đặt cho một giá trị để dùng lại về sau.', plain:'Variable (biến) là một cái tên gắn với một giá trị: con số, đoạn chữ, danh sách… Đặt tên một lần, sau đó gọi tên là lấy được giá trị, không phải gõ lại.', analogy:'Như hũ gia vị dán nhãn trong bếp: nhãn ghi “Đường”, trong hũ là đường. Cần đường thì tìm nhãn, không cần nhớ hũ nằm ngăn nào.', related:['Function','Object','Array']},
+  {name:'Function', icon:'🍳', cat:'Code', brief:'Một nhóm lệnh được đặt tên, gọi tên là chạy.', plain:'Function (hàm) gom vài dòng lệnh lại dưới một cái tên. Mỗi lần cần làm việc đó, bạn gọi tên hàm thay vì viết lại từng dòng. Hàm có thể nhận đầu vào (tham số) và trả ra kết quả.', analogy:'Như công thức “pha cà phê sữa” đã viết sẵn: lần sau chỉ cần nói tên món, người pha tự làm đủ các bước. Muốn ít đường hơn thì nói kèm, không cần viết lại công thức.', related:['Parameter','Return','Module']},
+  {name:'Parameter', icon:'🎛️', cat:'Code', brief:'Chỗ trống trong hàm, chờ bạn điền giá trị khi gọi.', plain:'Parameter (tham số) là những cái tên đặt trong ngoặc khi viết hàm, giữ chỗ cho dữ liệu sẽ được đưa vào. Giá trị thật bạn đưa vào lúc gọi hàm thì gọi là argument (đối số).', analogy:'Như mẫu đơn có chỗ trống “Họ tên: ____”. Chữ “Họ tên” in sẵn là parameter; cái tên bạn viết vào mỗi lần điền là argument.', related:['Function','Return','Query']},
+  {name:'Return', icon:'↩️', cat:'Code', brief:'Thứ hàm gửi trả lại cho chỗ đã gọi nó.', plain:'return kết thúc hàm và đưa một giá trị về chỗ gọi. Chỗ gọi có thể cất giá trị đó vào biến để dùng tiếp. Hàm không có return thì trả về undefined — nghĩa là “không có gì”.', analogy:'Như gửi đồ ở tiệm giặt: bạn đưa đồ bẩn vào (tham số), tiệm làm việc của họ, rồi trả lại túi đồ sạch (return). Tiệm giặt xong mà không trả thì bạn chẳng có gì để mặc.', related:['Function','Parameter','Assertion']},
+  {name:'Object', icon:'📇', cat:'Code', brief:'Một gói thông tin về cùng một thứ, mỗi thông tin có nhãn riêng.', plain:'Object gom nhiều giá trị liên quan vào một chỗ, mỗi giá trị đi kèm một cái tên (key). Thay vì 5 biến rời cho một người dùng, bạn có một object nguoiDung với ten, email, diaChi… bên trong.', analogy:'Như tấm danh thiếp: một tấm, nhiều dòng, dòng nào cũng có nhãn — Tên, Chức vụ, Điện thoại. Muốn số điện thoại thì nhìn đúng dòng có nhãn đó.', related:['JSON','Array','Variable']},
+  {name:'Array', icon:'🔢', cat:'Code', brief:'Một danh sách xếp theo thứ tự, đếm từ số 0.', plain:'Array (mảng) chứa nhiều giá trị theo thứ tự trong một biến duy nhất. Mỗi phần tử có một số thứ tự (index) bắt đầu từ 0, và mảng biết mình dài bao nhiêu (length).', analogy:'Như dãy tủ gửi đồ ở siêu thị đánh số liền nhau. Muốn lấy đồ thì nói số tủ — chỉ có điều dãy tủ này đánh số từ 0.', related:['Object','JSON','Test Data']},
+  {name:'Module', icon:'🧱', cat:'Code', brief:'Một file code tự lo một việc, cho file khác mượn qua import.', plain:'Module là một file chứa code (hàm, biến, dữ liệu) và tự chọn cho bên ngoài dùng phần nào bằng export. File khác muốn dùng thì import đúng phần đó về.', analogy:'Như các khoa trong bệnh viện: khoa xét nghiệm tự lo việc của mình, chỉ mở một ô cửa nhận mẫu và trả kết quả. Khoa khác không cần biết bên trong làm gì, chỉ cần biết đưa gì vào ô cửa.', related:['Function','npm','Page Object Model']},
 ];
 
 export const ALIASES = {
@@ -156,7 +163,14 @@ export const ALIASES = {
   'Status Code':'ma trang thai http 200 404 500 ma loi',
   'Load Test':'kiem thu tai kiem thu hieu nang stress test',
   'Visual Testing':'kiem thu giao dien so sanh anh visual regression',
-  'QA':'dam bao chat luong quality assurance tester'
+  'QA':'dam bao chat luong quality assurance tester',
+  'Variable':'bien let const var khai bao bien',
+  'Function':'ham goi ham phuong thuc method',
+  'Parameter':'tham so doi so argument param',
+  'Return':'tra ve gia tri tra ve ket qua cua ham',
+  'Object':'doi tuong key value thuoc tinh property',
+  'Array':'mang danh sach index phan tu cua mang',
+  'Module':'mo dun import export file dung chung'
 };
 
 // Thẻ "Hôm nay hiểu nhanh" trên trang chủ xoay vòng qua toàn bộ thuật ngữ,

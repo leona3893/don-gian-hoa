@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Object là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="Object là gì? Object gom nhiều giá trị liên quan vào một chỗ, mỗi giá trị đi kèm một cái tên (key). Thay vì 5 biến rời cho một người dùng, bạn có một…" />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/object/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Object là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="Object là gì? Object gom nhiều giá trị liên quan vào một chỗ, mỗi giá trị đi kèm một cái tên (key). Thay vì 5 biến rời cho một người dùng, bạn có một…" />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/object/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/object.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/object.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"Object","description":"Object gom nhiều giá trị liên quan vào một chỗ, mỗi giá trị đi kèm một cái tên (key). Thay vì 5 biến rời cho một người dùng, bạn có một object nguoiDung với ten, email, diaChi… bên trong.","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/object/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"Object","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/object/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › Object</nav>
+    <article class="article">
+      <span class="tag">Code</span><a class="badge-moc" href="../../lo-trinh/#nen-tang-2">Mốc 2 · Đọc hiểu được</a>
+      <h1>📇 Object là gì?</h1>
+      <p class="brief">Một gói thông tin về cùng một thứ, mỗi thông tin có nhãn riêng.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">Object gom nhiều giá trị liên quan vào một chỗ, mỗi giá trị đi kèm một cái tên (key). Thay vì 5 biến rời cho một người dùng, bạn có một object nguoiDung với ten, email, diaChi… bên trong.</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Như tấm danh thiếp: một tấm, nhiều dòng, dòng nào cũng có nhãn — Tên, Chức vụ, Điện thoại. Muốn số điện thoại thì nhìn đúng dòng có nhãn đó.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Danh thiếp in sai thì nhìn vào là thấy dòng sai. <span class="punch">Object gõ sai tên nhãn thì không ai báo — JavaScript trả về <code>undefined</code> như thể dòng đó chưa từng có.</span></p>
+<p><code>nguoiDung.emial</code> (gõ nhầm) không phải lỗi, chỉ là <code>undefined</code>. Vì vậy test nên kiểm tra cả “có trường này không”, không chỉ “giá trị có đúng không”. Và hai object nội dung y hệt nhau vẫn <strong>không bằng nhau</strong> khi so bằng <code>toBe</code> — muốn so nội dung phải dùng <code>toEqual</code>.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code">const nguoiDung = {
+  ten: <span class="s">'Na'</span>,
+  email: <span class="s">'na@vd.com'</span>,
+  diaChi: { thanhPho: <span class="s">'Đà Nẵng'</span> }     <span class="c">// object lồng trong object</span>
+};
+
+nguoiDung.email              <span class="c">// 'na@vd.com'</span>
+nguoiDung.diaChi.thanhPho    <span class="c">// 'Đà Nẵng'</span>
+nguoiDung.sdt                <span class="c">// undefined — không có, cũng không báo lỗi</span>
+
+expect({ ten: <span class="s">'Na'</span> }).toEqual({ ten: <span class="s">'Na'</span> });   <span class="c">// ✓ so nội dung</span>
+expect({ ten: <span class="s">'Na'</span> }).toBe({ ten: <span class="s">'Na'</span> });      <span class="c">// ✗ hai gói khác nhau</span></pre>
+    <p class="cap">Response API trả về chính là một object viết dưới dạng JSON. <strong>Đọc được object là đọc được response.</strong></p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Dữ liệu của một người dùng, một đơn hàng, một sản phẩm</li><li>Test data nhiều trường: <code>const donMau = { sanPham, soLuong, diaChi }</code></li><li>Đưa nhiều tham số có tên rõ ràng vào một hàm</li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Danh sách nhiều thứ cùng loại — dùng Array</li><li>So hai object bằng <code>===</code> hay <code>toBe</code> — luôn sai dù nội dung y hệt</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> destructuring, spread (...), class, sao chép nông và sâu.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 3 — Tự dựng được:</span> Bạn tự đưa được một trang lên mạng, và biết phải sờ vào đâu khi nó không lên.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi bạn thắc mắc vì sao hàm test viết là <code>async ({ page }) =&gt;</code> — có ngoặc nhọn bên trong ngoặc tròn.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../json/">JSON</a><span>Object viết ra chữ để gửi qua mạng.</span></li><li><a href="../array/">Array</a><span>Khi cần nhiều object xếp thành danh sách.</span></li><li><a href="../assertion/">Assertion</a><span>toEqual hay toBe — chọn sai là test hỏng oan.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>F12 → tab Network, tải lại trang, bấm một request có chữ <code>json</code> rồi chọn tab Preview. Dòng nào có dấu ▶ là một object (hoặc một mảng) lồng bên trong — bấm để mở ra như mở từng ngăn kéo.</div>
+    
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../phan-hoi.js" defer></script>
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../">Thuật ngữ</a><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a><a href="../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

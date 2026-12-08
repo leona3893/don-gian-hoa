@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="Module là gì? Module là một file chứa code (hàm, biến, dữ liệu) và tự chọn cho bên ngoài dùng phần nào bằng export. File khác muốn dùng thì import đúng…" />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/module/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Module là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="Module là gì? Module là một file chứa code (hàm, biến, dữ liệu) và tự chọn cho bên ngoài dùng phần nào bằng export. File khác muốn dùng thì import đúng…" />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/module/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/module.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/module.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"Module","description":"Module là một file chứa code (hàm, biến, dữ liệu) và tự chọn cho bên ngoài dùng phần nào bằng export. File khác muốn dùng thì import đúng phần đó về.","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/module/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"Module","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/module/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › Module</nav>
+    <article class="article">
+      <span class="tag">Code</span><a class="badge-moc" href="../../lo-trinh/#nen-tang-2">Mốc 2 · Đọc hiểu được</a>
+      <h1>🧱 Module là gì?</h1>
+      <p class="brief">Một file code tự lo một việc, cho file khác mượn qua import.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">Module là một file chứa code (hàm, biến, dữ liệu) và tự chọn cho bên ngoài dùng phần nào bằng export. File khác muốn dùng thì import đúng phần đó về.</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Như các khoa trong bệnh viện: khoa xét nghiệm tự lo việc của mình, chỉ mở một ô cửa nhận mẫu và trả kết quả. Khoa khác không cần biết bên trong làm gì, chỉ cần biết đưa gì vào ô cửa.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Các khoa trong bệnh viện mỗi khoa một việc, khoa này đóng cửa khoa kia vẫn chạy. <span class="punch">Module thì níu nhau: sửa một file, mười file import nó cùng bị ảnh hưởng.</span></p>
+<p>Đó là lý do một thay đổi “nhỏ” ở file dùng chung (hàm đăng nhập, file cấu hình) có thể làm đỏ cả trăm test. Khi review một thay đổi, câu tester nên hỏi dev là: “file này còn được import ở đâu nữa?” — câu trả lời chính là phạm vi cần test lại.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code"><span class="c">// tien-ich/dang-nhap.js — một module</span>
+export async function dangNhap(page, email, matKhau) { … }
+export const TAI_KHOAN_MAU = { email: <span class="s">'na@vd.com'</span>, matKhau: <span class="s">'MatKhau#1'</span> };
+
+<span class="c">// tests/gio-hang.spec.js — mượn về dùng</span>
+import { test, expect } from <span class="s">'@playwright/test'</span>;                    <span class="c">// module của thư viện</span>
+import { dangNhap, TAI_KHOAN_MAU } from <span class="s">'../tien-ich/dang-nhap.js'</span>;  <span class="c">// module của dự án</span></pre>
+    <p class="cap">Dòng <code>import</code> mở đầu mọi file test Playwright cũng là mượn từ một module — module của chính Playwright.</p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Hàm dùng chung cho nhiều file test (đăng nhập, tạo dữ liệu)</li><li>Dữ liệu mẫu, cấu hình môi trường (URL, tài khoản test)</li><li>Page Object: mỗi trang một module</li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Tách mỗi hàm 3 dòng thành một file riêng — nhảy qua lại giữa các file còn mỏi hơn đọc</li><li>Hai module import lẫn nhau (A cần B, B cần A) — dễ gặp lỗi khó hiểu lúc chạy</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> export default, CommonJS (require) và ES module (import), tự đóng gói thành package npm.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 3 — Tự dựng được:</span> Bạn tự đưa được một trang lên mạng, và biết phải sờ vào đâu khi nó không lên.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi bạn gặp lỗi <code>Cannot use import statement outside a module</code> và không hiểu vì sao cùng là JavaScript mà chỗ này dùng được, chỗ kia không.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../npm/">npm</a><span>Kho module của người khác, tải về để import.</span></li><li><a href="../page-object-model/">Page Object Model</a><span>Cách chia module cho test giao diện.</span></li><li><a href="../regression-test/">Regression Test</a><span>Sửa một module dùng chung thì phải chạy lại những gì.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>Mở một file test bất kỳ, đọc các dòng <code>import</code> ở đầu. Với mỗi dòng, tự trả lời: phần này mượn từ thư viện ngoài (tên không có <code>./</code>) hay từ một file trong chính dự án (có <code>./</code> hoặc <code>../</code>)?</div>
+    
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../phan-hoi.js" defer></script>
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../">Thuật ngữ</a><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a><a href="../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

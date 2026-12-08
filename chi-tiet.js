@@ -820,6 +820,176 @@ expect(page.locator(<span class="s">'#empty'</span>)).toBeVisible();            
         {ten:'Flaky Test', vi:'Hậu quả kinh điển của quên await.'}],
   try:`Trong một test đang xanh, xoá <code>await</code> trước một dòng <code>expect</code>, sửa giá trị mong đợi cho sai (ví dụ 81 thành 999) rồi chạy. Nếu test vẫn xanh — bạn vừa thấy “xanh giả” bằng mắt mình. Gõ lại await và chạy lần nữa.`},
 
+'Variable': { moc:1,
+  leak:`<p>Hũ gia vị thì mỗi hũ đựng đồ của riêng nó. <span class="punch">Biến không phải cái hũ — nó là cái nhãn, và hai nhãn có thể dán lên cùng một món đồ.</span></p>
+<p>Với danh sách hay object, <code>const b = a</code> không tạo bản sao: a và b cùng chỉ vào một thứ, sửa qua b thì a cũng đổi. Cũng vì vậy mà <code>const</code> không có nghĩa là “không đổi được”: <code>const gio = []</code> rồi <code>gio.push('Áo')</code> vẫn chạy bình thường — const chỉ cấm bóc nhãn <code>gio</code> dán sang thứ khác.</p>`,
+  code:`const email = <span class="s">'na@vd.com'</span>;   <span class="c">// const: gán một lần, không gán lại</span>
+let soLanThu = 0;               <span class="c">// let: gán lại được</span>
+soLanThu = soLanThu + 1;
+
+await page.getByLabel(<span class="s">'Email'</span>).fill(email);
+await page.getByLabel(<span class="s">'Nhập lại email'</span>).fill(email);   <span class="c">// đổi email chỉ cần sửa dòng đầu</span>`,
+  cap:'Trong test, biến giúp <strong>đổi dữ liệu ở một chỗ</strong> thay vì đi sửa từng dòng.',
+  yes:['Giá trị dùng nhiều lần trong một test (email, mã đơn)','Kết quả cần giữ lại để so sau (số dòng trước khi bấm thêm)','Đặt tên cho một con số khó hiểu: <code>const CHO_THANH_TOAN = 30000</code>'],
+  no:['Dùng <code>var</code> trong code mới — cách viết cũ, dễ sinh lỗi khó thấy. Mặc định dùng <code>const</code>, cần gán lại mới dùng <code>let</code>','Đặt tên kiểu <code>a</code>, <code>x1</code>, <code>temp</code> — ba tuần sau chính bạn cũng không hiểu'],
+  notYet:{gi:'phạm vi của biến (scope), sao chép nông và sao chép sâu', toiMoc:3,
+    dauHieu:'Khi bạn sửa dữ liệu ở test này mà test khác cũng bị đổi theo, không rõ vì sao.'},
+  next:[{ten:'Function', vi:'Nơi biến được đưa vào và trả ra.'},
+        {ten:'Object', vi:'Khi một biến cần chứa nhiều thông tin cùng lúc.'},
+        {ten:'Test Data', vi:'Dữ liệu test thường được giữ trong biến.'}],
+  try:`F12 → Console, gõ từng dòng:
+<pre class="code">const a = [<span class="s">'Áo'</span>];
+const b = a;
+b.push(<span class="s">'Mũ'</span>);
+a</pre>
+Console in ra <code>['Áo', 'Mũ']</code> dù bạn chỉ sửa b. Hai cái nhãn, một món đồ.`},
+
+'Function': { moc:1,
+  leak:`<p>Công thức nấu ăn đọc hết là biết sẽ ra món gì. <span class="punch">Hàm thì đọc mỗi cái tên không biết nó còn làm gì sau lưng bạn.</span></p>
+<p>Hàm tên <code>layDonHang()</code> có thể ngoài việc lấy đơn còn lặng lẽ xoá giỏ hàng hay gửi email — gọi là tác dụng phụ. Tester gặp chuyện này hoài: gọi một hàm “dọn dữ liệu cho test này” mà nó dọn luôn dữ liệu của test khác. Tên hàm là lời hứa, không phải bằng chứng.</p>`,
+  code:`<span class="c">// Viết một lần</span>
+async function dangNhap(page, email, matKhau) {
+  await page.goto(<span class="s">'/dang-nhap'</span>);
+  await page.getByLabel(<span class="s">'Email'</span>).fill(email);
+  await page.getByLabel(<span class="s">'Mật khẩu'</span>).fill(matKhau);
+  await page.getByRole(<span class="s">'button'</span>, { name: <span class="s">'Đăng nhập'</span> }).click();
+}
+
+<span class="c">// Gọi ở bao nhiêu test cũng được</span>
+await dangNhap(page, <span class="s">'na@vd.com'</span>, <span class="s">'MatKhau#1'</span>);`,
+  cap:'Màn đăng nhập đổi tên nút? <strong>Sửa trong hàm một lần</strong>, mọi test gọi nó đều đúng theo.',
+  yes:['Một chuỗi thao tác lặp lại ở nhiều test (đăng nhập, thêm vào giỏ)','Một phép tính cần dùng nhiều chỗ (tính tổng tiền mong đợi)','Đặt tên cho một khối lệnh dài để test đọc như văn xuôi'],
+  no:['Một hàm khổng lồ 200 dòng làm đủ thứ — tách thành nhiều hàm nhỏ, mỗi hàm một việc','Tạo hàm cho việc chỉ xảy ra đúng một lần — viết thẳng ra cho dễ đọc'],
+  notYet:{gi:'arrow function, callback, hàm thuần (pure function), method của class', toiMoc:3,
+    dauHieu:'Khi bạn thấy <code>() =&gt;</code> khắp nơi trong code và không chắc nó khác <code>function</code> ở chỗ nào.'},
+  next:[{ten:'Parameter', vi:'Chỗ trống để đưa dữ liệu vào hàm.'},
+        {ten:'Return', vi:'Cách hàm đưa kết quả trở ra.'},
+        {ten:'Page Object Model', vi:'Gom các hàm của một trang vào một chỗ.'}],
+  try:`Tìm một file test có nhiều test cùng mở đầu bằng mấy dòng giống hệt nhau. Gom mấy dòng đó vào một hàm, thay từng chỗ bằng một lần gọi hàm, rồi chạy lại. Test vẫn xanh mà ngắn hẳn — đó là lý do hàm tồn tại.`},
+
+'Parameter': { moc:2,
+  leak:`<p>Mẫu đơn bỏ trống ô nào thì người nhận thấy ngay. <span class="punch">Gọi hàm thiếu tham số thì JavaScript không đòi — nó lặng lẽ điền <code>undefined</code> rồi chạy tiếp.</span></p>
+<p>Gọi <code>dangNhap(page, 'na@vd.com')</code> mà quên mật khẩu: dòng gọi không báo gì, lỗi chỉ nổ ra ở dòng <code>fill</code> bên trong hàm, cách xa chỗ bạn viết sai. Đảo thứ tự email và mật khẩu còn tệ hơn: không lỗi nào cả, test chỉ đăng nhập thất bại, và bạn đi tìm bug ở nhầm chỗ.</p>`,
+  code:`<span class="c">// parameter: tên giữ chỗ khi VIẾT hàm</span>
+function tinhTong(gia, soLuong, giamGia = 0) {
+  return gia * soLuong - giamGia;
+}
+
+<span class="c">// argument: giá trị thật khi GỌI hàm</span>
+tinhTong(50000, 2);           <span class="c">// 100000 — giamGia lấy mặc định 0</span>
+tinhTong(50000, 2, 10000);    <span class="c">// 90000</span>`,
+  cap:'<strong>Viết</strong> hàm thì gọi là parameter, <strong>gọi</strong> hàm thì gọi là argument. Ngoài đời nhiều người dùng lẫn hai từ — hiểu ý nhau là được.',
+  yes:['Cùng một thao tác nhưng dữ liệu khác nhau (đăng nhập bằng nhiều tài khoản)','Cho phép bỏ trống nhờ giá trị mặc định: <code>giamGia = 0</code>','Từ 4 tham số trở lên thì gom vào một object: <code>taoDon({ sanPham, soLuong, diaChi })</code> — đọc rõ, không sợ sai thứ tự'],
+  no:['Hàm nhận 7 tham số rời theo thứ tự — không ai nhớ nổi cái thứ 5 là gì','Tham số bật tắt kiểu <code>taoDon(true, false, true)</code> — đọc lời gọi không đoán nổi nghĩa'],
+  notYet:{gi:'rest parameter (...), destructuring, truyền một hàm làm tham số (callback)', toiMoc:3,
+    dauHieu:'Khi bạn gặp một hàm nhận cả một hàm khác làm tham số, như <code>page.route(url, route =&gt; …)</code>.'},
+  next:[{ten:'Function', vi:'Nơi tham số sống.'},
+        {ten:'Object', vi:'Gom nhiều tham số vào một gói để khỏi sai thứ tự.'},
+        {ten:'Query', vi:'Tham số trên URL — cùng ý tưởng, khác chỗ đặt.'}],
+  try:`F12 → Console:
+<pre class="code">function chao(ten) { return <span class="s">'Xin chào '</span> + ten; }
+chao(<span class="s">'Na'</span>)
+chao()</pre>
+Lần gọi thứ hai không báo lỗi mà ra <code>"Xin chào undefined"</code>. Bạn sẽ gặp đúng dòng chữ này trên giao diện thật — giờ bạn biết nó từ đâu ra.`},
+
+'Return': { moc:2,
+  leak:`<p>Tiệm giặt trả đồ xong vẫn mở cửa làm tiếp. <span class="punch">Hàm gặp <code>return</code> là dừng ngay, những dòng phía dưới không bao giờ chạy.</span></p>
+<p>Lỗi hay gặp hơn thì ngược lại: <strong>quên return</strong>. Hàm tính đúng hết nhưng không gửi kết quả về, chỗ gọi nhận <code>undefined</code>. Trong test nó hiện ra thế này: <code>expect(tinhTong(2, 3)).toBe(5)</code> báo <code>Received: undefined</code>. Phép tính không sai — hàm chỉ quên trả.</p>`,
+  code:`function tinhTong(gia, soLuong) {
+  const tong = gia * soLuong;
+  return tong;                         <span class="c">// gửi kết quả về, hàm dừng tại đây</span>
+}
+const thanhTien = tinhTong(50000, 2);  <span class="c">// 100000</span>
+
+<span class="c">// Hàm đọc dữ liệu từ trang để so</span>
+async function layTongTien(page) {
+  const chu = await page.getByTestId(<span class="s">'tong-tien'</span>).textContent();  <span class="c">// "250.000 đ"</span>
+  return parseInt(chu.replaceAll(<span class="s">'.'</span>, <span class="s">''</span>));                         <span class="c">// 250000</span>
+}
+expect(await layTongTien(page)).toBe(250000);`,
+  cap:'Hàm thao tác (bấm, điền) thường không cần return. Hàm <strong>đọc</strong> hoặc <strong>tính</strong> thì gần như luôn cần.',
+  yes:['Hàm tính toán: tính tổng tiền mong đợi để đem so','Hàm đọc dữ liệu từ trang hoặc API về để kiểm tra','Thoát sớm khi không cần làm tiếp: <code>if (!don) return;</code>'],
+  no:['Lúc trả số, lúc trả chữ, lúc trả null tuỳ trường hợp — chỗ gọi phải đoán','Hàm vừa sửa dữ liệu vừa trả kết quả — tách thành hai hàm cho rõ'],
+  notYet:{gi:'trả nhiều giá trị bằng object, hàm async trả về Promise', toiMoc:3,
+    dauHieu:'Khi một hàm cần trả về cả số dòng lẫn danh sách tên, và bạn không biết gói thế nào.'},
+  next:[{ten:'Function', vi:'Nơi return đứng ở cuối.'},
+        {ten:'Assertion', vi:'Nơi kết quả trả về được đem ra so.'},
+        {ten:'await', vi:'Hàm async trả về thì phải await mới lấy được giá trị.'}],
+  try:`F12 → Console:
+<pre class="code">function nhanDoi(x) { x * 2 }
+nhanDoi(5)</pre>
+Ra <code>undefined</code>. Thêm <code>return</code> trước <code>x * 2</code> rồi gọi lại. Một chữ, khác hẳn kết quả.`},
+
+'Object': { moc:2,
+  leak:`<p>Danh thiếp in sai thì nhìn vào là thấy dòng sai. <span class="punch">Object gõ sai tên nhãn thì không ai báo — JavaScript trả về <code>undefined</code> như thể dòng đó chưa từng có.</span></p>
+<p><code>nguoiDung.emial</code> (gõ nhầm) không phải lỗi, chỉ là <code>undefined</code>. Vì vậy test nên kiểm tra cả “có trường này không”, không chỉ “giá trị có đúng không”. Và hai object nội dung y hệt nhau vẫn <strong>không bằng nhau</strong> khi so bằng <code>toBe</code> — muốn so nội dung phải dùng <code>toEqual</code>.</p>`,
+  code:`const nguoiDung = {
+  ten: <span class="s">'Na'</span>,
+  email: <span class="s">'na@vd.com'</span>,
+  diaChi: { thanhPho: <span class="s">'Đà Nẵng'</span> }     <span class="c">// object lồng trong object</span>
+};
+
+nguoiDung.email              <span class="c">// 'na@vd.com'</span>
+nguoiDung.diaChi.thanhPho    <span class="c">// 'Đà Nẵng'</span>
+nguoiDung.sdt                <span class="c">// undefined — không có, cũng không báo lỗi</span>
+
+expect({ ten: <span class="s">'Na'</span> }).toEqual({ ten: <span class="s">'Na'</span> });   <span class="c">// ✓ so nội dung</span>
+expect({ ten: <span class="s">'Na'</span> }).toBe({ ten: <span class="s">'Na'</span> });      <span class="c">// ✗ hai gói khác nhau</span>`,
+  cap:'Response API trả về chính là một object viết dưới dạng JSON. <strong>Đọc được object là đọc được response.</strong>',
+  yes:['Dữ liệu của một người dùng, một đơn hàng, một sản phẩm','Test data nhiều trường: <code>const donMau = { sanPham, soLuong, diaChi }</code>','Đưa nhiều tham số có tên rõ ràng vào một hàm'],
+  no:['Danh sách nhiều thứ cùng loại — dùng Array','So hai object bằng <code>===</code> hay <code>toBe</code> — luôn sai dù nội dung y hệt'],
+  notYet:{gi:'destructuring, spread (...), class, sao chép nông và sâu', toiMoc:3,
+    dauHieu:'Khi bạn thắc mắc vì sao hàm test viết là <code>async ({ page }) =&gt;</code> — có ngoặc nhọn bên trong ngoặc tròn.'},
+  next:[{ten:'JSON', vi:'Object viết ra chữ để gửi qua mạng.'},
+        {ten:'Array', vi:'Khi cần nhiều object xếp thành danh sách.'},
+        {ten:'Assertion', vi:'toEqual hay toBe — chọn sai là test hỏng oan.'}],
+  try:`F12 → tab Network, tải lại trang, bấm một request có chữ <code>json</code> rồi chọn tab Preview. Dòng nào có dấu ▶ là một object (hoặc một mảng) lồng bên trong — bấm để mở ra như mở từng ngăn kéo.`},
+
+'Array': { moc:2,
+  leak:`<p>Tủ gửi đồ số 1 là tủ đầu tiên. <span class="punch">Mảng thì phần tử đầu tiên mang số 0 — và lệch một đơn vị là một trong những bug phổ biến nhất của lập trình.</span></p>
+<p>Mảng 5 phần tử có index từ 0 tới 4; hỏi <code>ds[5]</code> không báo lỗi mà trả <code>undefined</code>. Tester gặp lại đúng bug này dưới dạng khác: phân trang thiếu dòng cuối, trang 2 lặp lại dòng cuối của trang 1, “Hiển thị 1–10 trên 9 kết quả”. Kiểm tra biên — phần tử đầu, phần tử cuối, danh sách rỗng — là cách bắt nó.</p>`,
+  code:`const gio = [<span class="s">'Áo thun'</span>, <span class="s">'Mũ'</span>, <span class="s">'Tất'</span>];
+
+gio[0]              <span class="c">// 'Áo thun' — đếm từ 0</span>
+gio.length          <span class="c">// 3</span>
+gio[3]              <span class="c">// undefined — không có tủ số 3</span>
+gio.includes(<span class="s">'Mũ'</span>)   <span class="c">// true</span>
+
+<span class="c">// Playwright: đọc cả danh sách trên trang rồi so một lần</span>
+await expect(page.locator(<span class="s">'.gio li'</span>)).toHaveText([<span class="s">'Áo thun'</span>, <span class="s">'Mũ'</span>, <span class="s">'Tất'</span>]);`,
+  cap:'So cả mảng một lần thì bắt được <strong>thiếu, thừa lẫn sai thứ tự</strong> — chỉ đếm số dòng thì không.',
+  yes:['Danh sách cùng loại: sản phẩm trong giỏ, dòng trong bảng','Chạy cùng một test với nhiều bộ dữ liệu','Kiểm tra thứ tự sắp xếp hiển thị trên trang'],
+  no:['Gom thông tin khác loại của cùng một thứ (tên, email, tuổi) — dùng Object','Dựa vào vị trí <code>ds[3]</code> khi thứ tự có thể đổi — tìm theo tên thì chắc hơn'],
+  notYet:{gi:'map, filter, find, sort, vòng lặp for…of', toiMoc:3,
+    dauHieu:'Khi bạn cần lọc ra những đơn chưa thanh toán trong một danh sách 200 đơn.'},
+  next:[{ten:'Object', vi:'Thứ hay nằm trong mảng: mảng của các đơn hàng.'},
+        {ten:'JSON', vi:'Dấu [ ] trong JSON chính là mảng.'},
+        {ten:'Test Data', vi:'Nhiều bộ dữ liệu test thường xếp trong một mảng.'}],
+  try:`F12 → Console:
+<pre class="code">const ds = [<span class="s">'a'</span>, <span class="s">'b'</span>, <span class="s">'c'</span>];
+ds[ds.length]</pre>
+Ra <code>undefined</code>. Sửa thành <code>ds[ds.length - 1]</code> thì ra <code>'c'</code>. Cái “trừ 1” đó chính là chỗ bug lệch một hay nấp.`},
+
+'Module': { moc:2,
+  leak:`<p>Các khoa trong bệnh viện mỗi khoa một việc, khoa này đóng cửa khoa kia vẫn chạy. <span class="punch">Module thì níu nhau: sửa một file, mười file import nó cùng bị ảnh hưởng.</span></p>
+<p>Đó là lý do một thay đổi “nhỏ” ở file dùng chung (hàm đăng nhập, file cấu hình) có thể làm đỏ cả trăm test. Khi review một thay đổi, câu tester nên hỏi dev là: “file này còn được import ở đâu nữa?” — câu trả lời chính là phạm vi cần test lại.</p>`,
+  code:`<span class="c">// tien-ich/dang-nhap.js — một module</span>
+export async function dangNhap(page, email, matKhau) { … }
+export const TAI_KHOAN_MAU = { email: <span class="s">'na@vd.com'</span>, matKhau: <span class="s">'MatKhau#1'</span> };
+
+<span class="c">// tests/gio-hang.spec.js — mượn về dùng</span>
+import { test, expect } from <span class="s">'@playwright/test'</span>;                    <span class="c">// module của thư viện</span>
+import { dangNhap, TAI_KHOAN_MAU } from <span class="s">'../tien-ich/dang-nhap.js'</span>;  <span class="c">// module của dự án</span>`,
+  cap:'Dòng <code>import</code> mở đầu mọi file test Playwright cũng là mượn từ một module — module của chính Playwright.',
+  yes:['Hàm dùng chung cho nhiều file test (đăng nhập, tạo dữ liệu)','Dữ liệu mẫu, cấu hình môi trường (URL, tài khoản test)','Page Object: mỗi trang một module'],
+  no:['Tách mỗi hàm 3 dòng thành một file riêng — nhảy qua lại giữa các file còn mỏi hơn đọc','Hai module import lẫn nhau (A cần B, B cần A) — dễ gặp lỗi khó hiểu lúc chạy'],
+  notYet:{gi:'export default, CommonJS (require) và ES module (import), tự đóng gói thành package npm', toiMoc:3,
+    dauHieu:'Khi bạn gặp lỗi <code>Cannot use import statement outside a module</code> và không hiểu vì sao cùng là JavaScript mà chỗ này dùng được, chỗ kia không.'},
+  next:[{ten:'npm', vi:'Kho module của người khác, tải về để import.'},
+        {ten:'Page Object Model', vi:'Cách chia module cho test giao diện.'},
+        {ten:'Regression Test', vi:'Sửa một module dùng chung thì phải chạy lại những gì.'}],
+  try:`Mở một file test bất kỳ, đọc các dòng <code>import</code> ở đầu. Với mỗi dòng, tự trả lời: phần này mượn từ thư viện ngoài (tên không có <code>./</code>) hay từ một file trong chính dự án (có <code>./</code> hoặc <code>../</code>)?`},
+
 // ══════════════ NỀN TẢNG ══════════════
 
 'API': { moc:1,

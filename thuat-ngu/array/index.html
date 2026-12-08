@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Array là gì? Giải thích dễ hiểu — IT nói tiếng người</title>
+  <meta name="description" content="Array là gì? Array (mảng) chứa nhiều giá trị theo thứ tự trong một biến duy nhất. Mỗi phần tử có một số thứ tự (index) bắt đầu từ 0, và mảng biết mình dài…" />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/thuat-ngu/array/" />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Array là gì? Giải thích dễ hiểu — IT nói tiếng người" />
+  <meta property="og:description" content="Array là gì? Array (mảng) chứa nhiều giá trị theo thứ tự trong một biến duy nhất. Mỗi phần tử có một số thứ tự (index) bắt đầu từ 0, và mảng biết mình dài…" />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/thuat-ngu/array/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/array.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/array.png" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTerm","name":"Array","description":"Array (mảng) chứa nhiều giá trị theo thứ tự trong một biến duy nhất. Mỗi phần tử có một số thứ tự (index) bắt đầu từ 0, và mảng biết mình dài bao nhiêu (length).","inLanguage":"vi","url":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/array/","inDefinedTermSet":{"@type":"DefinedTermSet","name":"IT nói tiếng người","url":"https://leona3893.github.io/don-gian-hoa/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://leona3893.github.io/don-gian-hoa/"},{"@type":"ListItem","position":2,"name":"Array","item":"https://leona3893.github.io/don-gian-hoa/thuat-ngu/array/"}]}</script>
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../">Trang chủ</a> › Array</nav>
+    <article class="article">
+      <span class="tag">Code</span><a class="badge-moc" href="../../lo-trinh/#nen-tang-2">Mốc 2 · Đọc hiểu được</a>
+      <h1>🔢 Array là gì?</h1>
+      <p class="brief">Một danh sách xếp theo thứ tự, đếm từ số 0.</p>
+    <div class="layer"><div class="layer-no">1</div><div class="layer-name">Hiểu nó là gì</div><div class="layer-line"></div></div>
+    <p class="plain">Array (mảng) chứa nhiều giá trị theo thứ tự trong một biến duy nhất. Mỗi phần tử có một số thứ tự (index) bắt đầu từ 0, và mảng biết mình dài bao nhiêu (length).</p>
+    <div class="analogy"><strong>Nói theo đời thường:</strong><br>Như dãy tủ gửi đồ ở siêu thị đánh số liền nhau. Muốn lấy đồ thì nói số tủ — chỉ có điều dãy tủ này đánh số từ 0.</div>
+    <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Tủ gửi đồ số 1 là tủ đầu tiên. <span class="punch">Mảng thì phần tử đầu tiên mang số 0 — và lệch một đơn vị là một trong những bug phổ biến nhất của lập trình.</span></p>
+<p>Mảng 5 phần tử có index từ 0 tới 4; hỏi <code>ds[5]</code> không báo lỗi mà trả <code>undefined</code>. Tester gặp lại đúng bug này dưới dạng khác: phân trang thiếu dòng cuối, trang 2 lặp lại dòng cuối của trang 1, “Hiển thị 1–10 trên 9 kết quả”. Kiểm tra biên — phần tử đầu, phần tử cuối, danh sách rỗng — là cách bắt nó.</p></div>
+
+    <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
+    <pre class="code">const gio = [<span class="s">'Áo thun'</span>, <span class="s">'Mũ'</span>, <span class="s">'Tất'</span>];
+
+gio[0]              <span class="c">// 'Áo thun' — đếm từ 0</span>
+gio.length          <span class="c">// 3</span>
+gio[3]              <span class="c">// undefined — không có tủ số 3</span>
+gio.includes(<span class="s">'Mũ'</span>)   <span class="c">// true</span>
+
+<span class="c">// Playwright: đọc cả danh sách trên trang rồi so một lần</span>
+await expect(page.locator(<span class="s">'.gio li'</span>)).toHaveText([<span class="s">'Áo thun'</span>, <span class="s">'Mũ'</span>, <span class="s">'Tất'</span>]);</pre>
+    <p class="cap">So cả mảng một lần thì bắt được <strong>thiếu, thừa lẫn sai thứ tự</strong> — chỉ đếm số dòng thì không.</p>
+
+    <div class="layer"><div class="layer-no">3</div><div class="layer-name">Khi nào bạn dùng nó</div><div class="layer-line"></div></div>
+    <div class="two">
+      <div class="box yes"><h4>✓ Dùng khi</h4><ul><li>Danh sách cùng loại: sản phẩm trong giỏ, dòng trong bảng</li><li>Chạy cùng một test với nhiều bộ dữ liệu</li><li>Kiểm tra thứ tự sắp xếp hiển thị trên trang</li></ul></div>
+      <div class="box no"><h4>✗ Đừng dùng khi</h4><ul><li>Gom thông tin khác loại của cùng một thứ (tên, email, tuổi) — dùng Object</li><li>Dựa vào vị trí <code>ds[3]</code> khi thứ tự có thể đổi — tìm theo tên thì chắc hơn</li></ul></div>
+    </div>
+    <div class="notyet">
+      <div class="row"><span class="k">Chưa cần biết:</span> map, filter, find, sort, vòng lặp for…of.</div>
+      <div class="row"><span class="k">Để dành tới Mốc 3 — Tự dựng được:</span> Bạn tự đưa được một trang lên mạng, và biết phải sờ vào đâu khi nó không lên.</div>
+      <div class="row sign"><span class="k">Dấu hiệu bạn đã cần học nó:</span> Khi bạn cần lọc ra những đơn chưa thanh toán trong một danh sách 200 đơn.</div>
+    </div>
+
+    <div class="layer"><div class="layer-no">4</div><div class="layer-name">Đi đâu tiếp</div><div class="layer-line"></div></div>
+    <ul class="nextlist"><li><a href="../object/">Object</a><span>Thứ hay nằm trong mảng: mảng của các đơn hàng.</span></li><li><a href="../json/">JSON</a><span>Dấu [ ] trong JSON chính là mảng.</span></li><li><a href="../test-data/">Test Data</a><span>Nhiều bộ dữ liệu test thường xếp trong một mảng.</span></li></ul>
+
+    <div class="try"><h4>🧪 Thử 2 phút, không cần cài gì</h4>F12 → Console:
+<pre class="code">const ds = [<span class="s">'a'</span>, <span class="s">'b'</span>, <span class="s">'c'</span>];
+ds[ds.length]</pre>
+Ra <code>undefined</code>. Sửa thành <code>ds[ds.length - 1]</code> thì ra <code>'c'</code>. Cái “trừ 1” đó chính là chỗ bug lệch một hay nấp.</div>
+    
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../phan-hoi.js" defer></script>
+      <a class="back" href="../../">← Xem tất cả thuật ngữ</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../">Thuật ngữ</a><a href="../../lo-trinh/">Lộ trình</a><a href="../../so-sanh/">So sánh</a><a href="../../so-tay/">Sổ tay</a><a href="../../tu-hoc/">Tự học</a><a href="../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>
