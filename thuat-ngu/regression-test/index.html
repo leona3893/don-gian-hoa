@@ -35,7 +35,9 @@
     <div class="analogy"><strong>Nói theo đời thường:</strong><br>Sửa xong vòi nước thì mở thử luôn mấy vòi khác trong nhà: đôi khi vặn chỗ này lại rò chỗ kia.</div>
     <div class="leak"><h4>⚠ Chỗ ẩn dụ này hỏng</h4><p>Mở thử vài vòi nước khác thì mất một phút. <span class="punch">Bộ test hồi quy thật thì lớn tới mức không ai chạy đủ trước mỗi lần sửa.</span></p>
 <p>Nên làm regression thực chất là <em>chọn</em> chứ không phải chạy hết: sửa chỗ nào thì chạy kỹ chỗ đó và những phần liên quan, phần ít rủi ro thì chạy thưa hơn.</p>
-<p>Phần không chạy vẫn có thể còn lỗi. Vì vậy tester phải nói rõ cho team biết đã test gì, bỏ qua gì, để cả team cùng quyết định có phát hành hay không.</p></div>
+<p>Phần không chạy vẫn có thể còn lỗi. Vì vậy tester phải nói rõ cho team biết đã test gì, bỏ qua gì, để cả team cùng quyết định có phát hành hay không.</p>
+<p>Đây không phải do lười hay thiếu người. Kiểm thử có hẳn một nguyên lý nền tảng: <em>exhaustive testing is impossible</em>, tức là không thể test hết mọi trường hợp.</p>
+<p><strong>Có AI thì test hết được không?</strong> Vẫn không, vì nguyên lý này đến từ toán chứ không đến từ sức người. Chỉ một ô nhập hai con số đã có hàng tỷ tỷ cách nhập: máy chạy một tỷ ca mỗi giây cũng mất vài trăm năm. AI giúp chạy nhiều hơn, nhanh hơn, nên phần bỏ qua nhỏ lại, nhưng không bao giờ về 0. Và test chạy xanh chỉ có nghĩa là chưa tìm thấy lỗi, không chứng minh được là hết lỗi.</p></div>
 
     <div class="layer"><div class="layer-no">2</div><div class="layer-name">Code trông thế nào</div><div class="layer-line"></div></div>
     <pre class="code"><span class="c"># Trước khi phát hành: chạy toàn bộ</span>
