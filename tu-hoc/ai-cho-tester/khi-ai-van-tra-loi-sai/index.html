@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 2 — Hỏi đủ ý mà AI vẫn sai thì làm gì? · IT nói tiếng người</title>
+  <meta name="description" content="Vì sao viết prompt dài hơn thường không giúp gì, cách đoán AI sai vì đâu, quy tắc &quot;sửa tối đa 2 lần&quot;, và cách sắp xếp file, folder để AI tìm đúng chỗ." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/khi-ai-van-tra-loi-sai/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 2 — Hỏi đủ ý mà AI vẫn sai thì làm gì?" />
+  <meta property="og:description" content="Vì sao viết prompt dài hơn thường không giúp gì, cách đoán AI sai vì đâu, quy tắc &quot;sửa tối đa 2 lần&quot;, và cách sắp xếp file, folder để AI tìm đúng chỗ." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/khi-ai-van-tra-loi-sai/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-khi-ai-van-tra-loi-sai.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-khi-ai-van-tra-loi-sai.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">AI cho tester</a> › Bài 2</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 2 / 4</span>
+      <h1>Hỏi đủ ý mà AI vẫn sai thì làm gì?</h1>
+      <p class="brief">Vì sao viết prompt dài hơn thường không giúp gì, cách đoán AI sai vì đâu, quy tắc &quot;sửa tối đa 2 lần&quot;, và cách sắp xếp file, folder để AI tìm đúng chỗ.</p>
+      <div class="md"><p>Bạn đã viết prompt đủ 4 phần như Bài 1, vậy mà AI vẫn trả lời sai. Phản xạ tự nhiên là viết lại, dài hơn, chi tiết hơn, rồi gửi tiếp trong cùng cuộc chat.</p>
+<p>Phần lớn trường hợp, cách đó <strong>không giúp gì</strong>. AI sai thường không phải vì prompt thiếu chữ mà vì <strong>thiếu đúng thông tin nó cần</strong>. Viết dài thêm mà vẫn không có thông tin đó thì kết quả không khá hơn, có khi còn tệ hơn.</p>
+<h2>2.1 Đoán xem AI sai vì đâu</h2>
+<p>Giống như khi gặp bug, trước khi sửa phải biết nguyên nhân:</p>
+<table>
+<thead>
+<tr>
+<th>Nguyên nhân</th>
+<th>Dấu hiệu</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Thiếu kiến thức riêng</strong> (quy tắc dự án, dữ liệu thật)</td>
+<td>Trả lời nghe hợp lý nhưng sai nghiệp vụ</td>
+<td>Đưa <strong>tài liệu gốc</strong>, đừng mô tả lại bằng lời</td>
+</tr>
+<tr>
+<td><strong>Yêu cầu mơ hồ</strong></td>
+<td>Làm đúng chữ nhưng sai ý</td>
+<td>Bảo nó <strong>hỏi lại trước khi làm</strong></td>
+</tr>
+<tr>
+<td><strong>Việc quá to</strong></td>
+<td>Nửa đầu làm kỹ, nửa sau hời hợt hoặc bỏ sót</td>
+<td><strong>Chia nhỏ</strong>, làm từng phần</td>
+</tr>
+<tr>
+<td><strong>Cuộc chat đã quá dài</strong></td>
+<td>Đã sửa rồi mà nó vẫn quay lại ý sai cũ</td>
+<td><strong>Mở cuộc chat mới</strong></td>
+</tr>
+<tr>
+<td><strong>Vượt khả năng của AI</strong></td>
+<td>Sửa kiểu gì cũng sai đúng một chỗ</td>
+<td>Tự làm phần đó, hoặc đổi cách tiếp cận</td>
+</tr>
+</tbody></table>
+<h2>2.2 Chỉ đúng chỗ sai, đừng viết lại cả yêu cầu</h2>
+<p>Không nên:</p>
+<pre><code>Viết lại testcase cho chức năng duyệt đơn mua. Nhớ là phải đúng quy tắc,
+có case dương, case âm, case biên, xuất bảng ID | Bước | Kết quả mong đợi,
+và lưu ý kết quả mong đợi phải chính xác...
+</code></pre>
+<p>Nên:</p>
+<pre><code>TC03 sai: người tạo đơn bấm Duyệt thì hệ thống ẩn nút Duyệt,
+không phải hiện thông báo lỗi. Sửa TC03, rồi kiểm tra các case khác
+có cùng lỗi không.
+</code></pre>
+<p>Câu thứ hai ngắn hơn nhưng có <strong>thông tin mới</strong> mà AI chưa có. Câu thứ nhất dài hơn nhưng chỉ lặp lại những gì AI đã biết.</p>
+<p>Giống như dev hiểu sai ticket: tester không viết lại cả ticket dài hơn, tester chỉ đúng chỗ dev hiểu sai.</p>
+<h2>2.3 Đưa ví dụ thay vì giải thích</h2>
+<p>Muốn AI viết bug title đúng format của team, 10 dòng giải thích format không bằng <strong>một ví dụ mẫu</strong>:</p>
+<pre><code>Viết title bug theo đúng kiểu của ví dụ này:
+[Import] Duplicate import notification appears in the notification bell
+when going Back and Next again at the Validate step
+</code></pre>
+<p>AI bắt chước ví dụ tốt hơn nhiều so với làm theo mô tả.</p>
+<h2>2.4 Bắt AI hỏi lại trước khi làm</h2>
+<p>Với yêu cầu có thể hiểu nhiều cách, thêm một câu:</p>
+<pre><code>Trước khi viết, hãy liệt kê những chỗ bạn chưa rõ và hỏi mình.
+Chưa viết gì cho tới khi mình trả lời.
+</code></pre>
+<p>Câu trả lời sai thường bắt nguồn từ một giả định ngầm. Cho AI hỏi trước thì bạn sửa được giả định đó <strong>trước khi</strong> nó viết cả trang dựa trên giả định sai.</p>
+<h2>2.5 Quy tắc &quot;sửa tối đa 2 lần&quot;</h2>
+<p>Sửa 2 lần mà vẫn sai thì <strong>dừng lại, mở cuộc chat mới</strong>, với một prompt đã rút kinh nghiệm từ 2 lần sai trước.</p>
+<p>Vì sao? Trong cuộc chat cũ, những câu trả lời sai <strong>vẫn nằm trong lịch sử</strong>, và AI vẫn đọc chúng mỗi lần trả lời. Cuộc chat càng dài:</p>
+<ul>
+<li>AI càng dễ bám vào ý sai đã nói trước đó;</li>
+<li>những chỉ dẫn quan trọng ở đầu cuộc chat càng dễ bị &quot;chìm&quot;.</li>
+</ul>
+<p>Mở cuộc chat mới giống như dọn sạch bàn trước khi làm lại: AI chỉ thấy prompt đúng, không còn thấy những lần sai.</p>
+<h2>2.6 Thông tin hay phải gõ lại thì lưu thành file</h2>
+<p>Nếu lần nào cũng phải giải thích lại quy tắc nghiệp vụ, format bug, bối cảnh dự án, đó là dấu hiệu nên <strong>viết chúng ra một lần</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Thứ hay phải gõ lại</th>
+<th>Lưu thành</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quy tắc nghiệp vụ của dự án</td>
+<td>Một file danh sách quy tắc, mỗi quy tắc có mã riêng</td>
+</tr>
+<tr>
+<td>Format bug, format testcase</td>
+<td>Một file mẫu kèm 1–2 ví dụ</td>
+</tr>
+<tr>
+<td>Bối cảnh dự án (module, vai trò người dùng, thuật ngữ)</td>
+<td>Một file giới thiệu ngắn</td>
+</tr>
+</tbody></table>
+<p>Nhiều tool AI cho phép gắn sẵn file hướng dẫn vào mọi cuộc chat (tên gọi tuỳ tool: project, custom instructions, file hướng dẫn…). Không có tính năng đó thì giữ file trên máy, cần thì dán vào.</p>
+<p>Lợi ích lớn hơn bạn nghĩ: <strong>cả team dùng chung một bộ file thì AI trả lời giống nhau cho mọi người</strong>, và khi quy tắc đổi chỉ cần sửa một chỗ.</p>
+<blockquote>
+<p>Thứ làm AI trả lời tốt không phải prompt hay, mà là <strong>kiến thức của team được ghi lại thành văn bản</strong>.</p>
+</blockquote>
+<h2>2.7 Sắp xếp folder sao cho AI tìm đúng</h2>
+<p>Khi dùng AI làm việc trực tiếp trên folder của bạn (ví dụ Claude Code), AI không nhớ gì từ lần trước. Mỗi lần làm việc, nó phải tự dò: nhìn tên folder, tên file để đoán cái gì nằm ở đâu. Cấu trúc rõ thì nó đoán đúng ngay. Cấu trúc lộn xộn thì nó đọc nhầm file, sửa nhầm chỗ, hoặc tạo thêm file sai chỗ.</p>
+<p>Folder không cần nhiều. Nhìn vào folder, AI phải trả lời được ba câu: <strong>đọc ở đâu, ghi ở đâu, không được động vào đâu.</strong></p>
+<p><strong>Năm nguyên tắc:</strong></p>
+<ol>
+<li><strong>Tách file gốc khỏi file sinh ra.</strong> Ví dụ ở chính site này: bài viết gốc là file Markdown trong <code>noi-dung/</code>, còn trang HTML là file sinh ra mỗi lần build. Sửa thẳng vào HTML thì lần build sau sẽ bị ghi đè. Hai loại file nằm ở hai folder khác nhau nên AI biết phải sửa ở đâu.</li>
+<li><strong>Tách đầu vào khỏi đầu ra.</strong> Spec, ticket, file khách hàng gửi là thứ <strong>chỉ đọc</strong>. Những gì AI làm ra (testcase, bug nháp, báo cáo) để ở folder khác. AI không vô tình sửa tài liệu gốc, và bạn biết file nào do AI viết.</li>
+<li><strong>Mỗi dự án một chỗ riêng.</strong> Làm nhiều dự án thì quy tắc của dự án này không được nằm lẫn sang dự án kia. Nếu không, AI có thể lấy quy tắc dự án A để trả lời câu hỏi về dự án B.</li>
+<li><strong>Mỗi loại thông tin chỉ có một chỗ.</strong> Quy tắc nghiệp vụ chỉ nằm ở một file. Có cả <code>quy-tac.md</code>, <code>quy-tac-moi.md</code>, <code>quy-tac-final-v2.md</code> thì AI không biết bản nào đúng.</li>
+<li><strong>Folder quan trọng có một file giải thích.</strong> Một file ngắn ghi folder này chứa gì, sửa ở đâu, không được động vào đâu. Claude Code tự đọc file <code>CLAUDE.md</code> trong folder nó đang làm việc; các tool khác thì bạn dán file đó vào.</li>
+</ol>
+<p><strong>Ví dụ một folder làm việc của tester:</strong></p>
+<pre><code>qa/
+├── CLAUDE.md              ← quy tắc chung: ngôn ngữ, format bug, việc cấm làm
+├── du-an-a/
+│   ├── CLAUDE.md          ← bối cảnh riêng của dự án này
+│   ├── quy-tac/           ← quy tắc nghiệp vụ, nguồn chuẩn duy nhất
+│   ├── tai-lieu/          ← spec, tài liệu gốc (chỉ đọc)
+│   ├── ticket/
+│   │   └── TICKET-123/    ← ghi chú, bằng chứng, ảnh chụp của từng ticket
+│   ├── testcase/          ← file testcase
+│   └── nhap/              ← bug, comment AI soạn, chờ bạn duyệt
+├── du-an-b/               ← cùng cấu trúc với du-an-a
+└── mau/                   ← mẫu bug, testcase, comment dùng chung
+</code></pre>
+<p><strong>Những thứ làm AI dễ sai:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Không nên</th>
+<th>Vì sao</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Folder lồng quá sâu, mỗi folder chỉ có một file</td>
+<td>AI tốn công dò mà không được gì thêm</td>
+</tr>
+<tr>
+<td>Nhiều bản copy <code>v1</code>, <code>final</code>, <code>final2</code></td>
+<td>Không biết bản nào đúng</td>
+</tr>
+<tr>
+<td>Tên chung chung như <code>new</code>, <code>test</code>, <code>abc</code></td>
+<td>Nhìn tên không đoán được nội dung</td>
+</tr>
+<tr>
+<td>File chứa mật khẩu, token nằm lẫn trong folder làm việc</td>
+<td>AI có thể đọc rồi đưa vào kết quả</td>
+</tr>
+<tr>
+<td>Mỗi lúc đặt tên một kiểu</td>
+<td>AI không suy ra được quy ước</td>
+</tr>
+</tbody></table>
+<h2>2.8 Cho AI kiểm chứng thay vì đoán</h2>
+<p>Nếu tool cho phép, bảo AI <strong>chạy thật</strong> thay vì trả lời theo trí nhớ: chạy câu SQL, gọi API, đọc file. Có kết quả thật thì AI bớt phải đoán. Không có thì bạn tự chạy rồi dán kết quả vào cho nó.</p>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> lấy lại cuộc chat ở Bài 1. Chọn một testcase AI viết sai và thử 2 cách:</p>
+<ol>
+<li><strong>Cách A:</strong> viết lại toàn bộ yêu cầu, dài hơn, gửi tiếp trong cuộc chat cũ.</li>
+<li><strong>Cách B:</strong> mở cuộc chat mới, dán quy tắc gốc, thêm <strong>một câu</strong> nói đúng chỗ sai lần trước, và thêm câu &quot;liệt kê chỗ chưa rõ và hỏi mình trước&quot;.</li>
+</ol>
+<p>So sánh kết quả. Cách nào ra đúng nhanh hơn?</p>
+</blockquote>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Gặp câu trả lời sai, việc đầu tiên bạn làm là hỏi &quot;AI đang thiếu thông tin gì?&quot;, không phải viết dài thêm.</li>
+<li>Áp dụng được quy tắc &quot;sửa tối đa 2 lần&quot;.</li>
+<li>Có ít nhất một file (quy tắc, mẫu bug hoặc bối cảnh dự án) để dán vào AI thay vì gõ lại mỗi lần.</li>
+<li>Nhìn folder làm việc của mình, trả lời được: AI đọc ở đâu, ghi ở đâu, không được động vào đâu.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../dung-ai-vao-viec-test/"><small>← Bài 1</small>Dùng AI vào việc test hằng ngày</a>
+        <a class="sau" href="../test-tinh-nang-co-ai/"><small>Bài 3 →</small>Test tính năng có AI</a>
+      </nav>
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../../phan-hoi.js" defer></script>
+      <a class="back" href="../">← Mục lục AI cho tester</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a><a href="../../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

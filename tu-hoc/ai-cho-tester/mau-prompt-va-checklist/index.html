@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phụ lục — Mẫu prompt và checklist · IT nói tiếng người</title>
+  <meta name="description" content="Các mẫu prompt chép dùng ngay cho việc test hằng ngày, và checklist khi test một tính năng có AI." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/mau-prompt-va-checklist/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Phụ lục — Mẫu prompt và checklist" />
+  <meta property="og:description" content="Các mẫu prompt chép dùng ngay cho việc test hằng ngày, và checklist khi test một tính năng có AI." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/mau-prompt-va-checklist/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-mau-prompt-va-checklist.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-mau-prompt-va-checklist.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">AI cho tester</a> › Phụ lục</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Phụ lục / 4</span>
+      <h1>Mẫu prompt và checklist</h1>
+      <p class="brief">Các mẫu prompt chép dùng ngay cho việc test hằng ngày, và checklist khi test một tính năng có AI.</p>
+      <div class="md"><p>Thay phần trong <code>&lt;…&gt;</code> bằng nội dung của bạn. Nhớ: không dán dữ liệu thật của khách hàng, mật khẩu hay token.</p>
+<h2>Đọc ticket, tìm chỗ mơ hồ</h2>
+<pre><code>Đây là nội dung ticket:
+&lt;dán ticket&gt;
+
+Hãy:
+1. Tóm tắt ticket trong 3 câu.
+2. Liệt kê những chỗ mơ hồ hoặc mâu thuẫn.
+3. Soạn câu hỏi cho BA cho từng chỗ đó.
+Không tự đoán câu trả lời.
+</code></pre>
+<h2>Viết testcase từ quy tắc</h2>
+<pre><code>Đây là quy tắc nghiệp vụ:
+&lt;dán quy tắc gốc&gt;
+
+Viết testcase gồm case dương, case âm và case biên.
+Mỗi quy tắc có ít nhất 1 case dương và 1 case âm.
+Xuất bảng: ID | Quy tắc | Bước | Kết quả mong đợi.
+
+Cuối bài, liệt kê những chỗ bạn phải tự giả định vì quy tắc không nói rõ.
+</code></pre>
+<h2>Sinh test data</h2>
+<pre><code>Sinh &lt;số&gt; dòng dữ liệu test cho bảng &lt;tên bảng&gt; với các cột: &lt;danh sách cột&gt;.
+Ràng buộc: &lt;ví dụ: mã không trùng, ngày giao sau ngày đặt, số lượng &gt; 0&gt;.
+Thêm &lt;số&gt; dòng cố ý vi phạm từng ràng buộc, đánh dấu rõ dòng nào vi phạm gì.
+Xuất dạng CSV.
+</code></pre>
+<h2>Ghi bug</h2>
+<pre><code>Viết bug report bằng tiếng Anh theo đúng kiểu của ví dụ này:
+&lt;dán 1 bug mẫu của team&gt;
+
+Thông tin bug:
+- Màn hình: &lt;…&gt;
+- Các bước: &lt;…&gt;
+- Kết quả thực tế: &lt;…&gt;
+- Kết quả mong đợi: &lt;…&gt;
+</code></pre>
+<h2>Tìm ý tưởng test khám phá</h2>
+<pre><code>Tính năng: &lt;mô tả ngắn&gt;
+Người dùng: &lt;vai trò&gt;
+
+Liệt kê 15 cách tính năng này có thể hỏng, chia theo nhóm:
+dữ liệu, quyền, thao tác đồng thời, gián đoạn mạng, thứ tự thao tác.
+</code></pre>
+<h2>Khi AI vẫn trả lời sai</h2>
+<pre><code>&lt;Mã case / đoạn&gt; sai: &lt;điều đúng là gì, dựa vào đâu&gt;.
+Sửa chỗ đó, rồi kiểm tra các phần khác có cùng lỗi không.
+</code></pre>
+<p>Sửa 2 lần vẫn sai thì mở cuộc chat mới, dán lại tài liệu gốc và thêm:</p>
+<pre><code>Trước khi làm, liệt kê những chỗ bạn chưa rõ và hỏi mình.
+Chưa làm gì cho tới khi mình trả lời.
+</code></pre>
+<h2>Checklist khi dùng AI vào việc test</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Đã dán tài liệu gốc thay vì kể lại bằng lời chưa?</li>
+<li><input disabled="" type="checkbox"> Đã bắt AI liệt kê giả định chưa?</li>
+<li><input disabled="" type="checkbox"> Đã kiểm kết quả mong đợi, chỗ AI hay sai nhất, chưa?</li>
+<li><input disabled="" type="checkbox"> Đã chạy thật trước khi tin chưa?</li>
+<li><input disabled="" type="checkbox"> Có dán dữ liệu thật, mật khẩu, token nào không?</li>
+<li><input disabled="" type="checkbox"> Folder làm việc đã tách file gốc / file sinh ra, đầu vào / đầu ra, từng dự án chưa?</li>
+</ul>
+<h2>Checklist khi test một tính năng có AI</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Đã vẽ sơ đồ luồng và biết bug có thể nằm ở bước nào chưa?</li>
+<li><input disabled="" type="checkbox"> Đã có bộ dữ liệu chuẩn kèm tiêu chí đạt và ngưỡng tỉ lệ chưa?</li>
+<li><input disabled="" type="checkbox"> Đã chạy mỗi case nhiều lần chưa?</li>
+<li><input disabled="" type="checkbox"> Đã test input xấu: rỗng, rất dài, sai chính tả, tiếng Việt không dấu chưa?</li>
+<li><input disabled="" type="checkbox"> Đã thử prompt injection trực tiếp <strong>và gián tiếp</strong> chưa?</li>
+<li><input disabled="" type="checkbox"> Đã kiểm tra quyền, dữ liệu cá nhân, rò rỉ dữ liệu giữa người dùng chưa?</li>
+<li><input disabled="" type="checkbox"> Việc không thể hoàn tác có hỏi lại người dùng trước không?</li>
+<li><input disabled="" type="checkbox"> Đã kiểm tra trường hợp AI chậm hoặc không phản hồi chưa?</li>
+<li><input disabled="" type="checkbox"> Đã có kế hoạch chạy lại khi đổi model hoặc prompt chưa?</li>
+<li><input disabled="" type="checkbox"> Bug report có tần suất, phiên bản và tiêu chí đạt chưa?</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../test-tinh-nang-co-ai/"><small>← Bài 3</small>Test tính năng có AI</a>
+        <span></span>
+      </nav>
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../../phan-hoi.js" defer></script>
+      <a class="back" href="../">← Mục lục AI cho tester</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a><a href="../../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

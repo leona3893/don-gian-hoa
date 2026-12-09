@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 1 — Dùng AI vào việc test hằng ngày · IT nói tiếng người</title>
+  <meta name="description" content="Bảy việc AI giúp được, từ đọc ticket tới ghi bug, kèm cách hỏi để AI trả lời đúng ý và mẹo bắt AI tự khai chỗ nó đang đoán." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/dung-ai-vao-viec-test/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 1 — Dùng AI vào việc test hằng ngày" />
+  <meta property="og:description" content="Bảy việc AI giúp được, từ đọc ticket tới ghi bug, kèm cách hỏi để AI trả lời đúng ý và mẹo bắt AI tự khai chỗ nó đang đoán." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/dung-ai-vao-viec-test/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-dung-ai-vao-viec-test.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-dung-ai-vao-viec-test.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">AI cho tester</a> › Bài 1</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 1 / 4</span>
+      <h1>Dùng AI vào việc test hằng ngày</h1>
+      <p class="brief">Bảy việc AI giúp được, từ đọc ticket tới ghi bug, kèm cách hỏi để AI trả lời đúng ý và mẹo bắt AI tự khai chỗ nó đang đoán.</p>
+      <div class="md"><h2>1.1 Bảy việc AI giúp được</h2>
+<table>
+<thead>
+<tr>
+<th>Việc</th>
+<th>Cách dùng</th>
+<th>Phần bạn vẫn phải tự làm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Đọc ticket, spec</strong></td>
+<td>Tóm tắt, chỉ ra chỗ mơ hồ, soạn sẵn câu hỏi cho BA</td>
+<td>Chọn câu hỏi nào thật sự cần hỏi</td>
+</tr>
+<tr>
+<td><strong>Thiết kế testcase</strong></td>
+<td>Từ quy tắc sinh case dương, case âm, case biên, phân vùng tương đương</td>
+<td>Đối chiếu xem đã phủ hết quy tắc chưa</td>
+</tr>
+<tr>
+<td><strong>Test data</strong></td>
+<td>Sinh dữ liệu mẫu, câu SQL, file CSV để import</td>
+<td>Kiểm tra dữ liệu có đúng ràng buộc nghiệp vụ không</td>
+</tr>
+<tr>
+<td><strong>Ghi bug</strong></td>
+<td>Viết title, các bước, kết quả bằng tiếng Anh đúng format của team</td>
+<td>Tự tái hiện được bug trước khi ghi</td>
+</tr>
+<tr>
+<td><strong>Test khám phá</strong></td>
+<td>Hỏi &quot;tính năng này có thể hỏng ở đâu?&quot; để có thêm ý tưởng</td>
+<td>Coi đó là gợi ý, không phải danh sách đầy đủ</td>
+</tr>
+<tr>
+<td><strong>API, automation</strong></td>
+<td>Viết test cho Postman, script Playwright, đọc log, giải thích thông báo lỗi</td>
+<td><strong>Chạy thật</strong> rồi mới tin</td>
+</tr>
+<tr>
+<td><strong>Học nghiệp vụ</strong></td>
+<td>Giải thích thuật ngữ, các luồng nghiệp vụ quen thuộc</td>
+<td>Đối chiếu lại với tài liệu của dự án</td>
+</tr>
+</tbody></table>
+<p>Việc đáng giá nhất là dòng đầu tiên. Bug rẻ nhất là bug bắt được <strong>lúc đọc yêu cầu</strong>, trước khi ai viết dòng code nào.</p>
+<h2>1.2 Công thức hỏi: Bối cảnh + Nhiệm vụ + Format + Giả định</h2>
+<p>Prompt tốt không cần dài, chỉ cần đủ 4 phần:</p>
+<table>
+<thead>
+<tr>
+<th>Phần</th>
+<th>Trả lời câu hỏi</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Bối cảnh</strong></td>
+<td>AI cần biết gì về dự án?</td>
+<td>Dán nguyên văn quy tắc nghiệp vụ, không kể lại bằng lời</td>
+</tr>
+<tr>
+<td><strong>Nhiệm vụ</strong></td>
+<td>Cần nó làm gì?</td>
+<td>Viết testcase gồm case dương, âm, biên</td>
+</tr>
+<tr>
+<td><strong>Format</strong></td>
+<td>Kết quả trông thế nào?</td>
+<td>Bảng <code>ID · Bước · Kết quả mong đợi</code></td>
+</tr>
+<tr>
+<td><strong>Giả định</strong></td>
+<td>Nó đang đoán chỗ nào?</td>
+<td>&quot;Cuối bài, liệt kê những chỗ bạn phải tự giả định&quot;</td>
+</tr>
+</tbody></table>
+<p>Ví dụ ghép đủ 4 phần:</p>
+<pre><code>Đây là quy tắc của chức năng duyệt đơn mua:
+- Đơn dưới 50 triệu: trưởng phòng duyệt.
+- Đơn từ 50 triệu trở lên: giám đốc duyệt.
+- Người tạo đơn không được tự duyệt đơn của mình.
+
+Hãy viết testcase cho chức năng này, gồm case dương, case âm và case biên.
+Xuất dạng bảng: ID | Bước | Kết quả mong đợi.
+
+Cuối bài, liệt kê những chỗ bạn phải tự giả định vì quy tắc không nói rõ.
+</code></pre>
+<h2>1.3 Mẹo quan trọng nhất: bắt AI khai giả định</h2>
+<p>Dòng cuối của ví dụ trên là mẹo đáng nhớ nhất của cả series.</p>
+<p>Với quy tắc ở trên, AI thường khai ra những giả định kiểu:</p>
+<ul>
+<li>&quot;Tôi giả định <strong>đúng 50 triệu</strong> thì giám đốc duyệt.&quot; Quy tắc ghi &quot;từ 50 triệu trở lên&quot; nên trường hợp này rõ. Nhưng nếu quy tắc ghi &quot;trên 50 triệu&quot; thì đúng 50 triệu thuộc ai?</li>
+<li>&quot;Tôi giả định số tiền tính <strong>sau thuế</strong>.&quot; Quy tắc không nói trước thuế hay sau thuế.</li>
+<li>&quot;Tôi giả định <strong>giám đốc tạo đơn</strong> thì không có ai duyệt được.&quot; Quy tắc không nói ai duyệt thay.</li>
+</ul>
+<p>Mỗi giả định là <strong>một câu hỏi bạn nên mang đi hỏi BA</strong>. AI vừa làm hộ bạn phần review yêu cầu, thứ mà nhiều tester bỏ qua.</p>
+<h2>1.4 Kiểm lại kết quả, đừng chép nguyên</h2>
+<p>Trước khi dùng testcase AI viết, kiểm 3 điều:</p>
+<ol>
+<li><strong>Phủ đủ chưa:</strong> mỗi quy tắc có ít nhất một case dương và một case âm chưa?</li>
+<li><strong>Có bịa không:</strong> có case nào dựa trên quy tắc không có trong tài liệu bạn đưa không?</li>
+<li><strong>Kết quả mong đợi có đúng không:</strong> chỗ này AI hay sai nhất vì nó phải đoán hệ thống phản ứng thế nào.</li>
+</ol>
+<h2>1.5 Không dán gì vào AI</h2>
+<table>
+<thead>
+<tr>
+<th>Không dán</th>
+<th>Thay bằng</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dữ liệu thật của khách hàng (tên, số điện thoại, số tài khoản)</td>
+<td>Dữ liệu giả cùng định dạng</td>
+</tr>
+<tr>
+<td>Mật khẩu, token, API key</td>
+<td><code>&lt;TOKEN&gt;</code></td>
+</tr>
+<tr>
+<td>Tài liệu được đánh dấu mật</td>
+<td>Tóm tắt phần quy tắc cần dùng, bỏ phần nhạy cảm</td>
+</tr>
+<tr>
+<td>Log có chứa dữ liệu cá nhân</td>
+<td>Log đã xoá các trường đó</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> mở trang <a href="../../../thuc-hanh/">Thực hành</a>, chép phần <strong>Quy tắc nghiệp vụ</strong> của Tiệm Tập Sự, rồi dùng công thức ở mục 1.2 để nhờ AI viết testcase. Sau đó:</p>
+<ol>
+<li>Đếm xem AI khai ra bao nhiêu giả định.</li>
+<li>Tìm ít nhất <strong>một</strong> testcase có kết quả mong đợi sai, hoặc dựa trên quy tắc không có trong tài liệu.</li>
+<li>Chạy thử 3 testcase trên Tiệm Tập Sự xem kết quả thật có khớp không.</li>
+</ol>
+</blockquote>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Viết được prompt đủ 4 phần mà không cần nhìn lại bài.</li>
+<li>Biến được các giả định AI khai ra thành câu hỏi cho BA.</li>
+<li>Đã bắt được ít nhất một chỗ AI viết sai trong testcase.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <a class="truoc" href="../doi-tu-duy/"><small>← Bài 0</small>AI là bạn thực tập làm nhanh nhưng hay chém</a>
+        <a class="sau" href="../khi-ai-van-tra-loi-sai/"><small>Bài 2 →</small>Hỏi đủ ý mà AI vẫn sai thì làm gì?</a>
+      </nav>
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../../phan-hoi.js" defer></script>
+      <a class="back" href="../">← Mục lục AI cho tester</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a><a href="../../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

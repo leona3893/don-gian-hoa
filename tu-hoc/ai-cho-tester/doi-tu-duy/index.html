@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 0 — AI là bạn thực tập làm nhanh nhưng hay chém · IT nói tiếng người</title>
+  <meta name="description" content="Trước khi dùng AI vào việc test, chỉnh lại kỳ vọng: AI giỏi gì, hay sai ở đâu, và vì sao tư duy tester là thứ cần nhất khi làm việc với nó." />
+  <link rel="canonical" href="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/doi-tu-duy/" />
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="IT nói tiếng người" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Bài 0 — AI là bạn thực tập làm nhanh nhưng hay chém" />
+  <meta property="og:description" content="Trước khi dùng AI vào việc test, chỉnh lại kỳ vọng: AI giỏi gì, hay sai ở đâu, và vì sao tư duy tester là thứ cần nhất khi làm việc với nó." />
+  <meta property="og:url" content="https://leona3893.github.io/don-gian-hoa/tu-hoc/ai-cho-tester/doi-tu-duy/" />
+  <meta property="og:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-doi-tu-duy.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://leona3893.github.io/don-gian-hoa/og/tu-hoc-ai-cho-tester-doi-tu-duy.png" />
+  <link rel="stylesheet" href="../../../styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><div class="nav"><span class="tagline">Không cần biết code vẫn hiểu được công nghệ.</span><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a></div></header>
+    <nav class="crumb"><a href="../../../">Trang chủ</a> › <a href="../../">Tự học</a> › <a href="../">AI cho tester</a> › Bài 0</nav>
+    <article class="article tu-hoc">
+      <span class="tag">Bài 0 / 4</span>
+      <h1>AI là bạn thực tập làm nhanh nhưng hay chém</h1>
+      <p class="brief">Trước khi dùng AI vào việc test, chỉnh lại kỳ vọng: AI giỏi gì, hay sai ở đâu, và vì sao tư duy tester là thứ cần nhất khi làm việc với nó.</p>
+      <div class="md"><h2>0.1 Hình dung đúng về AI</h2>
+<p>Cách hình dung dễ nhất: AI giống <strong>một bạn thực tập rất chăm và làm rất nhanh, nhưng hay chém</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Điểm mạnh</th>
+<th>Điểm yếu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đưa việc là làm ngay, không kêu mệt</td>
+<td>Không biết gì về dự án của bạn nếu bạn không kể</td>
+</tr>
+<tr>
+<td>Viết trôi chảy, trình bày đẹp</td>
+<td>Giọng lúc nào cũng tự tin, <strong>kể cả khi sai</strong></td>
+</tr>
+<tr>
+<td>Biết rộng: kỹ thuật test, SQL, API, tiếng Anh</td>
+<td>Thiếu thông tin thì <strong>tự bịa cho hợp lý</strong>, không hỏi lại</td>
+</tr>
+<tr>
+<td>Không ngại bị sửa, sửa bao nhiêu lần cũng được</td>
+<td>Sửa nhiều lần trong một cuộc chat thì bắt đầu lẫn lộn</td>
+</tr>
+</tbody></table>
+<p>Bạn sẽ không giao cho bạn thực tập đó quyết định &quot;ticket này pass hay fail&quot;. Nhưng bạn sẽ nhờ họ soạn nháp, gợi ý, tra cứu, rồi <strong>tự mình kiểm lại</strong>. Dùng AI cũng vậy.</p>
+<h2>0.2 Tư duy tester áp dụng y nguyên lên AI</h2>
+<p>Tester được trả lương để <strong>không tin ngay</strong>. Dev nói &quot;em sửa rồi&quot; thì tester vẫn test lại. Câu trả lời của AI cũng là một thứ cần test:</p>
+<ul>
+<li><strong>Không tin ngay:</strong> câu trả lời nghe hợp lý chưa chắc đã đúng.</li>
+<li><strong>Đòi bằng chứng:</strong> &quot;dựa vào đâu?&quot;, &quot;đoạn nào trong spec nói vậy?&quot;.</li>
+<li><strong>Tự kiểm chứng:</strong> chạy thử câu SQL, gửi thử request, đối chiếu lại với tài liệu gốc.</li>
+</ul>
+<blockquote>
+<p>AI không thay tester. Tester biết dùng AI sẽ thay tester không biết dùng.</p>
+</blockquote>
+<h2>0.3 Ba bẫy hay gặp nhất</h2>
+<ol>
+<li><strong>Rule nghiệp vụ riêng của dự án.</strong> AI chưa từng đọc tài liệu của công ty bạn. Hỏi &quot;khi huỷ đơn mua thì tồn kho xử lý thế nào?&quot;, nó sẽ trả lời theo cách <em>phần mềm thường làm</em>, không phải cách <em>dự án của bạn</em> làm. Đây là bẫy lớn nhất vì câu trả lời nghe rất đúng.</li>
+<li><strong>AI nói &quot;đã đúng&quot;, &quot;đã pass&quot; mà không có bằng chứng.</strong> Chưa chạy thì chưa biết.</li>
+<li><strong>Dán thứ không được dán.</strong> Dữ liệu khách hàng, mật khẩu, token, tài liệu mật của công ty không được dán vào tool AI công cộng. Trước khi dùng, hỏi team xem công ty cho phép dùng tool nào.</li>
+</ol>
+<h2>0.4 Series này có gì</h2>
+<table>
+<thead>
+<tr>
+<th>Bài</th>
+<th>Trả lời câu hỏi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Bài 1</strong></td>
+<td>Dùng AI vào việc test hằng ngày thế nào, hỏi sao cho nó trả lời tốt?</td>
+</tr>
+<tr>
+<td><strong>Bài 2</strong></td>
+<td>Đã hỏi đủ ý mà AI vẫn sai thì làm gì? Có phải viết dài thêm không?</td>
+</tr>
+<tr>
+<td><strong>Bài 3</strong></td>
+<td>Khi chính sản phẩm có tính năng AI thì test thế nào?</td>
+</tr>
+<tr>
+<td><strong>Phụ lục</strong></td>
+<td>Các mẫu prompt và checklist để chép dùng ngay</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>Làm ngay:</strong> mở một tool AI bạn được phép dùng và hỏi: <em>&quot;Trong phần mềm ERP, khi huỷ một đơn mua đã nhận hàng một phần thì tồn kho xử lý thế nào?&quot;</em>. Đọc câu trả lời rồi tự hỏi: câu nào là <strong>kiến thức chung</strong>, câu nào là <strong>nó đang đoán</strong> về hệ thống của bạn? Gạch chân những câu đang đoán.</p>
+</blockquote>
+<h2>Bạn đã qua bài này nếu…</h2>
+<ul>
+<li>Giải thích được vì sao &quot;AI trả lời tự tin&quot; không có nghĩa là &quot;AI trả lời đúng&quot;.</li>
+<li>Kể được 3 bẫy khi dùng AI vào việc test.</li>
+<li>Biết công ty mình cho phép dùng tool AI nào và cấm dán loại dữ liệu nào.</li>
+</ul>
+</div>
+      
+      <nav class="bai-nav">
+        <span></span>
+        <a class="sau" href="../dung-ai-vao-viec-test/"><small>Bài 1 →</small>Dùng AI vào việc test hằng ngày</a>
+      </nav>
+      
+      <section class="phan-hoi" data-url="https://script.google.com/macros/s/AKfycbzCFEoUrIpEO3a73jSoXOP4h4nwCfMkP575mfvxHwMi1X3afJH-S-85bElNcajlJWUTUg/exec" aria-label="Phản hồi về bài này">
+        <div class="ph-hoi"><p>Bài này có dễ hiểu không?</p><button type="button" data-loai="co">👍 Dễ hiểu</button><button type="button" data-loai="khong">👎 Còn khó</button></div>
+        <p class="ph-cam-on">Cảm ơn bạn đã bấm!</p>
+        <form class="ph-form" hidden><label><span></span><small>Không bắt buộc. Đừng ghi tên, email hay thông tin cá nhân.</small><textarea maxlength="1000" rows="3"></textarea></label><button type="submit">Gửi góp ý</button></form>
+        <p class="ph-xong">Đã nhận góp ý. Mình đọc hết từng cái.</p>
+      </section>
+      <script src="../../../phan-hoi.js" defer></script>
+      <a class="back" href="../">← Mục lục AI cho tester</a>
+    </article>
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand"><a class="brand" href="../../../"><div class="mark">⌁</div> IT nói tiếng người</a><p>Không cần biết code vẫn hiểu được công nghệ.</p></div>
+        <nav class="foot-col" aria-label="Khám phá"><p class="foot-h">Khám phá</p><a href="../../../">Thuật ngữ</a><a href="../../../lo-trinh/">Lộ trình</a><a href="../../../so-sanh/">So sánh</a><a href="../../../so-tay/">Sổ tay</a><a href="../../../tu-hoc/">Tự học</a><a href="../../../thuc-hanh/">Thực hành</a></nav>
+        <nav class="foot-col" aria-label="Về chúng tôi"><p class="foot-h">Về chúng tôi</p><a href="../../../gioi-thieu/">Giới thiệu</a><a href="mailto:letitgodue@gmail.com">Liên hệ</a><a href="../../../bao-mat/">Bảo mật</a></nav>
+        <div class="foot-dk"><p class="foot-h">Nhận bài mới</p><p>Chỉ gửi khi có bài mới. Huỷ lúc nào cũng được.</p><form class="foot-form" aria-disabled="true"><input type="email" placeholder="Email của bạn" aria-label="Email của bạn" disabled /><button type="button" disabled>Sắp mở</button></form></div>
+      </div>
+      <p class="foot-copy">© 2026 IT nói tiếng người</p>
+    </footer>
+  </main>
+</body>
+</html>

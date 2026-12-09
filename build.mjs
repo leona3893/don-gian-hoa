@@ -528,6 +528,9 @@ const TU_HOC_DIR = 'noi-dung/tu-hoc';
 // (series automation giữ tên cũ để link chia sẻ đã phát tán không bị gãy).
 // Thư mục con du-lieu/ (nếu có) được chép nguyên sang tu-hoc/<slug>/du-lieu/ để người học tải về.
 const SERIES_LIST = [
+  { slug: 'ai-cho-tester', ten: 'AI cho tester', phuLucTu: 4, ogTien: 'tu-hoc-ai-cho-tester-',
+    mota: 'Dùng AI vào việc test mà vẫn giữ tư duy tester, xử lý khi AI trả lời sai, và cách test chính những tính năng có AI.',
+    huongDan: 'Đọc <strong>Bài 0</strong> trước, rồi làm theo thứ tự. Không cần biết code. Mỗi bài có ô <strong>✅ Làm ngay</strong> làm được với bất kỳ tool AI nào công ty cho phép dùng. Các mẫu prompt và checklist nằm ở <strong>Phụ lục</strong>, chép dùng được ngay.' },
   { slug: 'api-sql', ten: 'API & SQL cho tester manual', phuLucTu: 9, ogTien: 'tu-hoc-api-sql-',
     mota: 'Thấy bug trên màn hình, chỉ ra được nó nằm ở giao diện, API hay database — mỗi bài một domain, có bug thật để tự tìm.',
     huongDan: 'Đọc <strong>Bài 0</strong> trước, rồi làm theo thứ tự. Không cần biết code. Mỗi bài có ô <strong>✅ Làm ngay</strong> chạy trên site luyện tập công khai hoặc dữ liệu mẫu tải về, và đáp án giấu sẵn để tự đối chiếu. Học xong, thử sức trên <a href="../../thuc-hanh/">Tiệm Tập Sự</a> — cửa hàng có đủ giao diện, API và database để test cả ba lớp.' },

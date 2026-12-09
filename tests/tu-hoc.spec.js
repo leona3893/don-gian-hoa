@@ -6,7 +6,8 @@ const baiCua = series => fs.readdirSync(`noi-dung/tu-hoc/${series}`).filter(f =>
   .map(f => f.replace(/^\d+-/, '').replace(/\.md$/, ''));
 const SERIES = [
   { slug: 'automation', ten: /Automation cho người không giỏi code/ },
-  { slug: 'api-sql', ten: /API & SQL cho tester manual/ }
+  { slug: 'api-sql', ten: /API & SQL cho tester manual/ },
+  { slug: 'ai-cho-tester', ten: /AI cho tester/ }
 ];
 const moRong = fs.readdirSync('noi-dung/tu-hoc/mo-rong').filter(f => f.endsWith('.md')).sort()
   .map(f => f.replace(/\.md$/, ''));
@@ -45,10 +46,10 @@ test('mục lục automation có link tới mọi trang mở rộng', async ({ p
   for (const m of moRong) await expect(page.locator(`a[href="../mo-rong/${m}/"]`)).toBeVisible();
 });
 
-test('bài api-sql: mọi link nội bộ (kể cả file dữ liệu tải về) đều mở được', async ({ page, request }) => {
+for (const series of ['api-sql', 'ai-cho-tester']) test(`bài ${series}: mọi link nội bộ (kể cả file dữ liệu tải về) đều mở được`, async ({ page, request }) => {
   const hong = [];
-  for (const b of baiCua('api-sql')) {
-    await page.goto(`/tu-hoc/api-sql/${b}/`);
+  for (const b of baiCua(series)) {
+    await page.goto(`/tu-hoc/${series}/${b}/`);
     const links = await page.locator('.md a[href]').evaluateAll(as => as.map(a => a.href));
     for (const l of links.filter(l => l.startsWith(new URL(page.url()).origin))) {
       if ((await request.get(l)).status() !== 200) hong.push(`${b} → ${l}`);
