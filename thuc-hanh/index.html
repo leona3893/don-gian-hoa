@@ -490,6 +490,37 @@ WHERE date(d.ngay_tao) &gt; m.het_han;
 <pre><code>[Đơn hàng] Đặt hàng thành công khi số lượng vượt tồn kho, tồn kho bị âm
 </code></pre>
 <p>Học SQL và API từ đầu? Đi theo series <a href="../tu-hoc/api-sql/">API &amp; SQL cho tester manual</a> — mỗi bài dùng được ngay ở đây.</p>
+<h2>Lên một bậc: ERP Tập Sự cho cả team</h2>
+<p>Tiệm Tập Sự là sân tập một người. <strong>ERP Tập Sự</strong> là sân tập cho cả team: một hệ thống ERP thu nhỏ gồm mua hàng, kho, bán hàng, kế toán, với 8 vai trò và một bộ dữ liệu dùng chung. Tester A tạo đơn thì tester B thấy đơn đó và duyệt được, giống môi trường QA ở dự án thật.</p>
+<table>
+<thead>
+<tr>
+<th>Có gì</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nghiệp vụ</td>
+<td>Đơn mua → duyệt → nhận hàng → trả tiền nhà cung cấp · Đơn bán → xuất kho → hoá đơn → thu tiền · Công nợ, khoá sổ, báo cáo lãi gộp, nhập–xuất–tồn</td>
+</tr>
+<tr>
+<td>Spec</td>
+<td>Hơn 50 quy tắc nghiệp vụ đánh số (PO-01, SO-05, KT-09…) để viết testcase và trích trong bug report</td>
+</tr>
+<tr>
+<td>Công cụ</td>
+<td>Giao diện, API cho Postman, Công cụ SQL, nhật ký ai làm gì, bản lưu để khôi phục dữ liệu</td>
+</tr>
+<tr>
+<td>Bug</td>
+<td>20 bug cài sẵn, <strong>tắt</strong> theo mặc định; Quản trị bật lên khi cả team muốn săn bug</td>
+</tr>
+</tbody></table>
+<p>ERP Tập Sự <strong>không chạy trên trang web này</strong>. Một người trong team chạy server trên máy mình, cả team vào bằng địa chỉ mạng nội bộ:</p>
+<pre><code>node thuc-hanh/erp/may-chu.js
+</code></pre>
+<p>Cách cài, tài khoản mẫu, quy tắc nghiệp vụ và API: <a href="https://github.com/leona3893/don-gian-hoa/blob/main/thuc-hanh/erp/HUONG-DAN.md">Hướng dẫn ERP Tập Sự</a>.
+Mới vào thì bắt đầu từ <a href="https://github.com/leona3893/don-gian-hoa/blob/main/thuc-hanh/erp/BAI-TAP.md">Bài tập theo vai trò</a>: đi một vòng bán hàng với 3 người, thử ranh giới của luật, đối chiếu báo cáo bằng SQL, rồi bật chế độ bug để săn.</p>
 </div>
     </article>
     <footer>

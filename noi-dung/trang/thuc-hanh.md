@@ -249,3 +249,23 @@ Chọn 3 bug bạn thấy nghiêm trọng nhất, viết theo mẫu ở [Bài 8]
 ```
 
 Học SQL và API từ đầu? Đi theo series [API & SQL cho tester manual](../tu-hoc/api-sql/) — mỗi bài dùng được ngay ở đây.
+
+## Lên một bậc: ERP Tập Sự cho cả team
+
+Tiệm Tập Sự là sân tập một người. **ERP Tập Sự** là sân tập cho cả team: một hệ thống ERP thu nhỏ gồm mua hàng, kho, bán hàng, kế toán, với 8 vai trò và một bộ dữ liệu dùng chung. Tester A tạo đơn thì tester B thấy đơn đó và duyệt được, giống môi trường QA ở dự án thật.
+
+| Có gì | |
+|---|---|
+| Nghiệp vụ | Đơn mua → duyệt → nhận hàng → trả tiền nhà cung cấp · Đơn bán → xuất kho → hoá đơn → thu tiền · Công nợ, khoá sổ, báo cáo lãi gộp, nhập–xuất–tồn |
+| Spec | Hơn 50 quy tắc nghiệp vụ đánh số (PO-01, SO-05, KT-09…) để viết testcase và trích trong bug report |
+| Công cụ | Giao diện, API cho Postman, Công cụ SQL, nhật ký ai làm gì, bản lưu để khôi phục dữ liệu |
+| Bug | 20 bug cài sẵn, **tắt** theo mặc định; Quản trị bật lên khi cả team muốn săn bug |
+
+ERP Tập Sự **không chạy trên trang web này**. Một người trong team chạy server trên máy mình, cả team vào bằng địa chỉ mạng nội bộ:
+
+```
+node thuc-hanh/erp/may-chu.js
+```
+
+Cách cài, tài khoản mẫu, quy tắc nghiệp vụ và API: [Hướng dẫn ERP Tập Sự](https://github.com/leona3893/don-gian-hoa/blob/main/thuc-hanh/erp/HUONG-DAN.md).
+Mới vào thì bắt đầu từ [Bài tập theo vai trò](https://github.com/leona3893/don-gian-hoa/blob/main/thuc-hanh/erp/BAI-TAP.md): đi một vòng bán hàng với 3 người, thử ranh giới của luật, đối chiếu báo cáo bằng SQL, rồi bật chế độ bug để săn.

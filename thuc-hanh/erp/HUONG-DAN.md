@@ -9,6 +9,8 @@ Cả team cùng dùng **một server và một bộ dữ liệu**: tester A tạ
 
 Một vòng nghiệp vụ đầy đủ: **mua → nhận hàng → trả tiền nhà cung cấp**, **bán → xuất kho → hoá đơn → thu tiền khách**, cuối kỳ **xem báo cáo → khoá sổ**.
 
+**Mới vào, chưa biết bắt đầu từ đâu?** Làm theo [BAI-TAP.md](BAI-TAP.md): 7 bài tập theo vai trò, từ làm quen, đi một vòng bán hàng với 3 người, tới bật chế độ bug để săn bug.
+
 Server đang chạy dữ liệu của giai đoạn trước? Chỉ cần lấy code mới rồi bật lại server: dữ liệu cũ và các bản lưu tự được nâng cấp,
 không mất gì. Muốn có đủ chứng từ mẫu của các giai đoạn mới thì Quản trị bấm **Đặt lại toàn bộ về dữ liệu gốc**.
 
