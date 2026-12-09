@@ -1,7 +1,7 @@
 // ERP Tập Sự (/thuc-hanh/erp/): server Node dùng chung cho team, giai đoạn 1 (Danh mục, Mua hàng, Kho)
-// và giai đoạn 2 (Bán hàng). Kiểm: luật nghiệp vụ chính (maker-checker, hạn mức, chiết khấu, khoá lạc quan,
-// tồn không âm, hoá đơn không vượt số đã giao), luồng giao diện nhiều người dùng, công cụ SQL chỉ-đọc,
-// chế độ bug tắt/bật, bản lưu, nâng cấp dữ liệu cũ.
+// giai đoạn 2 (Bán hàng) và giai đoạn 3 (Kế toán). Kiểm: luật nghiệp vụ chính (maker-checker, hạn mức, chiết khấu,
+// khoá lạc quan, tồn không âm, hoá đơn không vượt số đã giao, công nợ, khoá sổ), báo cáo tự khớp, luồng giao diện
+// nhiều người dùng, công cụ SQL chỉ-đọc, chế độ bug tắt/bật, bản lưu, nâng cấp dữ liệu cũ.
 import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -230,6 +230,110 @@ test('giao diện: ban1 tạo và xác nhận đơn bán → kho1 xuất một p
   await expect(page.locator('#dong-so tbody td').nth(10)).toHaveText('6');
 });
 
+test('API phiếu thu: chỉ Kế toán, không thu quá nợ, hoá đơn đã thu thì không huỷ được', async ({ request }) => {
+  const ban1 = await dangNhapApi(request, 'ban1');
+  const kt = await dangNhapApi(request, 'ketoan1');
+  const thu = (h, so_tien) => request.post(API + 'phieu-tien/thu', { ...h, data: { khach_hang_id: 2, phuong_thuc: 'CHUYEN_KHOAN', phan_bo: [{ hoa_don: 'HD-2026-0002', so_tien }] } });
+  const hd = async () => (await request.get(API + 'hoa-don/HD-2026-0002', kt)).json();
+  const truoc = await hd();
+  expect(truoc.con_no).toBe(2785000);
+  expect((await thu(ban1, 1000)).status()).toBe(403);
+  const vuot = await thu(kt, truoc.con_no + 1);
+  expect(vuot.status()).toBe(400);
+  expect((await vuot.json()).loi).toContain('chỉ còn nợ');
+  const ok = await thu(kt, 785000);
+  expect(ok.status()).toBe(201);
+  expect((await hd()).con_no).toBe(2000000);
+  const huyHd = await request.post(API + 'hoa-don/HD-2026-0002/huy', { ...kt, data: { ly_do: 'test' } });
+  expect(huyHd.status()).toBe(409);
+  expect((await huyHd.json()).loi).toContain('phiếu thu');
+  expect((await request.post(API + `phieu-tien/${(await ok.json()).so_ct}/huy`, { ...kt, data: { ly_do: 'test' } })).status()).toBe(200);
+  expect((await hd()).con_no).toBe(2785000);
+});
+
+test('API phiếu chi: hạn mức chi, không trả quá hàng đã nhận, đã trả thì không huỷ được phiếu nhập', async ({ request }) => {
+  const kt = await dangNhapApi(request, 'ketoan1');
+  const kho1 = await dangNhapApi(request, 'kho1');
+  const chi = (ncc_id, don_mua, so_tien) => request.post(API + 'phieu-tien/chi', { ...kt, data: { ncc_id, phuong_thuc: 'CHUYEN_KHOAN', phan_bo: [{ don_mua, so_tien }] } });
+  // PO-2026-0003 đã duyệt nhưng chưa nhận hàng → chưa nợ đồng nào
+  const chuaNhan = await chi(3, 'PO-2026-0003', 1000);
+  expect(chuaNhan.status()).toBe(400);
+  expect((await chuaNhan.json()).loi).toContain('đã nhận');
+  // PO-2026-0004 nhận đủ, chưa trả: hạ tạm hạn mức chi xuống 1tr để thử phiếu chi vượt hạn mức
+  const admin = await dangNhapApi(request, 'admin');
+  await request.put(API + 'cau-hinh', { ...admin, data: { han_muc_chi: 1000000 } });
+  const vuotHm = await chi(5, 'PO-2026-0004', 2000000);
+  expect(vuotHm.status()).toBe(403);
+  expect((await vuotHm.json()).loi).toContain('hạn mức chi');
+  await request.put(API + 'cau-hinh', { ...admin, data: { han_muc_chi: 20000000 } });
+  // PO-2026-0001 đã trả đủ → huỷ phiếu nhập của nó phải bị chặn
+  const po1 = await (await request.get(API + 'don-mua/PO-2026-0001', kt)).json();
+  expect(po1.thanh_toan.con_phai_tra).toBe(0);
+  const huyNk = await request.post(API + `phieu-kho/${po1.phieu_nhap[0].so_ct}/huy`, { ...kho1, data: { ly_do: 'test' } });
+  expect(huyNk.status()).toBe(409);
+  expect((await huyNk.json()).loi).toContain('phiếu chi');
+});
+
+test('hạn mức công nợ: Bán hàng không xác nhận được đơn làm khách vượt hạn mức, Quản trị thì được', async ({ request }) => {
+  const ban2 = await dangNhapApi(request, 'ban2');
+  const admin = await dangNhapApi(request, 'admin');
+  // KH-005 hạn mức 1tr, đang có SO-2026-0007 (1,2tr) đã xác nhận chưa lập hoá đơn
+  const tao = await request.post(API + 'don-ban', { ...ban2, data: { khach_hang_id: 5, kho_id: 2, dong: [{ san_pham_id: 24, so_luong: 1 }] } });
+  const so = (await tao.json()).so_ct;
+  const bi = await request.post(API + `don-ban/${so}/xac-nhan`, { ...ban2, data: {} });
+  expect(bi.status()).toBe(403);
+  expect((await bi.json()).loi).toContain('hạn mức công nợ');
+  expect((await (await request.get(API + 'don-ban/' + so, ban2)).json()).ly_do_khong_xac_nhan).toContain('hạn mức công nợ');
+  expect((await request.post(API + `don-ban/${so}/xac-nhan`, { ...admin, data: {} })).status()).toBe(200);
+});
+
+test('khoá sổ: chặn lập và huỷ chứng từ trong kỳ đã khoá; Kế toán không lùi được, Quản trị thì được', async ({ request }) => {
+  const kt = await dangNhapApi(request, 'ketoan1');
+  const kho1 = await dangNhapApi(request, 'kho1');
+  const admin = await dangNhapApi(request, 'admin');
+  expect((await request.put(API + 'khoa-so', { ...kho1, data: { ngay_khoa_so: '2026-11-30' } })).status()).toBe(403);
+  expect((await request.put(API + 'khoa-so', { ...kt, data: { ngay_khoa_so: '2026-11-30' } })).status()).toBe(200);
+  const huy = await request.post(API + 'phieu-kho/CK-2026-0001/huy', { ...kho1, data: { ly_do: 'test' } });
+  expect(huy.status()).toBe(409);
+  expect((await huy.json()).loi).toContain('khoá');
+  const lap = await request.post(API + 'phieu-kho/dieu-chinh', { ...kho1, data: { kho_id: 1, ngay_ct: '2026-11-15', ly_do: 'test', dong: [{ san_pham_id: 1, so_luong: 1 }] } });
+  expect(lap.status()).toBe(409);
+  expect((await request.put(API + 'khoa-so', { ...kt, data: { ngay_khoa_so: '2026-10-31' } })).status()).toBe(403);
+  expect((await request.put(API + 'khoa-so', { ...admin, data: { ngay_khoa_so: '2026-10-31' } })).status()).toBe(200);
+});
+
+test('báo cáo: nhập–xuất–tồn tự khớp và khớp tồn kho; công nợ khớp tổng quan; chỉ Kế toán xem lãi gộp', async ({ request }) => {
+  const kt = await dangNhapApi(request, 'ketoan1');
+  const ban1 = await dangNhapApi(request, 'ban1');
+  for (const q of ['?tu_ngay=2026-11-01&den_ngay=2026-11-30', '?tu_ngay=2026-11-01&kho_id=2', '']) {
+    const nxt = await (await request.get(API + 'bao-cao/nhap-xuat-ton' + q, ban1)).json();
+    for (const r of nxt.items) expect(r.dau_ky + r.nhap - r.xuat).toBe(r.cuoi_ky);
+  }
+  const ton = await (await request.get(API + 'ton-kho', kt)).json();
+  const nxt = await (await request.get(API + 'bao-cao/nhap-xuat-ton', kt)).json();
+  expect(nxt.tong.gia_tri_cuoi).toBe(ton.tong_gia_tri);
+  const tq = await (await request.get(API + 'tong-quan', kt)).json();
+  expect((await (await request.get(API + 'bao-cao/cong-no-phai-thu', kt)).json()).tong.con_no).toBe(tq.phai_thu);
+  expect((await (await request.get(API + 'bao-cao/cong-no-phai-tra', kt)).json()).tong.con_phai_tra).toBe(tq.phai_tra);
+  expect((await request.get(API + 'bao-cao/lai-gop', ban1)).status()).toBe(403);
+  const lg = await (await request.get(API + 'bao-cao/lai-gop?tu_ngay=2026-11-01', kt)).json();
+  expect(lg.tong.lai_gop).toBe(lg.tong.doanh_thu - lg.tong.gia_von);
+});
+
+test('giao diện: ketoan1 thu tiền từ trang hoá đơn → hoá đơn chuyển đã thanh toán', async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage();
+  await dangNhapUi(page, 'ketoan1');
+  await page.goto(GOC + '#/hoa-don/HD-2026-0004');
+  await page.getByRole('link', { name: 'Lập phiếu thu' }).click();
+  await expect(page.getByLabel('Thu HD-2026-0004')).toHaveValue('1917000');
+  await expect(page.locator('#t-phieu')).toHaveText('1.917.000 đ');
+  await page.getByRole('button', { name: 'Lưu phiếu thu' }).click();
+  await expect(page.locator('h1')).toContainText('Phiếu thu PT-2026-');
+  await page.getByRole('link', { name: 'HD-2026-0004' }).click();
+  await expect(page.locator('h1')).toContainText('Đã thanh toán');
+  await expect(page.locator('#thanh-toan-hd')).toContainText('Còn nợ0 đ');
+});
+
 test('nâng cấp: dữ liệu của giai đoạn 1 mở bằng bản mới không mất gì, có thêm phần Bán hàng', async () => {
   const require = createRequire(import.meta.url);
   const initSqlJs = require('../thuc-hanh/vendor/sql-wasm.js');
@@ -239,10 +343,15 @@ test('nâng cấp: dữ liệu của giai đoạn 1 mở bằng bản mới khô
   const cu = new SQL.Database();
   cu.exec(doc('erp.sql'));
   cu.run("INSERT INTO phieu_kho (so_ct, loai, ngay_ct, kho_id, trang_thai, nguoi_tao, ngay_tao) VALUES ('DC-2026-0001', 'DIEU_CHINH', '2026-11-01', 1, 'HOAN_THANH', 1, '2026-11-01 08:00:00')");
-  const db = Erp.moDb(SQL, cu.export(), { goc: doc('erp.sql'), banHang: doc('ban-hang.sql') });
+  const db = Erp.moDb(SQL, cu.export(), { goc: doc('erp.sql'), banHang: doc('ban-hang.sql'), keToan: doc('ke-toan.sql') });
   expect(db.get('SELECT so_ct, don_ban_id FROM phieu_kho')).toEqual({ so_ct: 'DC-2026-0001', don_ban_id: null });
   expect(db.get('SELECT COUNT(*) AS n FROM khach_hang').n).toBe(10);
   expect(db.get("SELECT vai_tro FROM nguoi_dung WHERE ten_dang_nhap = 'ban2'").vai_tro).toBe('BAN_HANG');
+  expect(db.get("SELECT han_muc_no FROM khach_hang WHERE ma = 'KH-001'").han_muc_no).toBe(10000000);
+  // mở lại lần nữa: không ghi đè hạn mức người dùng đã sửa
+  db.run("UPDATE khach_hang SET han_muc_no = 1 WHERE ma = 'KH-001'");
+  const db2 = Erp.moDb(SQL, db.xuat(), { goc: doc('erp.sql'), banHang: doc('ban-hang.sql'), keToan: doc('ke-toan.sql') });
+  expect(db2.get("SELECT han_muc_no FROM khach_hang WHERE ma = 'KH-001'").han_muc_no).toBe(1);
   expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
 });
 
@@ -259,6 +368,9 @@ test('chế độ bug: mặc định tắt, admin bật thì tự duyệt đư�
   expect((await request.post(API + 'don-ban/SO-2026-0001/hoa-don', { ...ketoan, data: {} })).status()).toBe(201);
   await request.put(API + 'cau-hinh', { ...admin, data: { che_do_bug: 0 } });
   expect((await request.post(API + 'don-ban/SO-2026-0001/hoa-don', { ...ketoan, data: {} })).status()).toBe(409);
+  // B15 chỉ có khi bật bug: tắt thì thu vượt bị chặn
+  const vuot = await request.post(API + 'phieu-tien/thu', { ...ketoan, data: { khach_hang_id: 1, phuong_thuc: 'TIEN_MAT', phan_bo: [{ hoa_don: 'HD-2026-0001', so_tien: 1 }] } });
+  expect(vuot.status()).toBe(400);
   // PO-2026-0009 của mua2, chờ duyệt → bug tắt nên lại bị chặn
   expect((await request.post(API + 'don-mua/PO-2026-0009/duyet', { ...mua2, data: {} })).status()).toBe(403);
 });

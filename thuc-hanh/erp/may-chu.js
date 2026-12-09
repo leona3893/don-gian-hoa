@@ -23,10 +23,11 @@ const HOST = process.env.HOST || '0.0.0.0';
 const THU_MUC = path.resolve(process.env.THU_MUC_DU_LIEU || path.join(__dirname, 'du-lieu-chay'));
 const FILE_DB = path.join(THU_MUC, 'erp.db');
 const THU_MUC_BAN_LUU = path.join(THU_MUC, 'ban-luu');
-// erp.sql: cấu trúc + danh mục giai đoạn 1; ban-hang.sql: phần Bán hàng, cũng dùng để nâng cấp dữ liệu cũ.
+// erp.sql: cấu trúc + danh mục giai đoạn 1; ban-hang.sql, ke-toan.sql: giai đoạn 2, 3 — cũng dùng để nâng cấp dữ liệu cũ.
 const seed = () => ({
   goc: fs.readFileSync(path.join(__dirname, 'du-lieu', 'erp.sql'), 'utf8'),
-  banHang: fs.readFileSync(path.join(__dirname, 'du-lieu', 'ban-hang.sql'), 'utf8')
+  banHang: fs.readFileSync(path.join(__dirname, 'du-lieu', 'ban-hang.sql'), 'utf8'),
+  keToan: fs.readFileSync(path.join(__dirname, 'du-lieu', 'ke-toan.sql'), 'utf8')
 });
 const FILE_TRANG = path.join(__dirname, 'index.html');
 

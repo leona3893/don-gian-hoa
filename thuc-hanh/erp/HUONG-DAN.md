@@ -4,10 +4,13 @@
 Cả team cùng dùng **một server và một bộ dữ liệu**: tester A tạo đơn thì tester B thấy đơn đó và duyệt được, giống môi trường QA thật.
 
 **Giai đoạn 1** gồm Danh mục, Mua hàng, Kho, Người dùng & phân quyền, Nhật ký, Công cụ SQL.
-**Giai đoạn 2** thêm Bán hàng: khách hàng, đơn bán, xuất kho, hoá đơn. Giai đoạn 3 sẽ thêm Kế toán (công nợ, thanh toán).
+**Giai đoạn 2** thêm Bán hàng: khách hàng, đơn bán, xuất kho, hoá đơn.
+**Giai đoạn 3** thêm Kế toán: phiếu thu, phiếu chi, công nợ phải thu/phải trả, hạn mức công nợ, khoá sổ, báo cáo (lãi gộp, nhập–xuất–tồn).
 
-Server đang chạy dữ liệu của giai đoạn 1? Chỉ cần lấy code mới rồi bật lại server: dữ liệu cũ và các bản lưu tự được nâng cấp,
-không mất gì, và có thêm 10 khách hàng mẫu cùng tài khoản `ban2`. Muốn có cả đơn bán mẫu thì Quản trị bấm **Đặt lại toàn bộ về dữ liệu gốc**.
+Một vòng nghiệp vụ đầy đủ: **mua → nhận hàng → trả tiền nhà cung cấp**, **bán → xuất kho → hoá đơn → thu tiền khách**, cuối kỳ **xem báo cáo → khoá sổ**.
+
+Server đang chạy dữ liệu của giai đoạn trước? Chỉ cần lấy code mới rồi bật lại server: dữ liệu cũ và các bản lưu tự được nâng cấp,
+không mất gì. Muốn có đủ chứng từ mẫu của các giai đoạn mới thì Quản trị bấm **Đặt lại toàn bộ về dữ liệu gốc**.
 
 ## 1. Chạy server (một máy trong team làm việc này)
 
@@ -42,11 +45,11 @@ Mật khẩu của mọi tài khoản đều là `123456`.
 
 | Tài khoản | Họ tên | Vai trò | Được làm gì |
 |---|---|---|---|
-| `admin` | Trần Quản Trị | Quản trị | Mọi việc; duyệt đơn vượt hạn mức; quản lý người dùng, cấu hình, bản lưu |
+| `admin` | Trần Quản Trị | Quản trị | Mọi việc; duyệt đơn vượt hạn mức, xác nhận đơn bán vượt chiết khấu/hạn mức công nợ, phiếu chi lớn, mở sổ; quản lý người dùng, cấu hình, bản lưu |
 | `mua1`, `mua2` | Nguyễn Thị Lan, Lê Văn Minh | Mua hàng | Tạo/sửa đơn mua, duyệt đơn **của người khác** trong hạn mức, sửa sản phẩm và nhà cung cấp |
 | `kho1`, `kho2` | Phạm Văn Hùng, Võ Thị Mai | Kho | Nhận hàng, xuất kho cho đơn bán, chuyển kho, điều chỉnh tồn, huỷ phiếu kho |
 | `ban1`, `ban2` | Đỗ Quốc Bảo, Phan Thị Ngọc | Bán hàng | Tạo/sửa/xác nhận/huỷ đơn bán, sửa khách hàng |
-| `ketoan1` | Bùi Thu Hà | Kế toán | Lập và huỷ hoá đơn |
+| `ketoan1` | Bùi Thu Hà | Kế toán | Lập/huỷ hoá đơn, phiếu thu, phiếu chi (trong hạn mức chi); khoá sổ; xem báo cáo công nợ, lãi gộp |
 | `nghiviec` | Hoàng Văn Cũ | Mua hàng | **Đã khoá**: đăng nhập sẽ bị từ chối |
 
 Khuyến nghị: Quản trị tạo **tài khoản riêng cho từng tester** ở trang Quản trị. Nhờ vậy nhật ký ghi đúng ai đã làm gì.
@@ -100,6 +103,23 @@ Nháp ──xác nhận──▶ Đã xác nhận ──xuất kho──▶ Giao
 | HD-04 | Huỷ hoá đơn: chỉ Kế toán và Quản trị, bắt buộc có lý do. Phần hàng của hoá đơn trở lại "chưa lập hoá đơn" và trạng thái đơn được tính lại. |
 | HD-05 | Không huỷ được phiếu xuất khi hàng trên phiếu đó đã được lập hoá đơn: phải huỷ hoá đơn trước (409). |
 
+### Kế toán
+
+| # | Quy tắc |
+|---|---|
+| KT-01 | Phiếu thu, phiếu chi: chỉ Kế toán và Quản trị. Số `PT-<năm>-<4 số>` / `PC-<năm>-<4 số>`. Phương thức `TIEN_MAT` hoặc `CHUYEN_KHOAN`. Ngày không sau hôm nay. |
+| KT-02 | Một phiếu thu phân bổ tiền cho **một hoặc nhiều hoá đơn của cùng một khách**; mỗi hoá đơn không thu quá **số còn nợ**; ngày thu không trước ngày hoá đơn. Thu một phần được. |
+| KT-03 | Một phiếu chi phân bổ cho một hoặc nhiều đơn mua của cùng nhà cung cấp; chỉ trả tới **giá trị hàng đã nhận** (SL đã nhận × đơn giá + VAT từng dòng) trừ số đã trả. Hàng chưa nhận thì chưa trả được. |
+| KT-04 | Phiếu chi có tổng tiền **vượt hạn mức chi** (mặc định 20.000.000 đ) thì chỉ Quản trị lập được. |
+| KT-05 | Huỷ phiếu thu/chi: bắt buộc có lý do; số đã thu/đã trả được trả lại cho hoá đơn/đơn mua. |
+| KT-06 | Hoá đơn đã có tiền thu thì **không huỷ được** — huỷ phiếu thu trước. Phiếu nhập kho mà huỷ đi làm giá trị hàng đã nhận thấp hơn số đã trả nhà cung cấp thì **không huỷ được** — huỷ phiếu chi trước. |
+| KT-07 | Hạn thanh toán của hoá đơn = ngày hoá đơn + **số ngày được nợ** của khách (chụp lúc lập hoá đơn). Quá hạn = còn nợ và đã qua hạn. |
+| KT-08 | **Hạn mức công nợ** của khách (bỏ trống = không giới hạn). Dư nợ = hoá đơn chưa thu + phần chưa lập hoá đơn của các đơn đã xác nhận. Xác nhận đơn mà dư nợ + tổng đơn vượt hạn mức thì Bán hàng bị chặn, chỉ Quản trị xác nhận được. |
+| KT-09 | **Khoá sổ** đến ngày X: không ai lập hoặc huỷ được phiếu kho, hoá đơn, phiếu thu/chi có ngày chứng từ ≤ X (409). Kế toán chỉ dời ngày khoá về sau và trước hôm nay; lùi lại hoặc mở sổ cần Quản trị. Mặc định khoá đến 31/10/2026. |
+| KT-10 | Công nợ phải thu chia tuổi nợ theo số ngày **quá hạn** (trong hạn, 1–30, 31–60, trên 60). Phải trả = hàng đã nhận − đã trả, theo nhà cung cấp. |
+| KT-11 | Lãi gộp từ hoá đơn đã phát hành trong kỳ: doanh thu = tiền hàng sau chiết khấu (chưa VAT); giá vốn = SL × giá mua **chụp lúc lập hoá đơn**. Chỉ Kế toán và Quản trị xem công nợ, lãi gộp. |
+| KT-12 | Nhập–xuất–tồn theo ngày chứng từ; phiếu đã huỷ không tính; xem tất cả kho thì không tính chuyển kho. Mỗi dòng luôn đúng **tồn đầu + nhập − xuất = tồn cuối**, và tồn cuối đến hôm nay bằng tồn kho hiện tại. |
+
 ### Kho
 
 | # | Quy tắc |
@@ -146,6 +166,8 @@ Mọi API nằm dưới `/api/`, nhận và trả JSON. Trừ `POST /api/dang-nh
 | Khách hàng | `GET/POST khach-hang` · `GET/PUT khach-hang/:id` |
 | Đơn bán | `GET don-ban` (lọc: `q, trang_thai, khach_hang_id, kho_id, tu_ngay, den_ngay, cho_xuat_kho=1, cho_lap_hd=1, sap_xep, trang, per_page`) · `POST don-ban` · `GET/PUT don-ban/:so` · `POST don-ban/:so/xac-nhan \| huy \| xuat-kho \| hoa-don` |
 | Hoá đơn | `GET hoa-don` (lọc: `q, trang_thai, khach_hang_id, tu_ngay, den_ngay`) · `GET hoa-don/:so` · `POST hoa-don/:so/huy` |
+| Kế toán | `GET phieu-tien` (lọc: `q, loai, trang_thai, phuong_thuc, tu_ngay, den_ngay`) · `POST phieu-tien/thu` · `POST phieu-tien/chi` · `GET phieu-tien/:so` · `POST phieu-tien/:so/huy` · `PUT khoa-so` |
+| Báo cáo | `GET bao-cao/cong-no-phai-thu?ngay=` · `GET bao-cao/cong-no-phai-tra?ncc_id=` · `GET bao-cao/lai-gop?tu_ngay&den_ngay&theo=san_pham\|khach_hang\|nhom` · `GET bao-cao/nhap-xuat-ton?tu_ngay&den_ngay&kho_id` |
 | Kho | `GET ton-kho` · `GET phieu-kho` · `GET phieu-kho/:so` · `POST phieu-kho/chuyen-kho` · `POST phieu-kho/dieu-chinh` · `POST phieu-kho/:so/huy` |
 | Khác | `GET tong-quan` · `GET nhat-ky` · `POST sql` |
 | Quản trị | `GET/POST admin/ban-luu` · `POST admin/ban-luu/:ma/khoi-phuc` · `DELETE admin/ban-luu/:ma` · `POST admin/dat-lai` |
@@ -169,6 +191,14 @@ POST /api/don-ban
 
 POST /api/don-ban/SO-2026-0011/xuat-kho
 { "dong": [ { "dong_id": 31, "so_luong": 6 } ] }        ← dong_id lấy từ GET don-ban/:so
+```
+
+Ví dụ phiếu thu cho hai hoá đơn của cùng khách:
+
+```http
+POST /api/phieu-tien/thu
+{ "khach_hang_id": 2, "phuong_thuc": "CHUYEN_KHOAN", "dien_giai": "KH-002 chuyển khoản",
+  "phan_bo": [ { "hoa_don": "HD-2026-0002", "so_tien": 785000 }, { "hoa_don": "HD-2026-0007", "so_tien": 1000000 } ] }
 ```
 
 Mã lỗi: `400` dữ liệu sai · `401` chưa đăng nhập hoặc hết phiên · `403` không có quyền hoặc vi phạm maker–checker/hạn mức · `404` không tìm thấy · `409` xung đột (trạng thái không cho phép, sai phiên bản, không đủ tồn, trùng mã).
@@ -197,6 +227,12 @@ Chế độ bug chỉ ảnh hưởng các thao tác làm **sau khi bật**; dữ
 | B12 | Chiết khấu **đúng bằng** 10% cũng bị bắt Quản trị xác nhận (dùng `>=`) | SO-05 | `ban1` tạo đơn chiết khấu 10% rồi xác nhận |
 | B13 | Lập hoá đơn quên trừ phần đã lập → **lập trùng**, kể cả đơn đã Hoàn thành | HD-01 | Lập hoá đơn lần nữa cho `SO-2026-0001`; chạy mẫu SQL "Lập hoá đơn vượt số đã giao" |
 | B14 | Vẫn tạo được đơn bán cho khách hàng **ngừng giao dịch** | SO-01 | Gọi API tạo đơn với `khach_hang_id: 10` (giao diện đã ẩn khách này) |
+| B15 | Phiếu thu cho thu **vượt số còn nợ** của hoá đơn | KT-02 | Thu 9.999.999 đ cho `HD-2026-0004`; chạy mẫu SQL "Đã thu ≠ tổng phiếu thu" |
+| B16 | Huỷ phiếu thu **không trả lại công nợ** cho hoá đơn | KT-05 | Lập rồi huỷ một phiếu thu, xem "Còn nợ" của hoá đơn |
+| B17 | Tuổi nợ tính từ **ngày hoá đơn** thay vì hạn thanh toán | KT-10 | Báo cáo phải thu: `HD-2026-0004` còn trong hạn mà nằm ở cột quá hạn |
+| B18 | Khoá sổ chặn lập nhưng **không chặn huỷ** chứng từ trong kỳ đã khoá | KT-09 | Khoá sổ đến 30/11/2026 rồi huỷ `CK-2026-0001` |
+| B19 | Lãi gộp dùng **giá mua hiện tại** thay vì giá vốn lúc lập hoá đơn | KT-11 | Lãi gộp tháng 11 của `VPP-GIAY-A4-70`; hoặc sửa giá mua một sản phẩm đã bán rồi xem lại |
+| B20 | Hạn mức công nợ **bỏ quên đơn đã xác nhận** chưa lập hoá đơn | KT-08 | `ban2` tạo đơn mới cho `KH-005` (đã có `SO-2026-0007` chưa lập hoá đơn) rồi xác nhận |
 
 </details>
 
@@ -209,6 +245,7 @@ thuc-hanh/erp/
   index.html       giao diện (một trang, không cần build)
   du-lieu/erp.sql  cấu trúc bảng + danh mục gốc (giai đoạn 1)
   du-lieu/ban-hang.sql  phần Bán hàng; cũng dùng để nâng cấp dữ liệu cũ
+  du-lieu/ke-toan.sql   phần Kế toán; cũng dùng để nâng cấp dữ liệu cũ
   du-lieu-chay/    dữ liệu thật khi chạy (gitignore)
 tests/erp.spec.js  test tự động (npm test)
 ```
