@@ -1,4 +1,5 @@
-// Lõi API của "ERP Tập Sự" — giai đoạn 1: Danh mục, Mua hàng, Kho, Người dùng & phân quyền.
+// Lõi API của "ERP Tập Sự" — giai đoạn 1: Danh mục, Mua hàng, Kho, Người dùng & phân quyền;
+// giai đoạn 2: Bán hàng (khách hàng, đơn bán, xuất kho, hoá đơn).
 // Chạy trong Node qua may-chu.js (một server dùng chung cho cả team trong mạng nội bộ).
 //
 // Chế độ bug: mặc định TẮT. Quản trị bật ở trang Quản trị (hoặc PUT /api/cau-hinh {"che_do_bug": 1}).
@@ -10,7 +11,12 @@ const TT_PO = {
   NHAP: 'Nháp', CHO_DUYET: 'Chờ duyệt', DA_DUYET: 'Đã duyệt', NHAN_MOT_PHAN: 'Nhận một phần',
   HOAN_THANH: 'Hoàn thành', TU_CHOI: 'Từ chối', DA_HUY: 'Đã huỷ'
 };
-const LOAI_PHIEU = { NHAP_MUA: 'Nhập mua', CHUYEN_KHO: 'Chuyển kho', DIEU_CHINH: 'Điều chỉnh' };
+const TT_SO = {
+  NHAP: 'Nháp', DA_XAC_NHAN: 'Đã xác nhận', GIAO_MOT_PHAN: 'Giao một phần', DA_GIAO: 'Đã giao',
+  HOAN_THANH: 'Hoàn thành', DA_HUY: 'Đã huỷ'
+};
+const TT_HD = { DA_PHAT_HANH: 'Đã phát hành', DA_HUY: 'Đã huỷ' };
+const LOAI_PHIEU = { NHAP_MUA: 'Nhập mua', XUAT_BAN: 'Xuất bán', CHUYEN_KHO: 'Chuyển kho', DIEU_CHINH: 'Điều chỉnh' };
 const HET_HAN_PHIEN_GIO = 12;
 const MAX_DONG = 50;
 
@@ -45,14 +51,40 @@ function boc(raw) {
   };
 }
 
-// bytes: dữ liệu đã lưu. Không có thì tạo từ file SQL gốc + chứng từ mẫu.
-function moDb(SQL, bytes, seedSql) {
-  if (bytes) return boc(new SQL.Database(bytes));
+// bytes: dữ liệu đã lưu (tự nâng cấp nếu là dữ liệu của giai đoạn trước).
+// Không có thì tạo từ file SQL gốc + chứng từ mẫu. seed = { goc: erp.sql, banHang: ban-hang.sql }.
+function moDb(SQL, bytes, seed) {
+  if (bytes) {
+    const db = boc(new SQL.Database(bytes));
+    nangCap(db, seed);
+    return db;
+  }
   const raw = new SQL.Database();
-  raw.exec(seedSql);
+  raw.exec(seed.goc);
   const db = boc(raw);
+  nangCap(db, seed);
   napMau(db);
   return db;
+}
+
+// Nâng cấp cấu trúc lên giai đoạn 2. Chạy lại nhiều lần vẫn an toàn.
+function nangCap(db, seed) {
+  const ddl = db.get("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'phieu_kho'").sql;
+  if (!ddl.includes('XUAT_BAN')) {
+    // SQLite không sửa được CHECK → dựng lại bảng phieu_kho với loại phiếu mới, giữ nguyên dữ liệu.
+    db.raw.run('PRAGMA foreign_keys = OFF');
+    db.tx(() => {
+      db.raw.run(ddl.replace(/CREATE TABLE "?phieu_kho"?/, 'CREATE TABLE phieu_kho_moi')
+        .replace("'NHAP_MUA','CHUYEN_KHO','DIEU_CHINH'", "'NHAP_MUA','XUAT_BAN','CHUYEN_KHO','DIEU_CHINH'"));
+      db.raw.run('INSERT INTO phieu_kho_moi SELECT * FROM phieu_kho');
+      db.raw.run('DROP TABLE phieu_kho');
+      db.raw.run('ALTER TABLE phieu_kho_moi RENAME TO phieu_kho');
+      db.raw.run('ALTER TABLE phieu_kho ADD COLUMN don_ban_id INTEGER REFERENCES don_ban(id)');
+      db.raw.run('ALTER TABLE phieu_kho_dong ADD COLUMN don_ban_dong_id INTEGER REFERENCES don_ban_dong(id)');
+    });
+    db.raw.run('PRAGMA foreign_keys = ON');
+  }
+  db.raw.exec(seed.banHang);
 }
 
 // ---------- Đồng hồ (giả lập được khi tạo dữ liệu mẫu) ----------
@@ -126,7 +158,7 @@ function phanTrang(req, macDinh = 20) {
 function cauHinh(db) {
   const o = {};
   for (const r of db.all('SELECT khoa, gia_tri FROM cau_hinh')) o[r.khoa] = r.gia_tri;
-  return { han_muc_duyet_po: Number(o.han_muc_duyet_po), che_do_bug: Number(o.che_do_bug) };
+  return { han_muc_duyet_po: Number(o.han_muc_duyet_po), chiet_khau_toi_da: Number(o.chiet_khau_toi_da), che_do_bug: Number(o.che_do_bug) };
 }
 const coBug = db => cauHinh(db).che_do_bug === 1;
 
@@ -251,6 +283,7 @@ function suaCauHinh(db, nd, b) {
   const truoc = cauHinh(db);
   const sau = { ...truoc };
   if (b.han_muc_duyet_po !== undefined) sau.han_muc_duyet_po = soNguyen(b.han_muc_duyet_po, 'han_muc_duyet_po', { min: 0 });
+  if (b.chiet_khau_toi_da !== undefined) sau.chiet_khau_toi_da = soNguyen(b.chiet_khau_toi_da, 'chiet_khau_toi_da', { min: 0, max: 50 });
   if (b.che_do_bug !== undefined) sau.che_do_bug = coKhong(b.che_do_bug, 'che_do_bug');
   for (const k of Object.keys(sau)) db.run('UPDATE cau_hinh SET gia_tri = ? WHERE khoa = ?', [String(sau[k]), k]);
   ghiLog(db, nd, 'SUA', 'cau_hinh', null, null, truoc, sau);
@@ -304,6 +337,12 @@ const DANH_MUC = {
       ['email', KIEM.email], ['dia_chi', KIEM.chuoi('dia_chi', false, 200)], ['hoat_dong', KIEM.coKhong('hoat_dong'), false, 1]],
     timKiem: ['ma', 'ten', 'ma_so_thue']
   },
+  kh: {
+    bang: 'khach_hang', ten: 'khách hàng', quyenSua: ['ADMIN', 'BAN_HANG'],
+    truong: [['ma', KIEM.ma(RE_MA), true], ['ten', KIEM.chuoi('ten', true, 150), true], ['ma_so_thue', KIEM.mst], ['sdt', KIEM.sdt],
+      ['email', KIEM.email], ['dia_chi', KIEM.chuoi('dia_chi', false, 200)], ['hoat_dong', KIEM.coKhong('hoat_dong'), false, 1]],
+    timKiem: ['ma', 'ten', 'ma_so_thue', 'sdt']
+  },
   sp: {
     bang: 'san_pham', ten: 'sản phẩm', quyenSua: ['ADMIN', 'MUA_HANG'],
     truong: [['ma', KIEM.ma(RE_MA), true], ['ten', KIEM.chuoi('ten', true, 150), true], ['don_vi', KIEM.chuoi('don_vi', true, 20), true],
@@ -355,12 +394,19 @@ function suaDanhMuc(loai) {
 
 // Ngừng dùng một danh mục khi nó còn dính chứng từ đang chạy → chặn.
 const PO_DANG_CHAY = "('NHAP','CHO_DUYET','DA_DUYET','NHAN_MOT_PHAN','TU_CHOI')";
+const SO_DANG_CHAY = "('NHAP','DA_XAC_NHAN','GIAO_MOT_PHAN','DA_GIAO')";
 function kiemNgungDung(db, loai, row) {
   if (loai === 'kho') {
     const ton = db.get('SELECT COALESCE(SUM(so_luong), 0) AS n FROM ton_kho WHERE kho_id = ?', [row.id]).n;
     if (ton > 0) throw loi(409, `Kho ${row.ma} còn ${ton} đơn vị hàng — chuyển hết hàng đi trước khi ngừng dùng`);
     const po = db.get(`SELECT COUNT(*) AS n FROM don_mua WHERE kho_id = ? AND trang_thai IN ${PO_DANG_CHAY}`, [row.id]).n;
     if (po) throw loi(409, `Kho ${row.ma} còn ${po} đơn mua chưa xong`);
+    const so = db.get(`SELECT COUNT(*) AS n FROM don_ban WHERE kho_id = ? AND trang_thai IN ${SO_DANG_CHAY}`, [row.id]).n;
+    if (so) throw loi(409, `Kho ${row.ma} còn ${so} đơn bán chưa xong`);
+  }
+  if (loai === 'kh') {
+    const so = db.get(`SELECT COUNT(*) AS n FROM don_ban WHERE khach_hang_id = ? AND trang_thai IN ${SO_DANG_CHAY}`, [row.id]).n;
+    if (so) throw loi(409, `Khách hàng ${row.ma} còn ${so} đơn bán chưa xong`);
   }
   if (loai === 'ncc') {
     const po = db.get(`SELECT COUNT(*) AS n FROM don_mua WHERE ncc_id = ? AND trang_thai IN ${PO_DANG_CHAY}`, [row.id]).n;
@@ -396,6 +442,11 @@ function motDanhMuc(loai) {
       row.ton = db.all(`SELECT k.id AS kho_id, k.ma AS kho_ma, k.ten AS kho_ten, COALESCE(t.so_luong, 0) AS so_luong
         FROM kho k LEFT JOIN ton_kho t ON t.kho_id = k.id AND t.san_pham_id = ? ORDER BY k.id`, [row.id]);
       row.tong_ton = row.ton.reduce((s, t) => s + t.so_luong, 0);
+    }
+    if (loai === 'kh') {
+      row.don_ban = db.all(`SELECT so_ct, ngay_dat, trang_thai, tong_tien FROM don_ban WHERE khach_hang_id = ? ORDER BY id DESC LIMIT 10`, [row.id]);
+      row.don_ban.forEach(d => { d.ten_trang_thai = TT_SO[d.trang_thai]; });
+      row.doanh_so = db.get("SELECT COALESCE(SUM(tien_hang), 0) AS n FROM hoa_don WHERE khach_hang_id = ? AND trang_thai = 'DA_PHAT_HANH'", [row.id]).n;
     }
     return tra(200, row);
   };
@@ -476,10 +527,10 @@ function docDongKho(db, b, { choPhepAm }) {
   });
 }
 
-function taoPhieu(db, nd, { loai, ngayCt, khoId, khoDenId = null, donMuaId = null, ghiChu = null }) {
-  const so = soMoi(db, { NHAP_MUA: 'NK', CHUYEN_KHO: 'CK', DIEU_CHINH: 'DC' }[loai], ngayCt);
-  const { lastId } = db.run(`INSERT INTO phieu_kho (so_ct, loai, ngay_ct, kho_id, kho_den_id, don_mua_id, trang_thai, ghi_chu, nguoi_tao, ngay_tao)
-    VALUES (?, ?, ?, ?, ?, ?, 'HOAN_THANH', ?, ?, ?)`, [so, loai, ngayCt, khoId, khoDenId, donMuaId, ghiChu, nd.id, bayGio()]);
+function taoPhieu(db, nd, { loai, ngayCt, khoId, khoDenId = null, donMuaId = null, donBanId = null, ghiChu = null }) {
+  const so = soMoi(db, { NHAP_MUA: 'NK', XUAT_BAN: 'XK', CHUYEN_KHO: 'CK', DIEU_CHINH: 'DC' }[loai], ngayCt);
+  const { lastId } = db.run(`INSERT INTO phieu_kho (so_ct, loai, ngay_ct, kho_id, kho_den_id, don_mua_id, don_ban_id, trang_thai, ghi_chu, nguoi_tao, ngay_tao)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'HOAN_THANH', ?, ?, ?)`, [so, loai, ngayCt, khoId, khoDenId, donMuaId, donBanId, ghiChu, nd.id, bayGio()]);
   return { id: lastId, so_ct: so };
 }
 
@@ -524,9 +575,9 @@ function dieuChinh(db, nd, b) {
 
 function chiTietPhieu(db, id) {
   const p = db.get(`SELECT pk.*, k.ma AS kho_ma, k.ten AS kho_ten, kd.ma AS kho_den_ma, kd.ten AS kho_den_ten, dm.so_ct AS don_mua_so,
-      nt.ho_ten AS ten_nguoi_tao, nh.ho_ten AS ten_nguoi_huy
+      db.so_ct AS don_ban_so, nt.ho_ten AS ten_nguoi_tao, nh.ho_ten AS ten_nguoi_huy
     FROM phieu_kho pk JOIN kho k ON k.id = pk.kho_id LEFT JOIN kho kd ON kd.id = pk.kho_den_id
-    LEFT JOIN don_mua dm ON dm.id = pk.don_mua_id JOIN nguoi_dung nt ON nt.id = pk.nguoi_tao LEFT JOIN nguoi_dung nh ON nh.id = pk.nguoi_huy
+    LEFT JOIN don_mua dm ON dm.id = pk.don_mua_id LEFT JOIN don_ban db ON db.id = pk.don_ban_id JOIN nguoi_dung nt ON nt.id = pk.nguoi_tao LEFT JOIN nguoi_dung nh ON nh.id = pk.nguoi_huy
     WHERE pk.id = ?`, [id]);
   if (!p) return null;
   p.ten_loai = LOAI_PHIEU[p.loai];
@@ -546,7 +597,7 @@ const motPhieu = (db, nd, b, [so]) => tra(200, timPhieu(db, so));
 function dsPhieu(db, nd, b, p, req) {
   const dk = [], ts = [];
   const q = String(req.query.q || '').trim();
-  if (q) { dk.push('(pk.so_ct LIKE ? OR dm.so_ct LIKE ? OR pk.ghi_chu LIKE ?)'); ts.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+  if (q) { dk.push('(pk.so_ct LIKE ? OR dm.so_ct LIKE ? OR db.so_ct LIKE ? OR pk.ghi_chu LIKE ?)'); ts.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`); }
   if (LOAI_PHIEU[req.query.loai]) { dk.push('pk.loai = ?'); ts.push(req.query.loai); }
   if (req.query.trang_thai) { dk.push('pk.trang_thai = ?'); ts.push(req.query.trang_thai); }
   if (req.query.kho_id) { dk.push('(pk.kho_id = ? OR pk.kho_den_id = ?)'); ts.push(Number(req.query.kho_id), Number(req.query.kho_id)); }
@@ -554,9 +605,10 @@ function dsPhieu(db, nd, b, p, req) {
   if (req.query.den_ngay) { dk.push('pk.ngay_ct <= ?'); ts.push(ngay(req.query.den_ngay, 'den_ngay')); }
   const where = dk.length ? 'WHERE ' + dk.join(' AND ') : '';
   const pt = phanTrang(req);
-  const tu = 'FROM phieu_kho pk JOIN kho k ON k.id = pk.kho_id LEFT JOIN kho kd ON kd.id = pk.kho_den_id LEFT JOIN don_mua dm ON dm.id = pk.don_mua_id JOIN nguoi_dung n ON n.id = pk.nguoi_tao';
+  const tu = `FROM phieu_kho pk JOIN kho k ON k.id = pk.kho_id LEFT JOIN kho kd ON kd.id = pk.kho_den_id LEFT JOIN don_mua dm ON dm.id = pk.don_mua_id
+    LEFT JOIN don_ban db ON db.id = pk.don_ban_id JOIN nguoi_dung n ON n.id = pk.nguoi_tao`;
   const total = db.get(`SELECT COUNT(*) AS n ${tu} ${where}`, ts).n;
-  const items = db.all(`SELECT pk.so_ct, pk.loai, pk.ngay_ct, pk.trang_thai, k.ma AS kho_ma, kd.ma AS kho_den_ma, dm.so_ct AS don_mua_so,
+  const items = db.all(`SELECT pk.so_ct, pk.loai, pk.ngay_ct, pk.trang_thai, k.ma AS kho_ma, kd.ma AS kho_den_ma, dm.so_ct AS don_mua_so, db.so_ct AS don_ban_so,
       pk.ghi_chu, n.ho_ten AS ten_nguoi_tao, (SELECT SUM(ABS(so_luong)) FROM phieu_kho_dong WHERE phieu_id = pk.id) AS tong_so_luong
     ${tu} ${where} ORDER BY pk.id DESC LIMIT ? OFFSET ?`, [...ts, pt.per_page, pt.offset]);
   return tra(200, { items, total, trang: pt.trang, per_page: pt.per_page });
@@ -577,6 +629,18 @@ function huyPhieu(db, nd, b, [so]) {
       db.run('UPDATE don_mua_dong SET da_nhan = da_nhan - ? WHERE id = ?', [d.so_luong, d.don_mua_dong_id]);
     }
     capNhatTrangThaiNhan(db, nd, p.don_mua_id, `Huỷ phiếu nhập ${so}`);
+  } else if (p.loai === 'XUAT_BAN') {
+    const dongCt = db.all(`SELECT d.so_luong, l.id, l.da_xuat, l.da_lap_hd, s.ma FROM phieu_kho_dong d
+      JOIN don_ban_dong l ON l.id = d.don_ban_dong_id JOIN san_pham s ON s.id = l.san_pham_id WHERE d.phieu_id = ?`, [p.id]);
+    for (const d of dongCt) {
+      if (d.da_xuat - d.so_luong < d.da_lap_hd) {
+        throw loi(409, `${d.ma} trên phiếu ${so} đã được lập hoá đơn — huỷ hoá đơn của đơn ${p.don_ban_so} trước`);
+      }
+    }
+    for (const d of p.dong) doiTon(db, d.san_pham_id, p.kho_id, d.so_luong, ct, `Huỷ phiếu xuất ${so}`);
+    // BUG CÀI SẴN B10: khi bật chế độ bug, huỷ phiếu xuất trả hàng về kho nhưng không trừ "đã xuất" trên đơn bán.
+    if (!coBug(db)) for (const d of dongCt) db.run('UPDATE don_ban_dong SET da_xuat = da_xuat - ? WHERE id = ?', [d.so_luong, d.id]);
+    capNhatTrangThaiSO(db, nd, p.don_ban_id, `Huỷ phiếu xuất ${so}`);
   } else if (p.loai === 'CHUYEN_KHO') {
     for (const d of p.dong) {
       doiTon(db, d.san_pham_id, p.kho_den_id, -d.so_luong, ct, `Huỷ chuyển kho ${so}`);
@@ -843,6 +907,357 @@ function dsPO(db, nd, b, p, req) {
   return tra(200, { items, total, trang: pt.trang, per_page: pt.per_page, trang_thai: TT_PO });
 }
 
+// ---------- Đơn bán (SO) ----------
+// Tiền một dòng bán: chiết khấu trước, thuế tính trên tiền SAU chiết khấu, làm tròn từng dòng.
+function tienDongBan(db, d) {
+  const goc = d.so_luong * d.don_gia;
+  const thanhTien = Math.round(goc * (100 - d.chiet_khau) / 100);
+  // BUG CÀI SẴN B9: khi bật chế độ bug, thuế tính trên tiền TRƯỚC chiết khấu.
+  const tienThue = Math.round((coBug(db) ? goc : thanhTien) * d.thue_vat / 100);
+  return { goc, thanh_tien: thanhTien, tien_thue: tienThue };
+}
+
+function tinhTienBan(db, dong) {
+  let goc = 0, hang = 0, thue = 0;
+  for (const d of dong) {
+    const t = tienDongBan(db, d);
+    goc += t.goc; hang += t.thanh_tien; thue += t.tien_thue;
+  }
+  return { tien_hang_goc: goc, tien_ck: goc - hang, tien_hang: hang, tien_thue: thue, tong_tien: hang + thue };
+}
+
+function docDauSO(db, b, cu) {
+  const khId = b.khach_hang_id !== undefined ? soNguyen(b.khach_hang_id, 'khach_hang_id', { min: 1 }) : cu && cu.khach_hang_id;
+  if (!khId) throw loi(400, 'Thiếu khach_hang_id');
+  const kh = db.get('SELECT * FROM khach_hang WHERE id = ?', [khId]);
+  if (!kh) throw loi(400, `Không có khách hàng id ${khId}`);
+  // BUG CÀI SẴN B14: khi bật chế độ bug, vẫn tạo được đơn cho khách hàng đã ngừng giao dịch.
+  if (!kh.hoat_dong && !coBug(db)) throw loi(400, `Khách hàng ${kh.ma} đang ngừng giao dịch`);
+  const kho = b.kho_id !== undefined || !cu ? khoHoatDong(db, b.kho_id, 'kho_id') : khoHoatDong(db, cu.kho_id, 'kho_id');
+  const ngayDat = b.ngay_dat !== undefined ? ngay(b.ngay_dat, 'ngay_dat', true) : (cu ? cu.ngay_dat : homNay());
+  if (ngayDat > homNay()) throw loi(400, 'ngay_dat không được sau hôm nay');
+  const ngayGiao = b.ngay_giao !== undefined ? ngay(b.ngay_giao, 'ngay_giao', false) : (cu ? cu.ngay_giao : null);
+  if (ngayGiao && ngayGiao < ngayDat) throw loi(400, 'ngay_giao không được trước ngay_dat');
+  const ghiChu = b.ghi_chu !== undefined ? chuoi(b.ghi_chu, 'ghi_chu', { toiDa: 500 }) : (cu ? cu.ghi_chu : null);
+  return { khach_hang_id: kh.id, kho_id: kho.id, ngay_dat: ngayDat, ngay_giao: ngayGiao, ghi_chu: ghiChu };
+}
+
+function docDongSO(db, b) {
+  if (!Array.isArray(b.dong) || !b.dong.length) throw loi(400, 'Đơn bán cần ít nhất 1 dòng (dong)');
+  if (b.dong.length > MAX_DONG) throw loi(400, `Tối đa ${MAX_DONG} dòng`);
+  const daCo = new Set();
+  return b.dong.map((d, i) => {
+    const vt = `dong[${i}]`;
+    if (!d || typeof d !== 'object') throw loi(400, `${vt} phải là object`);
+    soNguyen(d.san_pham_id, `${vt}.san_pham_id`, { min: 1 });
+    const sp = db.get('SELECT * FROM san_pham WHERE id = ?', [d.san_pham_id]);
+    if (!sp) throw loi(400, `${vt}: không có sản phẩm id ${d.san_pham_id}`);
+    if (!sp.hoat_dong) throw loi(400, `${vt}: sản phẩm ${sp.ma} đã ngừng kinh doanh`);
+    if (daCo.has(sp.id)) throw loi(400, `${vt}: sản phẩm ${sp.ma} bị lặp — gộp vào một dòng`);
+    daCo.add(sp.id);
+    soNguyen(d.so_luong, `${vt}.so_luong`, { min: 1, max: 1_000_000 });
+    const donGia = d.don_gia === undefined ? sp.gia_ban : soNguyen(d.don_gia, `${vt}.don_gia`, { min: 0, max: 10_000_000_000 });
+    const ck = d.chiet_khau === undefined ? 0 : soNguyen(d.chiet_khau, `${vt}.chiet_khau`, { min: 0, max: 50 });
+    if (donGia * (100 - ck) < sp.gia_mua * 100) {
+      throw loi(400, `${vt}: ${sp.ma} giá sau chiết khấu ${Math.round(donGia * (100 - ck) / 100).toLocaleString('vi-VN')} đ thấp hơn giá vốn ${sp.gia_mua.toLocaleString('vi-VN')} đ — không bán lỗ`);
+    }
+    return { san_pham_id: sp.id, so_luong: d.so_luong, don_gia: donGia, chiet_khau: ck, thue_vat: sp.thue_vat };
+  });
+}
+
+function timSO(db, so) {
+  const r = db.get('SELECT * FROM don_ban WHERE so_ct = ?', [so]);
+  if (!r) throw loi(404, `Không có đơn bán ${so}`);
+  return r;
+}
+
+const conChuaLapHd = (db, so) => db.get(`SELECT COALESCE(SUM(${coBug(db) ? 'da_xuat' : 'da_xuat - da_lap_hd'}), 0) AS n
+  FROM don_ban_dong WHERE don_ban_id = ?`, [so.id]).n;
+
+const LUAT_SO = {
+  sua(db, nd, so) {
+    quyen(nd, 'BAN_HANG', 'ADMIN');
+    if (so.trang_thai !== 'NHAP') throw loi(409, `Đơn đang "${TT_SO[so.trang_thai]}" — chỉ sửa được khi Nháp`);
+    if (nd.vai_tro !== 'ADMIN' && so.nguoi_tao !== nd.id) throw loi(403, 'Chỉ người tạo đơn hoặc Quản trị được sửa');
+  },
+  xac_nhan(db, nd, so) {
+    quyen(nd, 'BAN_HANG', 'ADMIN');
+    if (so.trang_thai !== 'NHAP') throw loi(409, `Đơn đang "${TT_SO[so.trang_thai]}" — chỉ xác nhận được khi Nháp`);
+    const ckMax = db.get('SELECT COALESCE(MAX(chiet_khau), 0) AS m FROM don_ban_dong WHERE don_ban_id = ?', [so.id]).m;
+    const toiDa = cauHinh(db).chiet_khau_toi_da;
+    // BUG CÀI SẴN B12: khi bật chế độ bug, so sánh >= nên chiết khấu ĐÚNG BẰNG mức tối đa cũng bị chặn.
+    const vuot = coBug(db) ? ckMax >= toiDa : ckMax > toiDa;
+    if (vuot && nd.vai_tro !== 'ADMIN') {
+      throw loi(403, `Đơn có dòng chiết khấu ${ckMax}%, vượt mức ${toiDa}% của Bán hàng — chỉ Quản trị được xác nhận`);
+    }
+  },
+  huy(db, nd, so) {
+    if (so.trang_thai === 'DA_HUY') throw loi(409, 'Đơn đã huỷ trước đó');
+    if (!['NHAP', 'DA_XAC_NHAN'].includes(so.trang_thai)) throw loi(409, 'Đơn đã xuất kho — huỷ các phiếu xuất của đơn trước');
+    quyen(nd, 'BAN_HANG', 'ADMIN');
+    if (nd.vai_tro !== 'ADMIN' && so.nguoi_tao !== nd.id) throw loi(403, 'Chỉ người tạo đơn hoặc Quản trị được huỷ');
+  },
+  xuat_kho(db, nd, so) {
+    quyen(nd, 'KHO', 'ADMIN');
+    if (!['DA_XAC_NHAN', 'GIAO_MOT_PHAN'].includes(so.trang_thai)) {
+      throw loi(409, `Đơn đang "${TT_SO[so.trang_thai]}" — chỉ xuất kho được khi Đã xác nhận hoặc Giao một phần`);
+    }
+  },
+  lap_hd(db, nd, so) {
+    quyen(nd, 'KE_TOAN', 'ADMIN');
+    const duoc = ['GIAO_MOT_PHAN', 'DA_GIAO'].concat(coBug(db) ? ['HOAN_THANH'] : []);
+    if (!duoc.includes(so.trang_thai)) throw loi(409, `Đơn đang "${TT_SO[so.trang_thai]}" — chỉ lập hoá đơn được cho hàng đã giao`);
+    if (conChuaLapHd(db, so) <= 0) throw loi(409, 'Không còn hàng đã giao nào chưa lập hoá đơn');
+  }
+};
+
+function chiTietSO(db, nd, id) {
+  const so = db.get(`SELECT d.*, k.ma AS kh_ma, k.ten AS kh_ten, k.ma_so_thue AS kh_mst, k.dia_chi AS kh_dia_chi, k.hoat_dong AS kh_hoat_dong,
+      kho.ma AS kho_ma, kho.ten AS kho_ten, nt.ho_ten AS ten_nguoi_tao, nx.ho_ten AS ten_nguoi_xac_nhan
+    FROM don_ban d JOIN khach_hang k ON k.id = d.khach_hang_id JOIN kho ON kho.id = d.kho_id
+    JOIN nguoi_dung nt ON nt.id = d.nguoi_tao LEFT JOIN nguoi_dung nx ON nx.id = d.nguoi_xac_nhan WHERE d.id = ?`, [id]);
+  so.ten_trang_thai = TT_SO[so.trang_thai];
+  so.dong = db.all(`SELECT l.id, l.san_pham_id, s.ma, s.ten, s.don_vi, l.so_luong, l.don_gia, l.chiet_khau, l.thue_vat, l.da_xuat, l.da_lap_hd,
+      l.so_luong - l.da_xuat AS con_lai, COALESCE(t.so_luong, 0) AS ton_kho
+    FROM don_ban_dong l JOIN san_pham s ON s.id = l.san_pham_id
+    LEFT JOIN ton_kho t ON t.san_pham_id = l.san_pham_id AND t.kho_id = ? WHERE l.don_ban_id = ? ORDER BY l.id`, [so.kho_id, id]);
+  for (const l of so.dong) Object.assign(l, tienDongBan(db, l));
+  so.phieu_xuat = db.all(`SELECT so_ct, ngay_ct, trang_thai, (SELECT SUM(so_luong) FROM phieu_kho_dong WHERE phieu_id = p.id) AS tong_so_luong
+    FROM phieu_kho p WHERE don_ban_id = ? ORDER BY id`, [id]);
+  so.hoa_don = db.all('SELECT so_ct, ngay_hd, trang_thai, tong_tien FROM hoa_don WHERE don_ban_id = ? ORDER BY id', [id]);
+  so.lich_su = db.all(`SELECT l.thoi_gian, l.hanh_dong, n.ho_ten, l.ghi_chu FROM nhat_ky l LEFT JOIN nguoi_dung n ON n.id = l.nguoi_dung_id
+    WHERE l.doi_tuong = 'don_ban' AND l.doi_tuong_id = ? ORDER BY l.thoi_gian, l.id`, [id]);
+  if (nd) so.thao_tac = Object.keys(LUAT_SO).filter(k => { try { LUAT_SO[k](db, nd, so); return true; } catch { return false; } });
+  return so;
+}
+
+function ghiDongSO(db, soId, dong) {
+  db.run('DELETE FROM don_ban_dong WHERE don_ban_id = ?', [soId]);
+  for (const d of dong) {
+    db.run('INSERT INTO don_ban_dong (don_ban_id, san_pham_id, so_luong, don_gia, chiet_khau, thue_vat) VALUES (?, ?, ?, ?, ?, ?)',
+      [soId, d.san_pham_id, d.so_luong, d.don_gia, d.chiet_khau, d.thue_vat]);
+  }
+}
+
+function taoSO(db, nd, b) {
+  quyen(nd, 'BAN_HANG', 'ADMIN');
+  const dau = docDauSO(db, b, null);
+  const dong = docDongSO(db, b);
+  const tien = tinhTienBan(db, dong);
+  const so = soMoi(db, 'SO', dau.ngay_dat);
+  const { lastId } = db.run(`INSERT INTO don_ban (so_ct, khach_hang_id, kho_id, ngay_dat, ngay_giao, trang_thai, tien_hang_goc, tien_ck, tien_hang,
+      tien_thue, tong_tien, ghi_chu, phien_ban, nguoi_tao, ngay_tao) VALUES (?, ?, ?, ?, ?, 'NHAP', ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    [so, dau.khach_hang_id, dau.kho_id, dau.ngay_dat, dau.ngay_giao, tien.tien_hang_goc, tien.tien_ck, tien.tien_hang, tien.tien_thue,
+      tien.tong_tien, dau.ghi_chu, nd.id, bayGio()]);
+  ghiDongSO(db, lastId, dong);
+  ghiLog(db, nd, 'TAO', 'don_ban', lastId, so, null, { ...dau, ...tien, so_dong: dong.length });
+  return tra(201, chiTietSO(db, nd, lastId));
+}
+
+const motSO = (db, nd, b, [so]) => tra(200, chiTietSO(db, nd, timSO(db, so).id));
+
+function suaSO(db, nd, b, [ma]) {
+  const so = timSO(db, ma);
+  LUAT_SO.sua(db, nd, so);
+  kiemPhienBan(so, b, true);
+  const dau = docDauSO(db, b, so);
+  const dong = b.dong !== undefined ? docDongSO(db, b)
+    : db.all('SELECT san_pham_id, so_luong, don_gia, chiet_khau, thue_vat FROM don_ban_dong WHERE don_ban_id = ?', [so.id]);
+  const tien = tinhTienBan(db, dong);
+  const truoc = { khach_hang_id: so.khach_hang_id, kho_id: so.kho_id, ngay_dat: so.ngay_dat, ngay_giao: so.ngay_giao, ghi_chu: so.ghi_chu, tong_tien: so.tong_tien };
+  db.run(`UPDATE don_ban SET khach_hang_id = ?, kho_id = ?, ngay_dat = ?, ngay_giao = ?, ghi_chu = ?, tien_hang_goc = ?, tien_ck = ?, tien_hang = ?,
+      tien_thue = ?, tong_tien = ?, phien_ban = phien_ban + 1, ngay_sua = ? WHERE id = ?`,
+    [dau.khach_hang_id, dau.kho_id, dau.ngay_dat, dau.ngay_giao, dau.ghi_chu, tien.tien_hang_goc, tien.tien_ck, tien.tien_hang,
+      tien.tien_thue, tien.tong_tien, bayGio(), so.id]);
+  if (b.dong !== undefined) ghiDongSO(db, so.id, dong);
+  ghiLog(db, nd, 'SUA', 'don_ban', so.id, ma, truoc, { ...dau, tong_tien: tien.tong_tien });
+  return tra(200, chiTietSO(db, nd, so.id));
+}
+
+function xacNhanSO(db, nd, b, [ma]) {
+  const so = timSO(db, ma);
+  LUAT_SO.xac_nhan(db, nd, so);
+  kiemPhienBan(so, b, false);
+  db.run(`UPDATE don_ban SET trang_thai = 'DA_XAC_NHAN', nguoi_xac_nhan = ?, ngay_xac_nhan = ?, phien_ban = phien_ban + 1, ngay_sua = ? WHERE id = ?`,
+    [nd.id, bayGio(), bayGio(), so.id]);
+  ghiLog(db, nd, 'XAC_NHAN', 'don_ban', so.id, ma, { trang_thai: so.trang_thai }, { trang_thai: 'DA_XAC_NHAN' });
+  return tra(200, chiTietSO(db, nd, so.id));
+}
+
+function huySO(db, nd, b, [ma]) {
+  const so = timSO(db, ma);
+  LUAT_SO.huy(db, nd, so);
+  kiemPhienBan(so, b, false);
+  const lyDo = chuoi(b.ly_do, 'ly_do', { batBuoc: true, toiDa: 500 });
+  db.run(`UPDATE don_ban SET trang_thai = 'DA_HUY', ly_do = ?, phien_ban = phien_ban + 1, ngay_sua = ? WHERE id = ?`, [lyDo, bayGio(), so.id]);
+  ghiLog(db, nd, 'HUY', 'don_ban', so.id, ma, { trang_thai: so.trang_thai }, { trang_thai: 'DA_HUY' }, lyDo);
+  return tra(200, chiTietSO(db, nd, so.id));
+}
+
+// Tính lại trạng thái đơn bán từ số đã xuất và đã lập hoá đơn của các dòng.
+function capNhatTrangThaiSO(db, nd, soId, ghiChu) {
+  const so = db.get('SELECT * FROM don_ban WHERE id = ?', [soId]);
+  const r = db.get(`SELECT SUM(da_xuat) AS xuat, SUM(CASE WHEN da_xuat < so_luong THEN 1 ELSE 0 END) AS thieu,
+      SUM(CASE WHEN da_lap_hd < so_luong THEN 1 ELSE 0 END) AS chua_hd FROM don_ban_dong WHERE don_ban_id = ?`, [soId]);
+  const moi = !r.xuat ? 'DA_XAC_NHAN' : r.thieu ? 'GIAO_MOT_PHAN' : r.chua_hd ? 'DA_GIAO' : 'HOAN_THANH';
+  db.run('UPDATE don_ban SET trang_thai = ?, phien_ban = phien_ban + 1, ngay_sua = ? WHERE id = ?', [moi, bayGio(), soId]);
+  if (moi !== so.trang_thai) ghiLog(db, nd, 'DOI_TRANG_THAI', 'don_ban', soId, so.so_ct, { trang_thai: so.trang_thai }, { trang_thai: moi }, ghiChu);
+}
+
+function xuatKhoSO(db, nd, b, [ma]) {
+  const so = timSO(db, ma);
+  LUAT_SO.xuat_kho(db, nd, so);
+  kiemPhienBan(so, b, false);
+  if (!Array.isArray(b.dong) || !b.dong.length) throw loi(400, 'Cần danh sách dong: [{ "dong_id": ..., "so_luong": ... }]');
+  const ngayCt = ngayChungTu(b);
+  if (ngayCt < so.ngay_dat) throw loi(400, 'ngay_ct không được trước ngày đặt hàng');
+  const dongSO = Object.fromEntries(db.all('SELECT l.*, s.ma FROM don_ban_dong l JOIN san_pham s ON s.id = l.san_pham_id WHERE don_ban_id = ?', [so.id]).map(l => [l.id, l]));
+  const daCo = new Set();
+  const xuat = [];
+  b.dong.forEach((d, i) => {
+    const vt = `dong[${i}]`;
+    if (!d || typeof d !== 'object') throw loi(400, `${vt} phải là object`);
+    soNguyen(d.dong_id, `${vt}.dong_id`, { min: 1 });
+    const l = dongSO[d.dong_id];
+    if (!l) throw loi(400, `${vt}: dòng ${d.dong_id} không thuộc đơn ${ma}`);
+    if (daCo.has(l.id)) throw loi(400, `${vt}: dòng ${d.dong_id} bị lặp`);
+    daCo.add(l.id);
+    soNguyen(d.so_luong, `${vt}.so_luong`, { min: 0, max: 1_000_000 });
+    if (d.so_luong > l.so_luong - l.da_xuat) throw loi(400, `${vt}: ${l.ma} chỉ còn ${l.so_luong - l.da_xuat} chưa xuất, không xuất ${d.so_luong} được`);
+    if (d.so_luong > 0) xuat.push({ l, so_luong: d.so_luong });
+  });
+  if (!xuat.length) throw loi(400, 'Phải xuất ít nhất 1 sản phẩm (so_luong > 0)');
+  const ct = taoPhieu(db, nd, { loai: 'XUAT_BAN', ngayCt, khoId: so.kho_id, donBanId: so.id, ghiChu: chuoi(b.ghi_chu, 'ghi_chu', { toiDa: 500 }) });
+  for (const { l, so_luong } of xuat) {
+    db.run('INSERT INTO phieu_kho_dong (phieu_id, san_pham_id, don_ban_dong_id, so_luong) VALUES (?, ?, ?, ?)', [ct.id, l.san_pham_id, l.id, so_luong]);
+    db.run('UPDATE don_ban_dong SET da_xuat = da_xuat + ? WHERE id = ?', [so_luong, l.id]);
+    doiTon(db, l.san_pham_id, so.kho_id, -so_luong, ct, `Xuất cho đơn bán ${ma}`);
+  }
+  ghiLog(db, nd, 'TAO', 'phieu_kho', ct.id, ct.so_ct, null, { loai: 'XUAT_BAN', don_ban: ma, dong: xuat.map(x => [x.l.ma, x.so_luong]) });
+  ghiLog(db, nd, 'XUAT_KHO', 'don_ban', so.id, ma, null, { phieu: ct.so_ct }, `Phiếu ${ct.so_ct}`);
+  capNhatTrangThaiSO(db, nd, so.id, `Phiếu ${ct.so_ct}`);
+  return tra(201, { phieu: chiTietPhieu(db, ct.id), don_ban: chiTietSO(db, nd, so.id) });
+}
+
+function dsSO(db, nd, b, p, req) {
+  const dk = [], ts = [];
+  const q = String(req.query.q || '').trim();
+  if (q) { dk.push('(d.so_ct LIKE ? OR k.ten LIKE ? OR k.ma LIKE ?)'); ts.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+  if (req.query.trang_thai) {
+    const ds = String(req.query.trang_thai).split(',').filter(t => TT_SO[t]);
+    if (ds.length) { dk.push(`d.trang_thai IN (${ds.map(() => '?').join(',')})`); ts.push(...ds); }
+  }
+  if (req.query.khach_hang_id) { dk.push('d.khach_hang_id = ?'); ts.push(Number(req.query.khach_hang_id)); }
+  if (req.query.kho_id) { dk.push('d.kho_id = ?'); ts.push(Number(req.query.kho_id)); }
+  if (req.query.nguoi_tao) { dk.push('d.nguoi_tao = ?'); ts.push(Number(req.query.nguoi_tao)); }
+  if (req.query.tu_ngay) { dk.push('d.ngay_dat >= ?'); ts.push(ngay(req.query.tu_ngay, 'tu_ngay')); }
+  if (req.query.den_ngay) { dk.push('d.ngay_dat <= ?'); ts.push(ngay(req.query.den_ngay, 'den_ngay')); }
+  if (req.query.cho_xuat_kho === '1') dk.push("d.trang_thai IN ('DA_XAC_NHAN','GIAO_MOT_PHAN')");
+  if (req.query.cho_lap_hd === '1') dk.push(`d.trang_thai IN ('GIAO_MOT_PHAN','DA_GIAO') AND EXISTS (SELECT 1 FROM don_ban_dong l WHERE l.don_ban_id = d.id AND l.da_xuat > l.da_lap_hd)`);
+  const where = dk.length ? 'WHERE ' + dk.join(' AND ') : '';
+  const order = { tong_tien_giam: 'd.tong_tien DESC, d.id DESC', ngay_dat_tang: 'd.ngay_dat, d.id', ngay_dat_giam: 'd.ngay_dat DESC, d.id DESC' }[req.query.sap_xep] || 'd.id DESC';
+  const pt = phanTrang(req);
+  const tu = 'FROM don_ban d JOIN khach_hang k ON k.id = d.khach_hang_id JOIN kho ON kho.id = d.kho_id JOIN nguoi_dung nt ON nt.id = d.nguoi_tao';
+  const total = db.get(`SELECT COUNT(*) AS n ${tu} ${where}`, ts).n;
+  const items = db.all(`SELECT d.so_ct, d.ngay_dat, d.ngay_giao, d.trang_thai, d.tong_tien, k.ma AS kh_ma, k.ten AS kh_ten, kho.ma AS kho_ma,
+      nt.ho_ten AS ten_nguoi_tao ${tu} ${where} ORDER BY ${order} LIMIT ? OFFSET ?`, [...ts, pt.per_page, pt.offset]);
+  items.forEach(i => { i.ten_trang_thai = TT_SO[i.trang_thai]; });
+  return tra(200, { items, total, trang: pt.trang, per_page: pt.per_page, trang_thai: TT_SO });
+}
+
+// ---------- Hoá đơn ----------
+// Lập một hoá đơn cho toàn bộ phần đã giao mà chưa lập hoá đơn của đơn bán.
+function lapHoaDon(db, nd, b, [ma]) {
+  const so = timSO(db, ma);
+  LUAT_SO.lap_hd(db, nd, so);
+  kiemPhienBan(so, b, false);
+  const ngayHd = b.ngay_hd !== undefined ? ngay(b.ngay_hd, 'ngay_hd', true) : homNay();
+  if (ngayHd > homNay()) throw loi(400, 'ngay_hd không được sau hôm nay');
+  if (ngayHd < so.ngay_dat) throw loi(400, 'ngay_hd không được trước ngày đặt hàng');
+  const kh = db.get('SELECT * FROM khach_hang WHERE id = ?', [so.khach_hang_id]);
+  const dong = db.all(`SELECT l.*, s.gia_ban FROM don_ban_dong l JOIN san_pham s ON s.id = l.san_pham_id WHERE l.don_ban_id = ? ORDER BY l.id`, [so.id])
+    // BUG CÀI SẴN B13: khi bật chế độ bug, lập hoá đơn theo toàn bộ số ĐÃ XUẤT, quên trừ phần đã lập hoá đơn → lập trùng.
+    .map(l => ({ l, so_luong: coBug(db) ? l.da_xuat : l.da_xuat - l.da_lap_hd }))
+    .filter(x => x.so_luong > 0)
+    // BUG CÀI SẴN B11: khi bật chế độ bug, hoá đơn lấy giá bán HIỆN TẠI của sản phẩm thay vì đơn giá đã chốt trên đơn.
+    .map(({ l, so_luong }) => ({ l, so_luong, don_gia: coBug(db) ? l.gia_ban : l.don_gia, chiet_khau: l.chiet_khau, thue_vat: l.thue_vat }));
+  dong.forEach(d => Object.assign(d, tienDongBan(db, d)));
+  const tienHang = dong.reduce((s, d) => s + d.thanh_tien, 0);
+  const tienThue = dong.reduce((s, d) => s + d.tien_thue, 0);
+  const soHd = soMoi(db, 'HD', ngayHd);
+  const { lastId } = db.run(`INSERT INTO hoa_don (so_ct, don_ban_id, khach_hang_id, ten_kh, mst_kh, dia_chi_kh, ngay_hd, tien_hang, tien_thue, tong_tien,
+      trang_thai, nguoi_tao, ngay_tao) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'DA_PHAT_HANH', ?, ?)`,
+    [soHd, so.id, kh.id, kh.ten, kh.ma_so_thue, kh.dia_chi, ngayHd, tienHang, tienThue, tienHang + tienThue, nd.id, bayGio()]);
+  for (const d of dong) {
+    db.run(`INSERT INTO hoa_don_dong (hoa_don_id, don_ban_dong_id, san_pham_id, so_luong, don_gia, chiet_khau, thue_vat, thanh_tien, tien_thue)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [lastId, d.l.id, d.l.san_pham_id, d.so_luong, d.don_gia, d.chiet_khau, d.thue_vat, d.thanh_tien, d.tien_thue]);
+    db.run('UPDATE don_ban_dong SET da_lap_hd = da_lap_hd + ? WHERE id = ?', [d.so_luong, d.l.id]);
+  }
+  ghiLog(db, nd, 'TAO', 'hoa_don', lastId, soHd, null, { don_ban: ma, tong_tien: tienHang + tienThue, so_dong: dong.length });
+  ghiLog(db, nd, 'LAP_HD', 'don_ban', so.id, ma, null, { hoa_don: soHd }, `Hoá đơn ${soHd}`);
+  capNhatTrangThaiSO(db, nd, so.id, `Hoá đơn ${soHd}`);
+  return tra(201, chiTietHD(db, nd, lastId));
+}
+
+const LUAT_HD = {
+  huy(db, nd, hd) {
+    quyen(nd, 'KE_TOAN', 'ADMIN');
+    if (hd.trang_thai === 'DA_HUY') throw loi(409, `Hoá đơn ${hd.so_ct} đã huỷ trước đó`);
+  }
+};
+
+function chiTietHD(db, nd, id) {
+  const hd = db.get(`SELECT h.*, d.so_ct AS don_ban_so, k.ma AS kh_ma, nt.ho_ten AS ten_nguoi_tao, nh.ho_ten AS ten_nguoi_huy
+    FROM hoa_don h JOIN don_ban d ON d.id = h.don_ban_id JOIN khach_hang k ON k.id = h.khach_hang_id
+    JOIN nguoi_dung nt ON nt.id = h.nguoi_tao LEFT JOIN nguoi_dung nh ON nh.id = h.nguoi_huy WHERE h.id = ?`, [id]);
+  hd.ten_trang_thai = TT_HD[hd.trang_thai];
+  hd.dong = db.all(`SELECT d.id, d.san_pham_id, s.ma, s.ten, s.don_vi, d.so_luong, d.don_gia, d.chiet_khau, d.thue_vat, d.thanh_tien, d.tien_thue
+    FROM hoa_don_dong d JOIN san_pham s ON s.id = d.san_pham_id WHERE d.hoa_don_id = ? ORDER BY d.id`, [id]);
+  if (nd) hd.thao_tac = Object.keys(LUAT_HD).filter(k => { try { LUAT_HD[k](db, nd, hd); return true; } catch { return false; } });
+  return hd;
+}
+
+function timHD(db, so) {
+  const r = db.get('SELECT id FROM hoa_don WHERE so_ct = ?', [so]);
+  if (!r) throw loi(404, `Không có hoá đơn ${so}`);
+  return r.id;
+}
+
+const motHD = (db, nd, b, [so]) => tra(200, chiTietHD(db, nd, timHD(db, so)));
+
+function huyHD(db, nd, b, [so]) {
+  const hd = chiTietHD(db, nd, timHD(db, so));
+  LUAT_HD.huy(db, nd, hd);
+  const lyDo = chuoi(b.ly_do, 'ly_do', { batBuoc: true, toiDa: 500 });
+  for (const d of db.all('SELECT don_ban_dong_id, so_luong FROM hoa_don_dong WHERE hoa_don_id = ?', [hd.id])) {
+    db.run('UPDATE don_ban_dong SET da_lap_hd = da_lap_hd - ? WHERE id = ?', [d.so_luong, d.don_ban_dong_id]);
+  }
+  db.run("UPDATE hoa_don SET trang_thai = 'DA_HUY', nguoi_huy = ?, ngay_huy = ?, ly_do_huy = ? WHERE id = ?", [nd.id, bayGio(), lyDo, hd.id]);
+  ghiLog(db, nd, 'HUY', 'hoa_don', hd.id, so, { trang_thai: 'DA_PHAT_HANH' }, { trang_thai: 'DA_HUY' }, lyDo);
+  capNhatTrangThaiSO(db, nd, hd.don_ban_id, `Huỷ hoá đơn ${so}`);
+  return tra(200, chiTietHD(db, nd, hd.id));
+}
+
+function dsHD(db, nd, b, p, req) {
+  const dk = [], ts = [];
+  const q = String(req.query.q || '').trim();
+  if (q) { dk.push('(h.so_ct LIKE ? OR h.ten_kh LIKE ? OR h.mst_kh LIKE ? OR d.so_ct LIKE ?)'); ts.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`); }
+  if (TT_HD[req.query.trang_thai]) { dk.push('h.trang_thai = ?'); ts.push(req.query.trang_thai); }
+  if (req.query.khach_hang_id) { dk.push('h.khach_hang_id = ?'); ts.push(Number(req.query.khach_hang_id)); }
+  if (req.query.tu_ngay) { dk.push('h.ngay_hd >= ?'); ts.push(ngay(req.query.tu_ngay, 'tu_ngay')); }
+  if (req.query.den_ngay) { dk.push('h.ngay_hd <= ?'); ts.push(ngay(req.query.den_ngay, 'den_ngay')); }
+  const where = dk.length ? 'WHERE ' + dk.join(' AND ') : '';
+  const pt = phanTrang(req);
+  const tu = 'FROM hoa_don h JOIN don_ban d ON d.id = h.don_ban_id JOIN nguoi_dung n ON n.id = h.nguoi_tao';
+  const total = db.get(`SELECT COUNT(*) AS n ${tu} ${where}`, ts).n;
+  const tong = db.get(`SELECT COALESCE(SUM(h.tien_hang), 0) AS hang, COALESCE(SUM(h.tien_thue), 0) AS thue, COALESCE(SUM(h.tong_tien), 0) AS tong
+    ${tu} ${where ? where + " AND h.trang_thai = 'DA_PHAT_HANH'" : "WHERE h.trang_thai = 'DA_PHAT_HANH'"}`, ts);
+  const items = db.all(`SELECT h.so_ct, h.ngay_hd, h.ten_kh, h.mst_kh, d.so_ct AS don_ban_so, h.tien_hang, h.tien_thue, h.tong_tien, h.trang_thai,
+      n.ho_ten AS ten_nguoi_tao ${tu} ${where} ORDER BY h.id DESC LIMIT ? OFFSET ?`, [...ts, pt.per_page, pt.offset]);
+  items.forEach(i => { i.ten_trang_thai = TT_HD[i.trang_thai]; });
+  return tra(200, { items, total, trang: pt.trang, per_page: pt.per_page, tong_phat_hanh: tong });
+}
+
 // ---------- Nhật ký & tổng quan ----------
 function dsNhatKy(db, nd, b, p, req) {
   const dk = [], ts = [];
@@ -871,8 +1286,18 @@ function tongQuan(db, nd) {
   const giaTriTon = db.get('SELECT COALESCE(SUM(t.so_luong * s.gia_mua), 0) AS n FROM ton_kho t JOIN san_pham s ON s.id = t.san_pham_id').n;
   const ganDay = db.all(`SELECT l.thoi_gian, l.hanh_dong, l.doi_tuong, l.ma, l.ghi_chu, n.ho_ten FROM nhat_ky l LEFT JOIN nguoi_dung n ON n.id = l.nguoi_dung_id
     WHERE l.hanh_dong NOT IN ('DANG_NHAP') ORDER BY l.thoi_gian DESC, l.id DESC LIMIT 12`);
+  const soTheoTrangThai = Object.fromEntries(Object.keys(TT_SO).map(k => [k, 0]));
+  for (const r of db.all('SELECT trang_thai, COUNT(*) AS n FROM don_ban GROUP BY trang_thai')) soTheoTrangThai[r.trang_thai] = r.n;
+  const choXuatKho = soTheoTrangThai.DA_XAC_NHAN + soTheoTrangThai.GIAO_MOT_PHAN;
+  const choLapHd = db.get(`SELECT COUNT(*) AS n FROM don_ban d WHERE d.trang_thai IN ('GIAO_MOT_PHAN','DA_GIAO')
+    AND EXISTS (SELECT 1 FROM don_ban_dong l WHERE l.don_ban_id = d.id AND l.da_xuat > l.da_lap_hd)`).n;
+  const thang = homNay().slice(0, 7);
+  const doanhThu = db.get("SELECT COALESCE(SUM(tien_hang), 0) AS n FROM hoa_don WHERE trang_thai = 'DA_PHAT_HANH' AND substr(ngay_hd, 1, 7) = ?", [thang]).n;
+  const ch = cauHinh(db);
   return tra(200, { don_mua_theo_trang_thai: theoTrangThai, cho_toi_duyet: choToiDuyet, cho_nhan_hang: choNhan,
-    san_pham_duoi_toi_thieu: duoiToiThieu, gia_tri_ton_kho: giaTriTon, han_muc_duyet_po: hanMuc, che_do_bug: coBug(db) ? 1 : 0, gan_day: ganDay });
+    san_pham_duoi_toi_thieu: duoiToiThieu, gia_tri_ton_kho: giaTriTon, han_muc_duyet_po: hanMuc,
+    don_ban_theo_trang_thai: soTheoTrangThai, cho_xuat_kho: choXuatKho, cho_lap_hd: choLapHd, thang, doanh_thu_thang: doanhThu,
+    chiet_khau_toi_da: ch.chiet_khau_toi_da, che_do_bug: ch.che_do_bug ? 1 : 0, gan_day: ganDay });
 }
 
 // ---------- Công cụ SQL ----------
@@ -921,6 +1346,10 @@ const TUYEN = [
   ['POST', /^nha-cung-cap$/, taoDanhMuc('ncc')],
   ['GET', /^nha-cung-cap\/(\d+)$/, motDanhMuc('ncc')],
   ['PUT', /^nha-cung-cap\/(\d+)$/, suaDanhMuc('ncc')],
+  ['GET', /^khach-hang$/, dsDanhMuc('kh')],
+  ['POST', /^khach-hang$/, taoDanhMuc('kh')],
+  ['GET', /^khach-hang\/(\d+)$/, motDanhMuc('kh')],
+  ['PUT', /^khach-hang\/(\d+)$/, suaDanhMuc('kh')],
   ['GET', /^san-pham$/, dsDanhMuc('sp')],
   ['POST', /^san-pham$/, taoDanhMuc('sp')],
   ['GET', /^san-pham\/(\d+)$/, motDanhMuc('sp')],
@@ -941,6 +1370,17 @@ const TUYEN = [
   ['POST', /^don-mua\/([^/]+)\/tu-choi$/, doiTrangThaiPO('tu_choi', 'TU_CHOI', 'TU_CHOI', { canLyDo: true })],
   ['POST', /^don-mua\/([^/]+)\/huy$/, doiTrangThaiPO('huy', 'DA_HUY', 'HUY', { canLyDo: true })],
   ['POST', /^don-mua\/([^/]+)\/nhan-hang$/, nhanHang],
+  ['GET', /^don-ban$/, dsSO],
+  ['POST', /^don-ban$/, taoSO],
+  ['GET', /^don-ban\/([^/]+)$/, motSO],
+  ['PUT', /^don-ban\/([^/]+)$/, suaSO],
+  ['POST', /^don-ban\/([^/]+)\/xac-nhan$/, xacNhanSO],
+  ['POST', /^don-ban\/([^/]+)\/huy$/, huySO],
+  ['POST', /^don-ban\/([^/]+)\/xuat-kho$/, xuatKhoSO],
+  ['POST', /^don-ban\/([^/]+)\/hoa-don$/, lapHoaDon],
+  ['GET', /^hoa-don$/, dsHD],
+  ['GET', /^hoa-don\/([^/]+)$/, motHD],
+  ['POST', /^hoa-don\/([^/]+)\/huy$/, huyHD],
   ['GET', /^nhat-ky$/, dsNhatKy],
   ['POST', /^sql$/, chaySql]
 ];
@@ -974,7 +1414,7 @@ function xuLy(db, req, ctx = {}) {
 // ---------- Dữ liệu mẫu: chạy chính các nghiệp vụ ở trên với đồng hồ giả ----------
 function napMau(db) {
   const ai = tdn => db.get('SELECT id, ten_dang_nhap, ho_ten, vai_tro FROM nguoi_dung WHERE ten_dang_nhap = ?', [tdn]);
-  const [admin, mua1, mua2, kho1, kho2] = ['admin', 'mua1', 'mua2', 'kho1', 'kho2'].map(ai);
+  const [admin, mua1, mua2, kho1, kho2, ban1, ban2, ketoan1] = ['admin', 'mua1', 'mua2', 'kho1', 'kho2', 'ban1', 'ban2', 'ketoan1'].map(ai);
   const lam = (luc, fn, nd, b, so) => {
     dongHo = () => new Date(luc.replace(' ', 'T'));
     const kq = db.tx(() => fn(db, nd, b, so ? [so] : [], { query: {}, headers: {} }, {}));
@@ -991,6 +1431,14 @@ function napMau(db) {
     const dong = chiTietPO(db, null, timPO(db, so).id).dong;
     return lam(luc, nhanHang, nd, { ngay_ct: luc.slice(0, 10), dong: dong.map((l, i) => ({ dong_id: l.id, so_luong: soLuong === 'het' ? l.con_lai : soLuong[i] })) }, so).phieu.so_ct;
   };
+  const donBan = (luc, nd, kh, kho, ngayGiao, dong, ghiChu) =>
+    lam(luc, taoSO, nd, { khach_hang_id: kh, kho_id: kho, ngay_dat: luc.slice(0, 10), ngay_giao: ngayGiao, ghi_chu: ghiChu,
+      dong: dong.map(([sp, sl, gia, ck]) => ({ san_pham_id: sp, so_luong: sl, don_gia: gia ?? undefined, chiet_khau: ck })) }).so_ct;
+  const xuat = (luc, nd, so, soLuong) => {
+    const dong = chiTietSO(db, null, timSO(db, so).id).dong;
+    return lam(luc, xuatKhoSO, nd, { ngay_ct: luc.slice(0, 10), dong: dong.map((l, i) => ({ dong_id: l.id, so_luong: soLuong === 'het' ? l.con_lai : soLuong[i] })) }, so).phieu.so_ct;
+  };
+  const hoaDon = (luc, so) => lam(luc, lapHoaDon, ketoan1, { ngay_hd: luc.slice(0, 10) }, so).so_ct;
 
   try {
     // Tồn đầu kỳ
@@ -1056,6 +1504,58 @@ function napMau(db) {
     po('2026-12-04 16:00:00', mua1, 1, 2, null, [[1, 150], [2, 50]]);
     po('2026-12-05 09:30:00', mua2, 4, 1, '2026-12-12', [[14, 15], [13, 15]], 'Chờ xác nhận số lượng với phòng IT');
 
+    // ---- Bán hàng (giai đoạn 2) ----
+    // SO 1 — Hoàn thành: xác nhận, xuất đủ, lập hoá đơn
+    const s1 = donBan('2026-11-08 09:00:00', ban1, 1, 1, '2026-11-10', [[1, 50], [4, 10], [13, 5]], 'Văn phòng phẩm quý IV');
+    lam('2026-11-08 09:30:00', xacNhanSO, ban1, {}, s1);
+    xuat('2026-11-09 10:00:00', kho1, s1, 'het');
+    hoaDon('2026-11-10 14:00:00', s1);
+
+    // SO 2 — Giao một phần, đã lập hoá đơn cho phần đã giao
+    const s2 = donBan('2026-11-13 10:00:00', ban2, 2, 2, '2026-11-14', [[1, 40], [6, 20], [10, 15]]);
+    lam('2026-11-13 10:20:00', xacNhanSO, ban2, {}, s2);
+    xuat('2026-11-14 09:00:00', kho2, s2, [40, 10, 15]);
+    hoaDon('2026-11-15 11:00:00', s2);
+
+    // SO 3 — Đã giao, chưa lập hoá đơn (dòng đầu chiết khấu 5%)
+    const s3 = donBan('2026-11-18 08:30:00', ban1, 3, 1, '2026-11-20', [[2, 30, 95000, 5], [7, 20], [9, 10]], 'Trường đặt cho phòng giáo vụ');
+    lam('2026-11-18 08:40:00', xacNhanSO, ban1, {}, s3);
+    xuat('2026-11-20 13:30:00', kho1, s3, 'het');
+
+    // SO 4 — Hoàn thành sau khi huỷ một hoá đơn sai địa chỉ và lập lại (hàng pantry VAT 8%)
+    const s4 = donBan('2026-11-22 09:00:00', ban2, 4, 2, '2026-11-23', [[25, 10], [23, 5]]);
+    lam('2026-11-22 09:10:00', xacNhanSO, ban2, {}, s4);
+    xuat('2026-11-23 08:00:00', kho2, s4, 'het');
+    const hdSai = hoaDon('2026-11-24 10:00:00', s4);
+    lam('2026-11-24 15:00:00', huyHD, ketoan1, { ly_do: 'Khách báo sai địa chỉ trên hoá đơn — đã cập nhật địa chỉ, lập lại' }, hdSai);
+    lam('2026-11-24 15:05:00', suaDanhMuc('kh'), ban2, { dia_chi: 'Lô C3, KCN Hiệp Phước, Nhà Bè, TP.HCM' }, '4');
+    hoaDon('2026-11-24 15:10:00', s4);
+
+    // SO 5 — Hoàn thành: phiếu xuất đầu gõ nhầm số lượng, đã huỷ và xuất lại; hoá đơn lập đầu tháng 12
+    const s5 = donBan('2026-11-25 14:00:00', ban1, 7, 1, '2026-11-26', [[11, 40], [8, 10]]);
+    lam('2026-11-25 14:10:00', xacNhanSO, ban1, {}, s5);
+    const xkSai = xuat('2026-11-26 08:30:00', kho1, s5, [4, 10]);
+    lam('2026-11-26 08:45:00', huyPhieu, kho1, { ly_do: 'Gõ nhầm: băng keo xuất 40 cuộn, nhập thành 4' }, xkSai);
+    xuat('2026-11-26 08:50:00', kho1, s5, 'het');
+    hoaDon('2026-12-02 09:00:00', s5);
+
+    // SO 6 — Huỷ sau khi xác nhận
+    const s6 = donBan('2026-11-28 10:00:00', ban1, 6, 1, '2026-12-02', [[9, 5], [12, 3]]);
+    lam('2026-11-28 10:05:00', xacNhanSO, ban1, {}, s6);
+    lam('2026-11-29 09:00:00', huySO, ban1, { ly_do: 'Khách đổi ý, đã mua nơi khác' }, s6);
+
+    // SO 7 — Đã xác nhận: chiết khấu 15% vượt mức nên Quản trị xác nhận
+    const s7 = donBan('2026-12-01 11:00:00', ban2, 5, 2, '2026-12-10', [[27, 20, undefined, 15], [24, 10]], 'Khách quen, duyệt giá đặc biệt');
+    lam('2026-12-01 15:00:00', xacNhanSO, admin, {}, s7);
+
+    // SO 8 — Đã xác nhận nhưng kho HCM hết máy in (chờ PO-2026-0009 về)
+    const s8 = donBan('2026-12-03 09:30:00', ban2, 8, 2, '2026-12-15', [[20, 2], [21, 1]], 'Giao khi có hàng');
+    lam('2026-12-03 09:40:00', xacNhanSO, ban2, {}, s8);
+
+    // SO 9, 10 — Nháp: một đơn chiết khấu 12% (Bán hàng không tự xác nhận được), một đơn khách lẻ
+    donBan('2026-12-05 10:00:00', ban1, 1, 1, '2026-12-12', [[13, 10, undefined, 12], [14, 5]], 'Khách xin thêm chiết khấu');
+    donBan('2026-12-07 16:00:00', ban2, 9, 2, null, [[17, 2], [4, 1]]);
+
     // Chuyển kho, một phiếu đã huỷ
     lam('2026-11-21 08:00:00', chuyenKho, kho1, { kho_id: 1, kho_den_id: 2, ngay_ct: '2026-11-21', ghi_chu: 'Điều hàng cho HCM', dong: [{ san_pham_id: 1, so_luong: 80 }, { san_pham_id: 19, so_luong: 1 }] });
     const ckSai = lam('2026-11-26 09:00:00', chuyenKho, kho2, { kho_id: 2, kho_den_id: 1, ngay_ct: '2026-11-26', dong: [{ san_pham_id: 25, so_luong: 10 }] }).so_ct;
@@ -1074,4 +1574,4 @@ function napMau(db) {
   }
 }
 
-module.exports = { VAI_TRO, TT_PO, moDb, xuLy, xacThuc, ghiLog };
+module.exports = { VAI_TRO, TT_PO, TT_SO, moDb, xuLy, xacThuc, ghiLog };

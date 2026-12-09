@@ -4,7 +4,10 @@
 Cả team cùng dùng **một server và một bộ dữ liệu**: tester A tạo đơn thì tester B thấy đơn đó và duyệt được, giống môi trường QA thật.
 
 **Giai đoạn 1** gồm Danh mục, Mua hàng, Kho, Người dùng & phân quyền, Nhật ký, Công cụ SQL.
-Giai đoạn 2 sẽ thêm Bán hàng, giai đoạn 3 thêm Kế toán.
+**Giai đoạn 2** thêm Bán hàng: khách hàng, đơn bán, xuất kho, hoá đơn. Giai đoạn 3 sẽ thêm Kế toán (công nợ, thanh toán).
+
+Server đang chạy dữ liệu của giai đoạn 1? Chỉ cần lấy code mới rồi bật lại server: dữ liệu cũ và các bản lưu tự được nâng cấp,
+không mất gì, và có thêm 10 khách hàng mẫu cùng tài khoản `ban2`. Muốn có cả đơn bán mẫu thì Quản trị bấm **Đặt lại toàn bộ về dữ liệu gốc**.
 
 ## 1. Chạy server (một máy trong team làm việc này)
 
@@ -41,9 +44,9 @@ Mật khẩu của mọi tài khoản đều là `123456`.
 |---|---|---|---|
 | `admin` | Trần Quản Trị | Quản trị | Mọi việc; duyệt đơn vượt hạn mức; quản lý người dùng, cấu hình, bản lưu |
 | `mua1`, `mua2` | Nguyễn Thị Lan, Lê Văn Minh | Mua hàng | Tạo/sửa đơn mua, duyệt đơn **của người khác** trong hạn mức, sửa sản phẩm và nhà cung cấp |
-| `kho1`, `kho2` | Phạm Văn Hùng, Võ Thị Mai | Kho | Nhận hàng, chuyển kho, điều chỉnh tồn, huỷ phiếu kho |
-| `ban1` | Đỗ Quốc Bảo | Bán hàng | Chỉ xem (chờ giai đoạn 2) |
-| `ketoan1` | Bùi Thu Hà | Kế toán | Chỉ xem (chờ giai đoạn 3) |
+| `kho1`, `kho2` | Phạm Văn Hùng, Võ Thị Mai | Kho | Nhận hàng, xuất kho cho đơn bán, chuyển kho, điều chỉnh tồn, huỷ phiếu kho |
+| `ban1`, `ban2` | Đỗ Quốc Bảo, Phan Thị Ngọc | Bán hàng | Tạo/sửa/xác nhận/huỷ đơn bán, sửa khách hàng |
+| `ketoan1` | Bùi Thu Hà | Kế toán | Lập và huỷ hoá đơn |
 | `nghiviec` | Hoàng Văn Cũ | Mua hàng | **Đã khoá**: đăng nhập sẽ bị từ chối |
 
 Khuyến nghị: Quản trị tạo **tài khoản riêng cho từng tester** ở trang Quản trị. Nhờ vậy nhật ký ghi đúng ai đã làm gì.
@@ -72,6 +75,31 @@ Nháp ──gửi duyệt──▶ Chờ duyệt ──duyệt──▶ Đã duy
 | PO-10 | Từ chối và huỷ **bắt buộc có lý do**. |
 | PO-11 | Đơn đã nhận hàng (Nhận một phần, Hoàn thành) thì không huỷ được. Phải huỷ hết các phiếu nhập của đơn trước. |
 
+### Đơn bán (SO) và hoá đơn
+
+```
+Nháp ──xác nhận──▶ Đã xác nhận ──xuất kho──▶ Giao một phần ──xuất đủ──▶ Đã giao ──lập hoá đơn đủ──▶ Hoàn thành
+  │                    │
+  └──────huỷ───────────┴──▶ Đã huỷ          (đã xuất kho thì phải huỷ các phiếu xuất trước)
+```
+
+| # | Quy tắc |
+|---|---|
+| SO-01 | Chỉ Bán hàng và Quản trị được tạo đơn. Đơn mới ở **Nháp**, số đơn dạng `SO-<năm>-<4 số>`. Khách hàng, kho, sản phẩm phải đang hoạt động. |
+| SO-02 | Đơn cần 1–50 dòng, không lặp sản phẩm, số lượng nguyên ≥ 1. Đơn giá bỏ trống thì lấy **giá bán** của sản phẩm. Ngày đặt không sau hôm nay; ngày hẹn giao không trước ngày đặt. |
+| SO-03 | Chiết khấu theo dòng, số nguyên 0–50 (%). Tiền dòng: `thành tiền = round(SL × đơn giá × (100 − CK) / 100)`, `thuế = round(thành tiền × VAT%)`: **thuế tính trên tiền sau chiết khấu**. |
+| SO-04 | Giá sau chiết khấu không được thấp hơn **giá vốn** (giá mua của sản phẩm): không bán lỗ, kể cả Quản trị. |
+| SO-05 | Đơn có dòng chiết khấu **vượt** mức tối đa (mặc định 10%) thì Bán hàng không tự xác nhận được, chỉ Quản trị xác nhận. Đúng bằng 10% vẫn tự xác nhận được. |
+| SO-06 | Chỉ sửa được khi Nháp, chỉ người tạo hoặc Quản trị; phải gửi `phien_ban` (sai → 409), giống PO-07. |
+| SO-07 | Huỷ đơn: chỉ khi Nháp hoặc Đã xác nhận, bởi người tạo hoặc Quản trị, bắt buộc có lý do. |
+| SO-08 | Xuất kho: chỉ Kho và Quản trị; đơn ở Đã xác nhận hoặc Giao một phần; mỗi dòng không quá số còn lại; **không quá tồn của kho xuất** (409). Xuất từ kho ghi trên đơn. Số phiếu `XK-<năm>-<4 số>`. |
+| SO-09 | Xác nhận đơn **không giữ hàng**: tồn chỉ giảm khi xuất kho, nên hai đơn đã xác nhận có thể tranh nhau cùng một lô hàng. |
+| HD-01 | Lập hoá đơn: chỉ Kế toán và Quản trị. Hoá đơn gồm **toàn bộ phần đã giao mà chưa lập hoá đơn**, theo đơn giá và chiết khấu đã chốt trên đơn. Không còn gì để lập thì 409. Số `HD-<năm>-<4 số>`. |
+| HD-02 | Hoá đơn lưu lại tên, MST, địa chỉ khách **tại thời điểm lập**: sửa khách hàng sau đó không làm đổi hoá đơn cũ. |
+| HD-03 | Ngày hoá đơn không sau hôm nay và không trước ngày đặt. |
+| HD-04 | Huỷ hoá đơn: chỉ Kế toán và Quản trị, bắt buộc có lý do. Phần hàng của hoá đơn trở lại "chưa lập hoá đơn" và trạng thái đơn được tính lại. |
+| HD-05 | Không huỷ được phiếu xuất khi hàng trên phiếu đó đã được lập hoá đơn: phải huỷ hoá đơn trước (409). |
+
 ### Kho
 
 | # | Quy tắc |
@@ -81,7 +109,7 @@ Nháp ──gửi duyệt──▶ Chờ duyệt ──duyệt──▶ Đã duy
 | KHO-03 | Tồn kho **không bao giờ âm**: chuyển kho, điều chỉnh giảm, huỷ phiếu đều bị chặn (409) nếu làm tồn âm. |
 | KHO-04 | Chuyển kho: kho đi khác kho đến, cả hai đang hoạt động. Hàng trừ ở kho đi và cộng ở kho đến ngay lập tức. |
 | KHO-05 | Điều chỉnh tồn: bắt buộc có lý do; số lượng dương để tăng, âm để giảm, không được bằng 0. |
-| KHO-06 | Huỷ phiếu kho: bắt buộc có lý do; mọi thay đổi tồn của phiếu được đảo ngược. Huỷ phiếu nhập thì trừ lại "đã nhận" trên đơn mua và tính lại trạng thái đơn. |
+| KHO-06 | Huỷ phiếu kho: bắt buộc có lý do; mọi thay đổi tồn của phiếu được đảo ngược. Huỷ phiếu nhập thì trừ lại "đã nhận" trên đơn mua; huỷ phiếu xuất thì trừ lại "đã xuất" trên đơn bán; trạng thái đơn được tính lại. |
 | KHO-07 | Mỗi lần tồn đổi, hệ thống ghi một dòng vào **thẻ kho**. Tổng các thay đổi trên thẻ kho luôn bằng tồn hiện tại. |
 | KHO-08 | Ngày chứng từ không được sau hôm nay. Ngày nhận hàng không được trước ngày đặt. |
 
@@ -89,10 +117,10 @@ Nháp ──gửi duyệt──▶ Chờ duyệt ──duyệt──▶ Đã duy
 
 | # | Quy tắc |
 |---|---|
-| DM-01 | Mã (SKU, mã nhà cung cấp, mã kho) là duy nhất, viết hoa, 2–20 ký tự gồm chữ, số và `-`. **Không đổi được mã** sau khi tạo. |
+| DM-01 | Mã (SKU, mã nhà cung cấp, mã khách hàng, mã kho) là duy nhất, viết hoa, 2–20 ký tự gồm chữ, số và `-`. **Không đổi được mã** sau khi tạo. |
 | DM-02 | Giá bán không được thấp hơn giá mua. VAT chỉ nhận 0, 5, 8 hoặc 10. |
 | DM-03 | Mã số thuế gồm 10 hoặc 13 chữ số. Số điện thoại bắt đầu bằng 0, gồm 10–11 số. |
-| DM-04 | Không ngừng dùng một kho khi kho còn hàng hoặc còn đơn mua chưa xong. Không ngừng giao dịch với nhà cung cấp còn đơn mua chưa xong. |
+| DM-04 | Không ngừng dùng một kho khi kho còn hàng hoặc còn đơn mua/đơn bán chưa xong. Không ngừng giao dịch với nhà cung cấp còn đơn mua chưa xong, hay khách hàng còn đơn bán chưa xong (Nháp → Đã giao). |
 | ND-01 | Khoá tài khoản, đổi vai trò hay đặt lại mật khẩu sẽ **đăng xuất người đó** khỏi mọi máy. |
 | ND-02 | Quản trị không tự khoá mình và không tự bỏ quyền Quản trị của mình. |
 | ND-03 | Phiên đăng nhập hết hạn sau 12 giờ. |
@@ -115,6 +143,9 @@ Mọi API nằm dưới `/api/`, nhận và trả JSON. Trừ `POST /api/dang-nh
 | Cấu hình | `GET cau-hinh` · `PUT cau-hinh` |
 | Danh mục | `GET/POST kho`, `GET/PUT kho/:id` · tương tự `nha-cung-cap`, `san-pham` · `GET san-pham/:id/the-kho` |
 | Đơn mua | `GET don-mua` (lọc: `q, trang_thai, ncc_id, kho_id, tu_ngay, den_ngay, cho_toi_duyet=1, sap_xep, trang, per_page`) · `POST don-mua` · `GET/PUT don-mua/:so` · `POST don-mua/:so/gui-duyet \| duyet \| tu-choi \| huy \| nhan-hang` |
+| Khách hàng | `GET/POST khach-hang` · `GET/PUT khach-hang/:id` |
+| Đơn bán | `GET don-ban` (lọc: `q, trang_thai, khach_hang_id, kho_id, tu_ngay, den_ngay, cho_xuat_kho=1, cho_lap_hd=1, sap_xep, trang, per_page`) · `POST don-ban` · `GET/PUT don-ban/:so` · `POST don-ban/:so/xac-nhan \| huy \| xuat-kho \| hoa-don` |
+| Hoá đơn | `GET hoa-don` (lọc: `q, trang_thai, khach_hang_id, tu_ngay, den_ngay`) · `GET hoa-don/:so` · `POST hoa-don/:so/huy` |
 | Kho | `GET ton-kho` · `GET phieu-kho` · `GET phieu-kho/:so` · `POST phieu-kho/chuyen-kho` · `POST phieu-kho/dieu-chinh` · `POST phieu-kho/:so/huy` |
 | Khác | `GET tong-quan` · `GET nhat-ky` · `POST sql` |
 | Quản trị | `GET/POST admin/ban-luu` · `POST admin/ban-luu/:ma/khoi-phuc` · `DELETE admin/ban-luu/:ma` · `POST admin/dat-lai` |
@@ -128,6 +159,16 @@ Content-Type: application/json
 
 { "ncc_id": 1, "kho_id": 1, "ngay_du_kien": "2026-12-20",
   "dong": [ { "san_pham_id": 2, "so_luong": 10 }, { "san_pham_id": 4, "so_luong": 5, "don_gia": 47000 } ] }
+```
+
+Ví dụ tạo đơn bán rồi xuất kho:
+
+```http
+POST /api/don-ban
+{ "khach_hang_id": 1, "kho_id": 1, "dong": [ { "san_pham_id": 2, "so_luong": 10, "chiet_khau": 5 } ] }
+
+POST /api/don-ban/SO-2026-0011/xuat-kho
+{ "dong": [ { "dong_id": 31, "so_luong": 6 } ] }        ← dong_id lấy từ GET don-ban/:so
 ```
 
 Mã lỗi: `400` dữ liệu sai · `401` chưa đăng nhập hoặc hết phiên · `403` không có quyền hoặc vi phạm maker–checker/hạn mức · `404` không tìm thấy · `409` xung đột (trạng thái không cho phép, sai phiên bản, không đủ tồn, trùng mã).
@@ -150,6 +191,12 @@ Chế độ bug chỉ ảnh hưởng các thao tác làm **sau khi bật**; dữ
 | B6 | Chuyển kho không kiểm tồn kho đi → tồn âm | KHO-03 | Chuyển 99 máy huỷ tài liệu từ KHO-HN |
 | B7 | Lọc đơn mua "đến ngày" bỏ mất chính ngày cuối | — | Lọc `tu_ngay = den_ngay = 2026-12-01` không ra `PO-2026-0008` |
 | B8 | Cho lưu sản phẩm có giá bán thấp hơn giá mua | DM-02 | Sửa giá bán của một sản phẩm xuống dưới giá mua |
+| B9 | Thuế đơn bán tính trên tiền **trước** chiết khấu | SO-03 | Tạo đơn 1 dòng chiết khấu 10%, so thuế với `thành tiền × VAT` |
+| B10 | Huỷ phiếu xuất trả hàng về kho nhưng **không trừ "đã xuất"** trên đơn bán | KHO-06 | Xuất một phần một đơn, huỷ phiếu đó: đơn vẫn Giao một phần; chạy mẫu SQL "Đã xuất ≠ tổng phiếu xuất" |
+| B11 | Hoá đơn lấy **giá bán hiện tại** của sản phẩm thay vì đơn giá đã chốt trên đơn | HD-01 | Sửa giá bán sản phẩm sau khi xuất kho, rồi lập hoá đơn `SO-2026-0003` |
+| B12 | Chiết khấu **đúng bằng** 10% cũng bị bắt Quản trị xác nhận (dùng `>=`) | SO-05 | `ban1` tạo đơn chiết khấu 10% rồi xác nhận |
+| B13 | Lập hoá đơn quên trừ phần đã lập → **lập trùng**, kể cả đơn đã Hoàn thành | HD-01 | Lập hoá đơn lần nữa cho `SO-2026-0001`; chạy mẫu SQL "Lập hoá đơn vượt số đã giao" |
+| B14 | Vẫn tạo được đơn bán cho khách hàng **ngừng giao dịch** | SO-01 | Gọi API tạo đơn với `khach_hang_id: 10` (giao diện đã ẩn khách này) |
 
 </details>
 
@@ -160,7 +207,8 @@ thuc-hanh/erp/
   may-chu.js       server Node: phục vụ trang, API, bản lưu
   api.js           toàn bộ nghiệp vụ + dữ liệu mẫu (hàm napMau)
   index.html       giao diện (một trang, không cần build)
-  du-lieu/erp.sql  cấu trúc bảng + danh mục gốc
+  du-lieu/erp.sql  cấu trúc bảng + danh mục gốc (giai đoạn 1)
+  du-lieu/ban-hang.sql  phần Bán hàng; cũng dùng để nâng cấp dữ liệu cũ
   du-lieu-chay/    dữ liệu thật khi chạy (gitignore)
 tests/erp.spec.js  test tự động (npm test)
 ```

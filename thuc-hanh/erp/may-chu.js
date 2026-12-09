@@ -23,7 +23,11 @@ const HOST = process.env.HOST || '0.0.0.0';
 const THU_MUC = path.resolve(process.env.THU_MUC_DU_LIEU || path.join(__dirname, 'du-lieu-chay'));
 const FILE_DB = path.join(THU_MUC, 'erp.db');
 const THU_MUC_BAN_LUU = path.join(THU_MUC, 'ban-luu');
-const FILE_SEED = path.join(__dirname, 'du-lieu', 'erp.sql');
+// erp.sql: cấu trúc + danh mục giai đoạn 1; ban-hang.sql: phần Bán hàng, cũng dùng để nâng cấp dữ liệu cũ.
+const seed = () => ({
+  goc: fs.readFileSync(path.join(__dirname, 'du-lieu', 'erp.sql'), 'utf8'),
+  banHang: fs.readFileSync(path.join(__dirname, 'du-lieu', 'ban-hang.sql'), 'utf8')
+});
 const FILE_TRANG = path.join(__dirname, 'index.html');
 
 let SQL, db;
@@ -46,7 +50,7 @@ function thayDuLieu(dbMoi) {
   }
   luuLai();
 }
-const dbGoc = () => Erp.moDb(SQL, null, fs.readFileSync(FILE_SEED, 'utf8'));
+const dbGoc = () => Erp.moDb(SQL, null, seed());
 
 // ---------- HTTP ----------
 const gui = (res, status, body, loai = 'application/json; charset=utf-8') => {
@@ -102,7 +106,7 @@ function quanTri(req, method, duong, body) {
     const file = path.join(THU_MUC_BAN_LUU, m[1] + '.db');
     if (!fs.existsSync(file)) return [404, { loi: `Không có bản lưu "${m[1]}"` }];
     if (m[2] && method === 'POST') {
-      thayDuLieu(Erp.moDb(SQL, fs.readFileSync(file)));
+      thayDuLieu(Erp.moDb(SQL, fs.readFileSync(file), seed()));
       return tra(200, { da_khoi_phuc: m[1] }, 'KHOI_PHUC_BAN', `Khôi phục bản "${m[1]}"`);
     }
     if (!m[2] && method === 'DELETE') {
@@ -150,7 +154,7 @@ function diaChiLan() {
 (async () => {
   SQL = await initSqlJs();
   fs.mkdirSync(THU_MUC, { recursive: true });
-  if (fs.existsSync(FILE_DB)) db = Erp.moDb(SQL, fs.readFileSync(FILE_DB));
+  if (fs.existsSync(FILE_DB)) { db = Erp.moDb(SQL, fs.readFileSync(FILE_DB), seed()); luuLai(); }
   else { db = dbGoc(); luuLai(); }
 
   http.createServer((req, res) => {
